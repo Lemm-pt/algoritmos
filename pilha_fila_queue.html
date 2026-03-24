@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Estruturas de Dados: Fila | Pilha | Fila Circular</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header simplificado */
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .title-section h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .title-section p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .info-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .info-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.02);
+        }
+
+        /* Seletores de estrutura - mais compactos */
+        .structure-selector {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .struct-btn {
+            flex: 1;
+            padding: 0.7rem;
+            border: none;
+            border-radius: 1rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: rgba(255,255,255,0.15);
+            color: white;
+        }
+
+        .struct-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        /* Área principal de visualização */
+        .visualization-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .data-structure-view {
+            background: #1e2a36;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            min-height: 180px;
+        }
+
+        .elements-wrapper {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            min-height: 100px;
+        }
+
+        .element-node {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-width: 70px;
+            padding: 0.7rem;
+            text-align: center;
+            border-radius: 0.8rem;
+            font-weight: bold;
+            font-size: 1rem;
+            color: white;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: all 0.2s;
+        }
+
+        .element-node.head-mark::before {
+            content: 'HEAD';
+            position: absolute;
+            bottom: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.6rem;
+            background: #e67e22;
+            padding: 2px 6px;
+            border-radius: 12px;
+            white-space: nowrap;
+            color: white;
+        }
+
+        .element-node.tail-mark::before {
+            content: 'TAIL';
+            position: absolute;
+            bottom: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.6rem;
+            background: #16a085;
+            padding: 2px 6px;
+            border-radius: 12px;
+            white-space: nowrap;
+            color: white;
+        }
+
+        .element-node.top-mark::before {
+            content: 'TOPO';
+            position: absolute;
+            bottom: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.6rem;
+            background: #e74c3c;
+            padding: 2px 6px;
+            border-radius: 12px;
+            white-space: nowrap;
+            color: white;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #ecf0f1;
+            font-size: 0.9rem;
+            padding: 1.5rem;
+        }
+
+        /* Painel de informações compacto */
+        .info-panel {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+            justify-content: space-between;
+        }
+
+        .info-card {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 0.5rem;
+            border-radius: 0.8rem;
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .info-card label {
+            font-size: 0.7rem;
+            color: #7f8c8d;
+            display: block;
+        }
+
+        .info-card .value {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        /* Controles */
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin: 1rem 0 0;
+            justify-content: center;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.2rem;
+            border-radius: 2rem;
+            align-items: center;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .input-group input {
+            border: 2px solid #e0e0e0;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            width: 100%;
+            text-align: center;
+            outline: none;
+        }
+
+        button {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+
+        /* Área de código com destaque */
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-header span {
+            color: #a0a0c0;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+        }
+
+        .code-line {
+            color: #c0c0e0;
+            white-space: pre;
+            padding: 0.1rem 0;
+            transition: background 0.1s;
+        }
+
+        .code-line.highlight {
+            background: #3a3a5a;
+            border-left: 3px solid #f39c12;
+            padding-left: 0.5rem;
+            margin-left: -0.5rem;
+        }
+
+        .comment {
+            color: #6a9955;
+        }
+
+        .keyword {
+            color: #569cd6;
+        }
+
+        .function {
+            color: #dcdcaa;
+        }
+
+        /* Histórico compacto */
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-title {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #667eea;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        /* Modal para informações técnicas */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 500px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: #1a1a2e;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+            padding: 0;
+        }
+
+        .modal-body {
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .complexity-table {
+            width: 100%;
+            margin: 1rem 0;
+            border-collapse: collapse;
+        }
+
+        .complexity-table td {
+            padding: 0.3rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 0.5rem;
+            }
+            .element-node {
+                min-width: 55px;
+                font-size: 0.85rem;
+                padding: 0.5rem;
+            }
+            .controls {
+                flex-direction: column;
+            }
+            .input-group {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Header simplificado -->
+    <div class="main-header">
+        <div class="title-section">
+            <h1 id="structureName">📋 Fila (Queue)</h1>
+            <p id="structureBadge">FIFO | Primeiro a entrar, primeiro a sair</p>
+        </div>
+        <button class="info-btn" id="infoModalBtn">ℹ️ Info Técnica</button>
+    </div>
+
+    <!-- Seletores de estrutura -->
+    <div class="structure-selector">
+        <button class="struct-btn active" data-struct="queue">📋 Fila</button>
+        <button class="struct-btn" data-struct="stack">📚 Pilha</button>
+        <button class="struct-btn" data-struct="circular">🔄 Fila Circular</button>
+    </div>
+
+    <!-- Área de visualização principal -->
+    <div class="visualization-area">
+        <div class="data-structure-view">
+            <div class="elements-wrapper" id="elementsWrapper">
+                <div class="empty-message">✨ Estrutura vazia</div>
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <div class="info-card">
+                <label>📏 Tamanho</label>
+                <div class="value" id="sizeValue">0</div>
+            </div>
+            <div class="info-card">
+                <label>🕳️ Vazia?</label>
+                <div class="value" id="emptyValue">Sim</div>
+            </div>
+            <div class="info-card">
+                <label>👀 Head/Topo</label>
+                <div class="value" id="peekValue">—</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="input-group">
+                <input type="text" id="valueInput" placeholder="valor" maxlength="15">
+                <button class="btn-primary" id="pushBtn">➕ Inserir</button>
+            </div>
+            <button class="btn-danger" id="popBtn">🗑️ Remover</button>
+            <button class="btn-warning" id="resetBtn">🔄 Reset</button>
+        </div>
+    </div>
+
+    <!-- Área de código com destaque -->
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Algoritmo da Estrutura Atual</span>
+            <span>⚡ Linha em destaque = operação executada</span>
+        </div>
+        <div class="code-content" id="codeContent">
+            <!-- Código será inserido dinamicamente -->
+        </div>
+    </div>
+
+    <!-- Histórico de operações -->
+    <div class="history-area">
+        <div class="history-title">
+            📜 Passo a passo
+        </div>
+        <div class="history-log" id="historyLog">
+            <div class="history-entry">🎓 Sistema pronto. Selecione uma estrutura e execute operações!</div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para informações técnicas -->
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle">Informações Técnicas</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody">
+            <!-- Conteúdo dinâmico -->
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // IMPLEMENTAÇÃO DAS ESTRUTURAS
+    // ============================================================
+
+    class SimpleQueue {
+        constructor() {
+            this.items = [];
+            this.size = 0;
+        }
+        
+        enqueue(element) {
+            this.items.push(element);
+            this.size++;
+            return true;
+        }
+        
+        dequeue() {
+            if (this.isEmpty()) return null;
+            const removed = this.items.shift();
+            this.size--;
+            return removed;
+        }
+        
+        peek() { return this.isEmpty() ? null : this.items[0]; }
+        getLast() { return this.isEmpty() ? null : this.items[this.size - 1]; }
+        isEmpty() { return this.size === 0; }
+        getSize() { return this.size; }
+        getAll() { return [...this.items]; }
+        reset() { this.items = []; this.size = 0; }
+        
+        getCodeSnippet() {
+            return {
+                push: [
+                    { line: "enqueue(element) {", highlight: false },
+                    { line: "    // Adiciona ao final da fila (TAIL)", highlight: false },
+                    { line: "    this.items.push(element);", highlight: true },
+                    { line: "    this.size++;", highlight: false },
+                    { line: "    return true;", highlight: false },
+                    { line: "}" }
+                ],
+                pop: [
+                    { line: "dequeue() {", highlight: false },
+                    { line: "    if (this.isEmpty()) return null;", highlight: false },
+                    { line: "    // Remove do início da fila (HEAD)", highlight: false },
+                    { line: "    const removed = this.items.shift();", highlight: true },
+                    { line: "    this.size--;", highlight: false },
+                    { line: "    return removed;", highlight: false },
+                    { line: "}" }
+                ]
+            };
+        }
+        
+        getTechInfo() {
+            return {
+                name: "Fila Simples (Queue)",
+                principle: "FIFO - First In First Out",
+                implementation: "Array Linear",
+                complexities: {
+                    inserir: "O(1) amortizado",
+                    remover: "O(n) - shift() no JS (conceitual O(1) com lista ligada)",
+                    consultar: "O(1)",
+                    tamanho: "O(1)"
+                },
+                description: "O primeiro elemento adicionado é o primeiro a ser removido. Mantém HEAD no índice 0 e TAIL no último índice."
+            };
+        }
+    }
+    
+    class SimpleStack {
+        constructor() {
+            this.items = [];
+            this.size = 0;
+        }
+        
+        push(element) {
+            this.items.push(element);
+            this.size++;
+            return true;
+        }
+        
+        pop() {
+            if (this.isEmpty()) return null;
+            const removed = this.items.pop();
+            this.size--;
+            return removed;
+        }
+        
+        peek() { return this.isEmpty() ? null : this.items[this.size - 1]; }
+        getLast() { return this.peek(); }
+        isEmpty() { return this.size === 0; }
+        getSize() { return this.size; }
+        getAll() { return [...this.items]; }
+        reset() { this.items = []; this.size = 0; }
+        
+        getCodeSnippet() {
+            return {
+                push: [
+                    { line: "push(element) {", highlight: false },
+                    { line: "    // Adiciona no topo da pilha", highlight: false },
+                    { line: "    this.items.push(element);", highlight: true },
+                    { line: "    this.size++;", highlight: false },
+                    { line: "    return true;", highlight: false },
+                    { line: "}" }
+                ],
+                pop: [
+                    { line: "pop() {", highlight: false },
+                    { line: "    if (this.isEmpty()) return null;", highlight: false },
+                    { line: "    // Remove do topo da pilha", highlight: false },
+                    { line: "    const removed = this.items.pop();", highlight: true },
+                    { line: "    this.size--;", highlight: false },
+                    { line: "    return removed;", highlight: false },
+                    { line: "}" }
+                ]
+            };
+        }
+        
+        getTechInfo() {
+            return {
+                name: "Pilha (Stack)",
+                principle: "LIFO - Last In First Out",
+                implementation: "Array Linear",
+                complexities: {
+                    inserir: "O(1)",
+                    remover: "O(1)",
+                    consultar: "O(1)",
+                    tamanho: "O(1)"
+                },
+                description: "O último elemento adicionado é o primeiro a ser removido. Mantém referência ao TOPO (último índice)."
+            };
+        }
+    }
+    
+    class CircularQueue {
+        constructor(capacity = 8) {
+            this.capacity = capacity;
+            this.items = new Array(capacity);
+            this.front = 0;
+            this.rear = 0;
+            this.size = 0;
+        }
+        
+        enqueue(element) {
+            if (this.isFull()) return false;
+            this.items[this.rear] = element;
+            this.rear = (this.rear + 1) % this.capacity;
+            this.size++;
+            return true;
+        }
+        
+        dequeue() {
+            if (this.isEmpty()) return null;
+            const removed = this.items[this.front];
+            this.front = (this.front + 1) % this.capacity;
+            this.size--;
+            return removed;
+        }
+        
+        peek() { return this.isEmpty() ? null : this.items[this.front]; }
+        getLast() {
+            if (this.isEmpty()) return null;
+            const lastIndex = (this.rear - 1 + this.capacity) % this.capacity;
+            return this.items[lastIndex];
+        }
+        isEmpty() { return this.size === 0; }
+        isFull() { return this.size === this.capacity; }
+        getSize() { return this.size; }
+        getAll() {
+            const result = [];
+            for (let i = 0; i < this.size; i++) {
+                const idx = (this.front + i) % this.capacity;
+                result.push(this.items[idx]);
+            }
+            return result;
+        }
+        reset() { this.items = new Array(this.capacity); this.front = 0; this.rear = 0; this.size = 0; }
+        getCapacity() { return this.capacity; }
+        
+        getCodeSnippet() {
+            return {
+                push: [
+                    { line: "enqueue(element) {", highlight: false },
+                    { line: "    if (this.isFull()) return false;", highlight: false },
+                    { line: "    // Insere na posição rear e avança circularmente", highlight: false },
+                    { line: "    this.items[this.rear] = element;", highlight: true },
+                    { line: "    this.rear = (this.rear + 1) % this.capacity;", highlight: false },
+                    { line: "    this.size++;", highlight: false },
+                    { line: "    return true;", highlight: false },
+                    { line: "}" }
+                ],
+                pop: [
+                    { line: "dequeue() {", highlight: false },
+                    { line: "    if (this.isEmpty()) return null;", highlight: false },
+                    { line: "    // Remove da posição front e avança circularmente", highlight: false },
+                    { line: "    const removed = this.items[this.front];", highlight: true },
+                    { line: "    this.front = (this.front + 1) % this.capacity;", highlight: false },
+                    { line: "    this.size--;", highlight: false },
+                    { line: "    return removed;", highlight: false },
+                    { line: "}" }
+                ]
+            };
+        }
+        
+        getTechInfo() {
+            return {
+                name: "Fila Circular (Circular Queue)",
+                principle: "FIFO - First In First Out",
+                implementation: "Array Circular",
+                complexities: {
+                    inserir: "O(1)",
+                    remover: "O(1)",
+                    consultar: "O(1)",
+                    tamanho: "O(1)"
+                },
+                description: `Utiliza ponteiros front (HEAD) e rear (TAIL) que circulam pelo array. Capacidade máxima: ${this.capacity} elementos. Reutiliza espaço de forma eficiente.`
+            };
+        }
+    }
+    
+    // ============================================================
+    // GERENCIADOR
+    // ============================================================
+    
+    let currentStructure = null;
+    let currentType = 'queue';
+    let historyEntries = [];
+    let currentHighlight = null;
+    
+    function initStructure(type) {
+        switch(type) {
+            case 'queue': currentStructure = new SimpleQueue(); break;
+            case 'stack': currentStructure = new SimpleStack(); break;
+            case 'circular': currentStructure = new CircularQueue(8); break;
+            default: currentStructure = new SimpleQueue();
+        }
+        currentType = type;
+        updateUI();
+        updateCodeDisplay(null);
+        addHistoryEntry(`🔄 Alterado para ${getStructureName(type)}`);
+    }
+    
+    function getStructureName(type) {
+        const names = { queue: 'Fila', stack: 'Pilha', circular: 'Fila Circular' };
+        return names[type];
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 20) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    function updateCodeDisplay(operation) {
+        const codeSnippets = currentStructure.getCodeSnippet();
+        let lines = [];
+        
+        if (operation === 'push') {
+            lines = codeSnippets.push;
+        } else if (operation === 'pop') {
+            lines = codeSnippets.pop;
+        } else {
+            // Mostrar ambos os métodos
+            lines = [
+                { line: "// ===== INSERIR =====", highlight: false },
+                ...codeSnippets.push.map(l => ({ ...l, highlight: false })),
+                { line: "", highlight: false },
+                { line: "// ===== REMOVER =====", highlight: false },
+                ...codeSnippets.pop.map(l => ({ ...l, highlight: false }))
+            ];
+        }
+        
+        const codeHtml = lines.map(line => 
+            `<div class="code-line ${line.highlight ? 'highlight' : ''}">${escapeHtml(line.line)}</div>`
+        ).join('');
+        
+        document.getElementById('codeContent').innerHTML = codeHtml;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function updateUI() {
+        if (!currentStructure) return;
+        
+        const size = currentStructure.getSize();
+        const isEmpty = currentStructure.isEmpty();
+        const peek = currentStructure.peek();
+        
+        document.getElementById('sizeValue').innerText = size;
+        document.getElementById('emptyValue').innerText = isEmpty ? 'Sim' : 'Não';
+        
+        if (currentType === 'stack') {
+            document.getElementById('peekValue').innerText = peek !== null ? `${peek}` : '—';
+            document.getElementById('structureName').innerHTML = '📚 Pilha (Stack)';
+            document.getElementById('structureBadge').innerHTML = 'LIFO | Último a entrar, primeiro a sair';
+        } else if (currentType === 'circular') {
+            document.getElementById('peekValue').innerText = peek !== null ? `${peek}` : '—';
+            document.getElementById('structureName').innerHTML = '🔄 Fila Circular';
+            document.getElementById('structureBadge').innerHTML = `FIFO | Array Circular (Cap: ${currentStructure.getCapacity()})`;
+        } else {
+            document.getElementById('peekValue').innerText = peek !== null ? `${peek}` : '—';
+            document.getElementById('structureName').innerHTML = '📋 Fila (Queue)';
+            document.getElementById('structureBadge').innerHTML = 'FIFO | Primeiro a entrar, primeiro a sair';
+        }
+        
+        // Renderizar elementos
+        const elements = currentStructure.getAll();
+        const wrapper = document.getElementById('elementsWrapper');
+        wrapper.innerHTML = '';
+        
+        if (elements.length === 0) {
+            wrapper.innerHTML = '<div class="empty-message">📭 Estrutura vazia</div>';
+            return;
+        }
+        
+        elements.forEach((item, idx) => {
+            const node = document.createElement('div');
+            node.className = 'element-node';
+            node.innerText = item;
+            
+            if (currentType === 'queue' || currentType === 'circular') {
+                if (idx === 0) node.classList.add('head-mark');
+                if (idx === elements.length - 1) node.classList.add('tail-mark');
+            } else if (currentType === 'stack') {
+                if (idx === elements.length - 1) node.classList.add('top-mark');
+            }
+            
+            wrapper.appendChild(node);
+        });
+    }
+    
+    function handlePush() {
+        const input = document.getElementById('valueInput');
+        let value = input.value.trim();
+        if (value === "") {
+            addHistoryEntry("⚠️ Digite um valor");
+            return;
+        }
+        
+        let finalValue = !isNaN(value) && value !== "" ? Number(value) : value;
+        let success = false;
+        
+        updateCodeDisplay('push');
+        
+        if (currentType === 'queue') {
+            success = currentStructure.enqueue(finalValue);
+            if (success) addHistoryEntry(`✅ Inserido ${finalValue} no final (TAIL)`);
+        } else if (currentType === 'stack') {
+            success = currentStructure.push(finalValue);
+            if (success) addHistoryEntry(`✅ Empilhado ${finalValue} no TOPO`);
+        } else if (currentType === 'circular') {
+            success = currentStructure.enqueue(finalValue);
+            if (success) {
+                addHistoryEntry(`✅ Inserido ${finalValue} na posição rear`);
+            } else {
+                addHistoryEntry(`❌ Fila Circular cheia! (Cap: ${currentStructure.getCapacity()})`);
+            }
+        }
+        
+        if (success) {
+            input.value = '';
+            input.focus();
+            updateUI();
+            setTimeout(() => updateCodeDisplay(null), 4000);
+        } else if (currentType === 'circular') {
+            updateUI();
+            setTimeout(() => updateCodeDisplay(null), 4000);
+        }
+    }
+    
+    function handlePop() {
+        if (currentStructure.isEmpty()) {
+            addHistoryEntry(`⚠️ Estrutura vazia, não é possível remover`);
+            updateUI();
+            return;
+        }
+        
+        updateCodeDisplay('pop');
+        let removed = null;
+        
+        if (currentType === 'queue') {
+            removed = currentStructure.dequeue();
+            addHistoryEntry(`🗑️ Removido ${removed} do início (HEAD)`);
+        } else if (currentType === 'stack') {
+            removed = currentStructure.pop();
+            addHistoryEntry(`🗑️ Desempilhado ${removed} do TOPO`);
+        } else if (currentType === 'circular') {
+            removed = currentStructure.dequeue();
+            addHistoryEntry(`🗑️ Removido ${removed} da posição front`);
+        }
+        
+        if (removed !== null) {
+            if (currentStructure.isEmpty()) addHistoryEntry(`✨ Estrutura ficou vazia`);
+            updateUI();
+            setTimeout(() => updateCodeDisplay(null), 4000);
+        }
+    }
+    
+    function handleReset() {
+        currentStructure.reset();
+        addHistoryEntry(`🔄 Reset completo`);
+        updateUI();
+        updateCodeDisplay(null);
+    }
+    
+    function showTechInfo() {
+        const info = currentStructure.getTechInfo();
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>📌 ${info.name}</h4>
+            <p><strong>Princípio:</strong> ${info.principle}</p>
+            <p><strong>Implementação:</strong> ${info.implementation}</p>
+            <p><strong>Descrição:</strong> ${info.description}</p>
+            
+            <table class="complexity-table">
+                <tr><td><strong>🔹 Inserir:</strong></td><td>${info.complexities.inserir}</td></tr>
+                <tr><td><strong>🔸 Remover:</strong></td><td>${info.complexities.remover}</td></tr>
+                <tr><td><strong>👀 Consultar:</strong></td><td>${info.complexities.consultar}</td></tr>
+                <tr><td><strong>📏 Tamanho:</strong></td><td>${info.complexities.tamanho}</td></tr>
+            </table>
+        `;
+        document.getElementById('modalTitle').innerText = info.name;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    // Event Listeners
+    document.getElementById('pushBtn').addEventListener('click', handlePush);
+    document.getElementById('popBtn').addEventListener('click', handlePop);
+    document.getElementById('resetBtn').addEventListener('click', handleReset);
+    document.getElementById('valueInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') handlePush(); });
+    document.getElementById('infoModalBtn').addEventListener('click', showTechInfo);
+    document.getElementById('closeModalBtn').addEventListener('click', () => document.getElementById('infoModal').classList.remove('active'));
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) document.getElementById('infoModal').classList.remove('active'); });
+    
+    document.querySelectorAll('.struct-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.struct-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            initStructure(btn.dataset.struct);
+        });
+    });
+    
+    initStructure('queue');
+    addHistoryEntry("🎯 Clique nos botões para executar operações. O código em destaque mostra o algoritmo em ação!");
+</script>
+</body>
+</html>

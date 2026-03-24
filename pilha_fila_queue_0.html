@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Estruturas de Dados: Fila (Queue) | Pilha (Stack) | Fila Circular (Circular Queue)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1.5rem;
+        }
+
+        /* Container principal */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header com título e descrição da estrutura atual */
+        .structure-header {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .structure-title {
+            display: flex;
+            align-items: baseline;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .complexity-badge {
+            background: #2c3e50;
+            color: white;
+            padding: 0.3rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.8rem;
+            font-family: monospace;
+        }
+
+        .structure-description {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 1rem;
+            border-left: 4px solid #667eea;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .structure-description strong {
+            color: #667eea;
+        }
+
+        /* Botões de seleção de estrutura */
+        .structure-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .struct-btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            border-radius: 1rem;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            backdrop-filter: blur(5px);
+        }
+
+        .struct-btn.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transform: translateY(-2px);
+        }
+
+        .struct-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Visualização da estrutura */
+        .visualization-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .data-structure-view {
+            background: #1e2a36;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            min-height: 200px;
+        }
+
+        .elements-wrapper {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            min-height: 120px;
+        }
+
+        .element-node {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-width: 80px;
+            padding: 0.8rem;
+            text-align: center;
+            border-radius: 1rem;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: white;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: all 0.2s;
+        }
+
+        .element-node.head-mark::before {
+            content: '🔹 HEAD';
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            background: #e67e22;
+            padding: 2px 8px;
+            border-radius: 20px;
+            white-space: nowrap;
+            color: white;
+        }
+
+        .element-node.tail-mark::before {
+            content: '🔸 TAIL';
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            background: #16a085;
+            padding: 2px 8px;
+            border-radius: 20px;
+            white-space: nowrap;
+            color: white;
+        }
+
+        .element-node.top-mark::before {
+            content: '🔝 TOPO';
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            background: #e74c3c;
+            padding: 2px 8px;
+            border-radius: 20px;
+            white-space: nowrap;
+            color: white;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #ecf0f1;
+            font-size: 1.1rem;
+            padding: 2rem;
+        }
+
+        /* Info panel */
+        .info-panel {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 1rem;
+        }
+
+        .info-card {
+            flex: 1;
+            background: white;
+            padding: 0.8rem;
+            border-radius: 0.8rem;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .info-card label {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .info-card .value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        /* Controles */
+        .controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin: 1.5rem 0;
+            justify-content: center;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.2rem;
+            border-radius: 2rem;
+            align-items: center;
+        }
+
+        .input-group input {
+            border: 2px solid #e0e0e0;
+            padding: 0.6rem 1rem;
+            border-radius: 2rem;
+            font-size: 1rem;
+            width: 120px;
+            text-align: center;
+            font-family: monospace;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #2c3e50;
+            color: white;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+        }
+
+        .btn-warning {
+            background: #f39c12;
+        }
+
+        /* Histórico de operações */
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .history-title {
+            font-weight: bold;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 1rem;
+            padding: 1rem;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+        }
+
+        .history-entry {
+            border-left: 3px solid #667eea;
+            padding: 0.5rem 0.8rem;
+            margin: 0.5rem 0;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .complexity-table {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 1rem;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+            .element-node {
+                min-width: 60px;
+                font-size: 1rem;
+            }
+            button {
+                padding: 0.5rem 1rem;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Cabeçalho dinâmico -->
+    <div class="structure-header" id="structureHeader">
+        <div class="structure-title">
+            <h1 id="structureName">📋 Fila (Queue)</h1>
+            <span class="complexity-badge" id="complexityBadge">FIFO | O(1) push/pop</span>
+        </div>
+        <div class="structure-description" id="structureDescription">
+            Carregando...
+        </div>
+    </div>
+
+    <!-- Seletores de estrutura -->
+    <div class="structure-selector">
+        <button class="struct-btn active" data-struct="queue">📋 Fila Simples (Queue)</button>
+        <button class="struct-btn" data-struct="stack">📚 Pilha (Stack)</button>
+        <button class="struct-btn" data-struct="circular">🔄 Fila Circular (Circular Queue)</button>
+    </div>
+
+    <!-- Área de visualização -->
+    <div class="visualization-area">
+        <div class="data-structure-view">
+            <div class="elements-wrapper" id="elementsWrapper">
+                <div class="empty-message">✨ Estrutura vazia. Adicione elementos!</div>
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <div class="info-card">
+                <label>📏 Tamanho (Size)</label>
+                <div class="value" id="sizeValue">0</div>
+            </div>
+            <div class="info-card">
+                <label>🕳️ Está vazia?</label>
+                <div class="value" id="emptyValue">Sim</div>
+            </div>
+            <div class="info-card">
+                <label>👀 Primeiro/Último elemento</label>
+                <div class="value" id="peekValue">—</div>
+            </div>
+            <div class="info-card">
+                <label>⚙️ Implementação</label>
+                <div class="value" id="implType">Array Simples</div>
+            </div>
+        </div>
+
+        <!-- Controles -->
+        <div class="controls">
+            <div class="input-group">
+                <input type="text" id="valueInput" placeholder="valor ex: 42" maxlength="15">
+                <button class="btn-primary" id="pushBtn">➕ Inserir (Push/Enqueue)</button>
+            </div>
+            <button class="btn-danger" id="popBtn">🗑️ Remover (Pop/Dequeue)</button>
+            <button class="btn-warning" id="resetBtn">🔄 Reset</button>
+        </div>
+    </div>
+
+    <!-- Histórico de operações -->
+    <div class="history-area">
+        <div class="history-title">
+            📜 Histórico de Operações (Passo a Passo)
+        </div>
+        <div class="history-log" id="historyLog">
+            <div class="history-entry">🎓 Sistema pronto. Selecione uma estrutura para começar!</div>
+        </div>
+        <div class="complexity-table" id="complexityTable">
+            <!-- Tabela de complexidades será preenchida dinamicamente -->
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // IMPLEMENTAÇÃO DAS ESTRUTURAS DE DADOS
+    // ============================================================
+
+    // 1. FILA SIMPLES (Queue) - FIFO com Array
+    class SimpleQueue {
+        constructor() {
+            this.items = [];
+            this.size = 0;
+        }
+        
+        // Enqueue - adiciona ao final (O(1) amortizado)
+        enqueue(element) {
+            this.items.push(element);
+            this.size++;
+            return true;
+        }
+        
+        // Dequeue - remove do início (O(n) no JS array, mas conceitualmente O(1) com lista ligada)
+        dequeue() {
+            if (this.isEmpty()) return null;
+            const removed = this.items.shift();
+            this.size--;
+            return removed;
+        }
+        
+        peek() {
+            return this.isEmpty() ? null : this.items[0];
+        }
+        
+        getLast() {
+            return this.isEmpty() ? null : this.items[this.size - 1];
+        }
+        
+        isEmpty() {
+            return this.size === 0;
+        }
+        
+        getSize() {
+            return this.size;
+        }
+        
+        getAll() {
+            return [...this.items];
+        }
+        
+        reset() {
+            this.items = [];
+            this.size = 0;
+        }
+        
+        getImplementationDetails() {
+            return {
+                type: "Array Linear",
+                order: "FIFO (First In First Out)",
+                complexities: {
+                    push: "O(1) amortizado",
+                    pop: "O(n) no JavaScript (conceitual O(1) com lista ligada)",
+                    peek: "O(1)",
+                    size: "O(1)"
+                },
+                description: "Implementação utilizando Array nativo do JS. O primeiro elemento adicionado é o primeiro a ser removido. Mantém referência implícita ao início (índice 0) e fim (último índice)."
+            };
+        }
+    }
+    
+    // 2. PILHA (Stack) - LIFO com Array
+    class SimpleStack {
+        constructor() {
+            this.items = [];
+            this.size = 0;
+        }
+        
+        // Push - adiciona no topo (O(1))
+        push(element) {
+            this.items.push(element);
+            this.size++;
+            return true;
+        }
+        
+        // Pop - remove do topo (O(1))
+        pop() {
+            if (this.isEmpty()) return null;
+            const removed = this.items.pop();
+            this.size--;
+            return removed;
+        }
+        
+        peek() {
+            return this.isEmpty() ? null : this.items[this.size - 1];
+        }
+        
+        getLast() {
+            return this.peek();
+        }
+        
+        isEmpty() {
+            return this.size === 0;
+        }
+        
+        getSize() {
+            return this.size;
+        }
+        
+        getAll() {
+            return [...this.items];
+        }
+        
+        reset() {
+            this.items = [];
+            this.size = 0;
+        }
+        
+        getImplementationDetails() {
+            return {
+                type: "Array Linear",
+                order: "LIFO (Last In First Out)",
+                complexities: {
+                    push: "O(1)",
+                    pop: "O(1)",
+                    peek: "O(1)",
+                    size: "O(1)"
+                },
+                description: "Implementação com Array nativo. O último elemento adicionado é o primeiro a ser removido. Mantém referência ao TOPO (último índice). Operações todas O(1) devido ao acesso direto ao final do array."
+            };
+        }
+    }
+    
+    // 3. FILA CIRCULAR (Circular Queue) - FIFO com Array Circular
+    class CircularQueue {
+        constructor(capacity = 10) {
+            this.capacity = capacity;
+            this.items = new Array(capacity);
+            this.front = 0;      // índice do início (HEAD)
+            this.rear = 0;       // índice onde será inserido o próximo elemento
+            this.size = 0;
+        }
+        
+        // Enqueue - adiciona ao final circularmente (O(1))
+        enqueue(element) {
+            if (this.isFull()) {
+                return false; // Fila cheia
+            }
+            this.items[this.rear] = element;
+            this.rear = (this.rear + 1) % this.capacity;
+            this.size++;
+            return true;
+        }
+        
+        // Dequeue - remove do início circularmente (O(1))
+        dequeue() {
+            if (this.isEmpty()) return null;
+            const removed = this.items[this.front];
+            this.front = (this.front + 1) % this.capacity;
+            this.size--;
+            return removed;
+        }
+        
+        peek() {
+            if (this.isEmpty()) return null;
+            return this.items[this.front];
+        }
+        
+        getLast() {
+            if (this.isEmpty()) return null;
+            const lastIndex = (this.rear - 1 + this.capacity) % this.capacity;
+            return this.items[lastIndex];
+        }
+        
+        isEmpty() {
+            return this.size === 0;
+        }
+        
+        isFull() {
+            return this.size === this.capacity;
+        }
+        
+        getSize() {
+            return this.size;
+        }
+        
+        getAll() {
+            const result = [];
+            for (let i = 0; i < this.size; i++) {
+                const idx = (this.front + i) % this.capacity;
+                result.push(this.items[idx]);
+            }
+            return result;
+        }
+        
+        reset() {
+            this.items = new Array(this.capacity);
+            this.front = 0;
+            this.rear = 0;
+            this.size = 0;
+        }
+        
+        getImplementationDetails() {
+            return {
+                type: "Array Circular",
+                order: "FIFO (First In First Out)",
+                complexities: {
+                    enqueue: "O(1)",
+                    dequeue: "O(1)",
+                    peek: "O(1)",
+                    size: "O(1)"
+                },
+                description: "Implementação com Array Circular. Utiliza ponteiros front (início) e rear (fim) que circulam pelo array. Permite reutilização de espaço. Todas as operações são O(1) constantes, sem necessidade de deslocar elementos."
+            };
+        }
+        
+        getCapacity() {
+            return this.capacity;
+        }
+    }
+    
+    // ============================================================
+    // GERENCIADOR DA INTERFACE
+    // ============================================================
+    
+    let currentStructure = null;
+    let currentType = 'queue'; // queue, stack, circular
+    let historyEntries = [];
+    
+    // Inicializar estrutura padrão (Queue)
+    function initStructure(type) {
+        switch(type) {
+            case 'queue':
+                currentStructure = new SimpleQueue();
+                break;
+            case 'stack':
+                currentStructure = new SimpleStack();
+                break;
+            case 'circular':
+                currentStructure = new CircularQueue(8); // Capacidade 8 para demonstração
+                break;
+            default:
+                currentStructure = new SimpleQueue();
+        }
+        currentType = type;
+        updateUI();
+        addHistoryEntry(`🔄 Estrutura alterada para ${getStructureName(type)}`);
+        addHistoryEntry(`📊 ${getStructureDescription(type)}`);
+    }
+    
+    function getStructureName(type) {
+        const names = {
+            queue: 'Fila Simples (Queue)',
+            stack: 'Pilha (Stack)',
+            circular: 'Fila Circular (Circular Queue)'
+        };
+        return names[type];
+    }
+    
+    function getStructureDescription(type) {
+        const descriptions = {
+            queue: 'Implementação FIFO (First In First Out) com Array linear. O primeiro elemento adicionado é o primeiro a ser removido. Mantém referência HEAD (índice 0) e TAIL (último índice).',
+            stack: 'Implementação LIFO (Last In First Out) com Array. O último elemento adicionado é o primeiro a ser removido. Mantém referência TOPO (último índice).',
+            circular: 'Implementação FIFO com Array Circular. Utiliza ponteiros front (HEAD) e rear (TAIL) que circulam pelo array, otimizando uso de memória. Todas operações O(1).'
+        };
+        return descriptions[type];
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT');
+        historyEntries.unshift({ time: timestamp, msg: message });
+        // Manter apenas últimas 30 entradas
+        if (historyEntries.length > 30) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    function updateUI() {
+        if (!currentStructure) return;
+        
+        // Atualizar métricas
+        const size = currentStructure.getSize();
+        const isEmpty = currentStructure.isEmpty();
+        const peek = currentStructure.peek();
+        const last = currentStructure.getLast ? currentStructure.getLast() : null;
+        
+        document.getElementById('sizeValue').innerText = size;
+        document.getElementById('emptyValue').innerText = isEmpty ? '✅ Sim' : '❌ Não';
+        
+        if (currentType === 'stack') {
+            document.getElementById('peekValue').innerText = peek !== null ? `Topo: ${peek}` : '—';
+        } else {
+            document.getElementById('peekValue').innerText = peek !== null ? `Head: ${peek} | Tail: ${last !== null ? last : '—'}` : '—';
+        }
+        
+        // Atualizar informações da estrutura
+        const details = currentStructure.getImplementationDetails();
+        document.getElementById('implType').innerText = `${details.type} | ${details.order}`;
+        
+        // Atualizar cabeçalho
+        document.getElementById('structureName').innerHTML = currentType === 'queue' ? '📋 Fila (Queue)' : 
+                                                              (currentType === 'stack' ? '📚 Pilha (Stack)' : '🔄 Fila Circular');
+        document.getElementById('complexityBadge').innerHTML = `${details.order} | ${details.complexities.push} push/enqueue | ${details.complexities.pop} pop/dequeue`;
+        document.getElementById('structureDescription').innerHTML = `
+            <strong>📌 ${getStructureName(currentType)}</strong><br>
+            ${details.description}<br>
+            <strong>🎯 Complexidades:</strong> Inserção: ${details.complexities.push}, Remoção: ${details.complexities.pop}, Consulta: ${details.complexities.peek}
+        `;
+        
+        // Atualizar tabela de complexidades
+        const complexityHtml = `
+            <strong>📊 Análise de Complexidade (Big O)</strong><br>
+            <table style="width:100%; margin-top:0.5rem; border-collapse:collapse;">
+                <tr><td style="padding:0.2rem;">🔹 Inserir (Push/Enqueue):</td><td><strong>${details.complexities.push}</strong></td></tr>
+                <tr><td style="padding:0.2rem;">🔸 Remover (Pop/Dequeue):</td><td><strong>${details.complexities.pop}</strong></td></tr>
+                <tr><td style="padding:0.2rem;">👀 Consultar (Peek):</td><td><strong>${details.complexities.peek}</strong></td></tr>
+                <tr><td style="padding:0.2rem;">📏 Tamanho (Size):</td><td><strong>${details.complexities.size}</strong></td></tr>
+            </table>
+            ${currentType === 'circular' ? `<div style="margin-top:0.5rem; padding:0.5rem; background:#e8f0fe; border-radius:0.5rem;">
+                💡 <strong>Array Circular:</strong> Capacidade máxima: ${currentStructure.getCapacity()} elementos. Quando cheia, será necessário aumentar capacidade ou remover elementos.
+            </div>` : ''}
+        `;
+        document.getElementById('complexityTable').innerHTML = complexityHtml;
+        
+        // Renderizar elementos visuais
+        const elements = currentStructure.getAll();
+        const wrapper = document.getElementById('elementsWrapper');
+        wrapper.innerHTML = '';
+        
+        if (elements.length === 0) {
+            wrapper.innerHTML = '<div class="empty-message">📭 Estrutura vazia. Adicione elementos usando o campo acima!</div>';
+            return;
+        }
+        
+        elements.forEach((item, idx) => {
+            const node = document.createElement('div');
+            node.className = 'element-node';
+            node.innerText = item;
+            
+            // Adicionar marcações específicas por estrutura
+            if (currentType === 'queue') {
+                if (idx === 0) node.classList.add('head-mark');
+                if (idx === elements.length - 1) node.classList.add('tail-mark');
+            } else if (currentType === 'stack') {
+                if (idx === elements.length - 1) node.classList.add('top-mark');
+            } else if (currentType === 'circular') {
+                if (idx === 0) node.classList.add('head-mark');
+                if (idx === elements.length - 1) node.classList.add('tail-mark');
+            }
+            
+            wrapper.appendChild(node);
+        });
+    }
+    
+    // Operações principais
+    function handlePush() {
+        const input = document.getElementById('valueInput');
+        let value = input.value.trim();
+        if (value === "") {
+            addHistoryEntry("⚠️ Nenhum valor inserido. Digite um número ou texto.");
+            return;
+        }
+        
+        // Converter para número se possível
+        let finalValue = !isNaN(value) && value !== "" ? Number(value) : value;
+        
+        let success = false;
+        let operationName = '';
+        
+        if (currentType === 'queue') {
+            success = currentStructure.enqueue(finalValue);
+            operationName = 'Enqueue (inserir na fila)';
+            if (success) addHistoryEntry(`✅ ${operationName}: ${finalValue} adicionado ao final (TAIL). Tamanho: ${currentStructure.getSize()}`);
+        } else if (currentType === 'stack') {
+            success = currentStructure.push(finalValue);
+            operationName = 'Push (empilhar)';
+            if (success) addHistoryEntry(`✅ ${operationName}: ${finalValue} adicionado ao TOPO. Tamanho: ${currentStructure.getSize()}`);
+        } else if (currentType === 'circular') {
+            success = currentStructure.enqueue(finalValue);
+            operationName = 'Enqueue (fila circular)';
+            if (success) {
+                addHistoryEntry(`✅ ${operationName}: ${finalValue} adicionado na posição rear=${currentStructure.rear-1 >=0 ? currentStructure.rear-1 : currentStructure.capacity-1}. Tamanho: ${currentStructure.getSize()}`);
+            } else {
+                addHistoryEntry(`❌ ${operationName} falhou: Fila Circular cheia! (Capacidade: ${currentStructure.getCapacity()})`);
+            }
+        }
+        
+        if (success) {
+            input.value = '';
+            input.focus();
+            updateUI();
+        } else if (currentType === 'circular') {
+            updateUI();
+        }
+    }
+    
+    function handlePop() {
+        if (currentStructure.isEmpty()) {
+            addHistoryEntry(`⚠️ Tentativa de remover em estrutura vazia. Operação ignorada.`);
+            updateUI();
+            return;
+        }
+        
+        let removed = null;
+        let operationName = '';
+        
+        if (currentType === 'queue') {
+            removed = currentStructure.dequeue();
+            operationName = 'Dequeue (remover da fila)';
+            addHistoryEntry(`🗑️ ${operationName}: ${removed} removido do início (HEAD). Novo HEAD: ${currentStructure.peek() || 'nenhum'}. Tamanho: ${currentStructure.getSize()}`);
+        } else if (currentType === 'stack') {
+            removed = currentStructure.pop();
+            operationName = 'Pop (desempilhar)';
+            addHistoryEntry(`🗑️ ${operationName}: ${removed} removido do TOPO. Novo TOPO: ${currentStructure.peek() || 'nenhum'}. Tamanho: ${currentStructure.getSize()}`);
+        } else if (currentType === 'circular') {
+            const oldFront = currentStructure.front;
+            removed = currentStructure.dequeue();
+            operationName = 'Dequeue (fila circular)';
+            addHistoryEntry(`🗑️ ${operationName}: ${removed} removido da posição front=${oldFront}. Novo front: ${currentStructure.front}. Tamanho: ${currentStructure.getSize()}`);
+        }
+        
+        if (removed !== null) {
+            if (currentStructure.isEmpty()) {
+                addHistoryEntry(`✨ Estrutura ficou vazia após remoção.`);
+            }
+            updateUI();
+        }
+    }
+    
+    function handleReset() {
+        currentStructure.reset();
+        addHistoryEntry(`🔄 Reset completo: estrutura limpa. Tamanho agora: 0`);
+        updateUI();
+    }
+    
+    // Event Listeners
+    document.getElementById('pushBtn').addEventListener('click', handlePush);
+    document.getElementById('popBtn').addEventListener('click', handlePop);
+    document.getElementById('resetBtn').addEventListener('click', handleReset);
+    document.getElementById('valueInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handlePush();
+    });
+    
+    // Seletores de estrutura
+    document.querySelectorAll('.struct-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            document.querySelectorAll('.struct-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const structType = btn.dataset.struct;
+            initStructure(structType);
+        });
+    });
+    
+    // Inicializar
+    initStructure('queue');
+    
+    // Adicionar explicação inicial
+    setTimeout(() => {
+        addHistoryEntry("🎯 Dica: Experimente as 3 estruturas! Fila (FIFO), Pilha (LIFO) e Fila Circular (FIFO com array circular)");
+        addHistoryEntry("📚 Cada estrutura tem sua própria lógica de inserção/remoção e complexidades diferentes.");
+    }, 500);
+</script>
+</body>
+</html>

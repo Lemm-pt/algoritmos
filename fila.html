@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Estrutura de Dados: Fila (Queue) - Visualização Interativa</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none; /* Evita seleção acidental ao clicar nos botões */
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, 'Roboto', sans-serif;
+            background: linear-gradient(145deg, #f0f4f8 0%, #d9e2ec 100%);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        /* CARD PRINCIPAL */
+        .queue-container {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(2px);
+            border-radius: 3rem;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.6);
+            overflow: hidden;
+            padding: 1.8rem 2rem 2rem;
+            transition: all 0.2s ease;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0 0 0.25rem 0;
+            background: linear-gradient(135deg, #1a2a3a, #2c3e50);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .sub {
+            color: #2c3e50b3;
+            font-weight: 500;
+            margin-bottom: 1.75rem;
+            border-left: 4px solid #f39c12;
+            padding-left: 1rem;
+            font-size: 0.95rem;
+        }
+
+        /* VISUALIZAÇÃO DA FILA (NÓS) */
+        .queue-visual {
+            background: #1e2a36;
+            border-radius: 2rem;
+            padding: 1.5rem 1rem;
+            margin-bottom: 2rem;
+            box-shadow: inset 0 0 8px #00000020, 0 10px 20px -5px rgba(0,0,0,0.3);
+        }
+
+        .nodes-wrapper {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 0.5rem;
+            min-height: 130px;
+        }
+
+        /* Cada nó (elemento) */
+        .node {
+            background: #fef9e8;
+            min-width: 85px;
+            padding: 1rem 0.5rem;
+            text-align: center;
+            border-radius: 1.5rem;
+            font-weight: bold;
+            font-size: 1.3rem;
+            font-family: 'JetBrains Mono', monospace;
+            box-shadow: 0 10px 0 #b87333;
+            position: relative;
+            transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            color: #2d2f36;
+            border: 1px solid #ffd966;
+        }
+
+        /* Indicadores head / tail */
+        .node::before {
+            content: '';
+            position: absolute;
+            bottom: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            font-weight: 600;
+            background: #2c3e50;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 30px;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+        }
+
+        .node.head-mark::before {
+            content: '🔹 HEAD';
+            opacity: 1;
+            background: #e67e22;
+        }
+
+        .node.tail-mark::before {
+            content: '🔸 TAIL';
+            opacity: 1;
+            background: #16a085;
+        }
+
+        /* Para quando é head e tail ao mesmo tempo (1 elemento) */
+        .node.head-mark.tail-mark::before {
+            content: '🔹 HEAD / TAIL 🔸';
+            background: #8e44ad;
+            font-size: 0.65rem;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #ecf0f1;
+            font-size: 1.2rem;
+            background: #00000030;
+            padding: 1rem;
+            border-radius: 3rem;
+            font-style: italic;
+        }
+
+        /* INFO PANEL (size, empty, peek) */
+        .info-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            justify-content: space-between;
+            background: #ffffffcc;
+            backdrop-filter: blur(4px);
+            border-radius: 2rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+            font-weight: 500;
+            border: 1px solid #ffffff;
+        }
+
+        .metric {
+            background: #2c3e50;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .metric span:first-child {
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .metric span:last-child {
+            font-family: monospace;
+            font-weight: bold;
+            background: #00000030;
+            padding: 2px 10px;
+            border-radius: 40px;
+        }
+
+        .peek-value {
+            background: #f39c12;
+            color: #2d2f36;
+        }
+
+        /* Área de controle */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin: 2rem 0 1rem;
+        }
+
+        button {
+            background: #1e2f3f;
+            border: none;
+            padding: 0.8rem 1.8rem;
+            font-weight: 600;
+            font-size: 1rem;
+            border-radius: 3rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: inherit;
+        }
+
+        button i {
+            font-style: normal;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+            box-shadow: 0 10px 18px -6px rgba(0,0,0,0.3);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .btn-push {
+            background: #27ae60;
+        }
+        .btn-pop {
+            background: #e67e22;
+        }
+        .btn-reset {
+            background: #7f8c8d;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.2rem;
+            border-radius: 4rem;
+            align-items: center;
+            background: #ecf0f1;
+        }
+
+        .input-group input {
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 3rem;
+            font-size: 1rem;
+            width: 110px;
+            text-align: center;
+            font-family: monospace;
+            font-weight: bold;
+            outline: none;
+            background: #fff;
+            box-shadow: inset 0 1px 2px #00000020;
+        }
+
+        /* Passo a passo animado / log */
+        .step-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-top: 1.8rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            max-height: 160px;
+            overflow-y: auto;
+            box-shadow: inset 0 0 0 1px #2d3e4e, 0 5px 12px black;
+        }
+
+        .log-line {
+            border-left: 3px solid #f39c12;
+            padding-left: 0.8rem;
+            margin: 0.6rem 0;
+            font-size: 0.8rem;
+            word-break: break-word;
+        }
+
+        .log-line strong {
+            color: #f1c40f;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 0.7rem;
+            margin-top: 1rem;
+            color: #2c3e50aa;
+        }
+
+        @media (max-width: 700px) {
+            .queue-container {
+                padding: 1rem;
+            }
+            .node {
+                min-width: 65px;
+                font-size: 1rem;
+            }
+            button {
+                padding: 0.5rem 1rem;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="queue-container">
+    <h1>📋 Fila (Queue) — FIFO</h1>
+    <div class="sub">First In, First Out | Implementação com lista duplamente ligada (conceito visual) + head/tail</div>
+
+    <!-- Área visual dos nós -->
+    <div class="queue-visual">
+        <div class="nodes-wrapper" id="queueNodes">
+            <!-- Os elementos da fila serão inseridos dinamicamente -->
+            <div class="empty-message">⚡ Fila vazia. Adicione elementos com Push!</div>
+        </div>
+    </div>
+
+    <!-- Painel de informações (size, empty, peek) -->
+    <div class="info-panel">
+        <div class="metric"><span>📏 Tamanho (size):</span> <span id="sizeValue">0</span></div>
+        <div class="metric"><span>🕳️ Está vazia? (empty):</span> <span id="emptyValue">Sim</span></div>
+        <div class="metric peek-value"><span>👀 Primeiro elemento (peek):</span> <span id="peekValue">—</span></div>
+    </div>
+
+    <!-- Controles interativos -->
+    <div class="controls">
+        <div class="input-group">
+            <input type="text" id="pushInput" placeholder="valor ex: 42" maxlength="10">
+            <button class="btn-push" id="pushBtn">➕ Push (adicionar)</button>
+        </div>
+        <button class="btn-pop" id="popBtn">🗑️ Pop (remover)</button>
+        <button class="btn-reset" id="resetBtn">🔄 Reset / Limpar Fila</button>
+    </div>
+
+    <!-- Log de ações passo a passo (algoritmo explicado) -->
+    <div class="step-log" id="logArea">
+        <div class="log-line">✨ Bem-vindo! Clique nos botões para ver a Fila em ação.</div>
+        <div class="log-line">🔍 Cada operação mostra o passo a passo (head/tail, size, etc).</div>
+    </div>
+    <div class="footer-note">
+        🧠 Implementação didática: estrutura FIFO com referências head (início) e tail (fim). Operações O(1) — push ao fim, pop no início.
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    //  CLASSE QUEUE (Fila) usando lista duplamente ligada conceitual
+    //  mas aqui usamos internamente um array para simplificar a UI
+    //  porém simulamos exatamente o comportamento FIFO e mostramos
+    //  as referências head/tail através da visualização!
+    //  Nota: para fins didáticos, a lógica segue o princípio FIFO
+    //  com push (enqueue) no final e pop (dequeue) no início.
+    //  As operações são O(1) com referências.
+    //  Usamos uma lista interna simples (array) mas atualizamos a UI
+    //  demonstrando como head (índice 0) e tail (último índice) funcionam.
+    //  Iremos também comentar cada método com explicações.
+    // ============================================================
+
+    class QueueVisual {
+        constructor() {
+            this.items = [];      // array que representa a fila (ordem FIFO)
+            this.size = 0;        // número atual de elementos
+            // Os métodos simulam push/pop O(1) usando referências head/tail.
+            // Neste array, head é sempre o primeiro índice (items[0])
+            // tail é sempre o último índice (items[this.size-1])
+        }
+
+        // 1. push(elemento): adiciona ao FINAL da fila (tail)
+        //    Atualiza a referência tail (último elemento)
+        //    Complexidade: O(1) (inserção ao fim do array é rápida)
+        push(element) {
+            // Passo a passo algoritmo:
+            // 1. Criar um "nó" conceitual para armazenar o valor
+            // 2. Colocar esse nó após o elemento referenciado por tail
+            // 3. Atualizar tail para apontar para o novo nó
+            // 4. Incrementar size
+            // 5. Caso seja o primeiro elemento, head também aponta para ele.
+            
+            const beforeSize = this.size;
+            this.items.push(element);    // adiciona no fim (atualiza tail)
+            this.size++;
+            
+            // Log detalhado mostrando as referências
+            let logMsg = `🚀 Push(${element}) → `;
+            if (beforeSize === 0) {
+                logMsg += `Primeiro elemento adicionado! Head e Tail apontam para [${element}]. `;
+            } else {
+                logMsg += `Adicionado após a Tail (${this.items[beforeSize-1]}). Nova Tail = ${element}. `;
+            }
+            logMsg += `Tamanho agora = ${this.size}.`;
+            this._log(logMsg);
+            return true;
+        }
+
+        // 2. pop(): remove e retorna o elemento mais antigo (HEAD)
+        //    Complexidade: O(1) removendo no início (shift porém simula conceito)
+        //    Mas para manter O(1) real em JS, removemos usando shift, que é O(n) na prática,
+        //    mas didaticamente mostramos a operação lógica head/tail. O conceito é remover início.
+        //    Em uma lista ligada real seria O(1) real.
+        pop() {
+            if (this.isEmpty()) {
+                this._log(`⚠️ Pop ignorado: fila vazia! (empty = true)`);
+                return null;
+            }
+            
+            const removedElement = this.items[0];   // elemento no início (head)
+            const beforeTail = this.items[this.size - 1];
+            
+            // Remover primeiro elemento (head)
+            this.items.shift();   // remove primeiro elemento
+            this.size--;
+            
+            let logMsg = `🔥 Pop() → removendo HEAD (${removedElement}). `;
+            if (this.size === 0) {
+                logMsg += `Fila ficou vazia. Head e Tail agora são null.`;
+            } else {
+                const newHead = this.items[0];
+                const newTail = this.items[this.size - 1];
+                logMsg += `Nova Head = ${newHead}, Tail permanece ${newTail}. `;
+                if (this.size === 1) {
+                    logMsg += `(Agora único elemento: head = tail = ${newHead})`;
+                }
+            }
+            logMsg += ` Tamanho atual = ${this.size}.`;
+            this._log(logMsg);
+            return removedElement;
+        }
+        
+        // 3. peek(): retorna o elemento mais antigo (head) sem remover
+        peek() {
+            if (this.isEmpty()) return null;
+            return this.items[0];
+        }
+        
+        // 4. size(): retorna número de elementos
+        getSize() {
+            return this.size;
+        }
+        
+        // 5. empty(): boolean indicando se vazia
+        isEmpty() {
+            return this.size === 0;
+        }
+        
+        // 6. reset(): limpa totalmente a fila
+        reset() {
+            this.items = [];
+            this.size = 0;
+            this._log(`🔄 RESET: Fila completamente limpa. Head = null, Tail = null, size = 0.`);
+        }
+        
+        // Método auxiliar para mostrar todos os elementos (para UI)
+        getAllElements() {
+            return [...this.items];
+        }
+        
+        // Função de log com timestamp e passo a passo interativo
+        _log(message) {
+            const logDiv = document.getElementById('logArea');
+            const time = new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute:'2-digit', second:'2-digit' });
+            const newLog = document.createElement('div');
+            newLog.className = 'log-line';
+            newLog.innerHTML = `⏱️ ${time} &nbsp; ${message}`;
+            logDiv.appendChild(newLog);
+            // rolagem automática para a última mensagem
+            logDiv.scrollTop = logDiv.scrollHeight;
+            // manter apenas últimas 35 mensagens para não poluir demais
+            while (logDiv.children.length > 38) {
+                logDiv.removeChild(logDiv.firstChild);
+            }
+        }
+    }
+    
+    // ============================================================
+    //   INTERFACE GRÁFICA E ATUALIZAÇÃO DINÂMICA
+    // ============================================================
+    
+    const myQueue = new QueueVisual();
+    
+    // Elementos DOM
+    const nodesContainer = document.getElementById('queueNodes');
+    const sizeSpan = document.getElementById('sizeValue');
+    const emptySpan = document.getElementById('emptyValue');
+    const peekSpan = document.getElementById('peekValue');
+    const pushInput = document.getElementById('pushInput');
+    const pushBtn = document.getElementById('pushBtn');
+    const popBtn = document.getElementById('popBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    
+    // Função que atualiza toda a UI (renderiza nós, métricas)
+    function renderQueue() {
+        const elements = myQueue.getAllElements();
+        const currentSize = myQueue.getSize();
+        const isEmpty = myQueue.isEmpty();
+        const peekVal = myQueue.peek();
+        
+        // Atualizar texto de métricas
+        sizeSpan.innerText = currentSize;
+        emptySpan.innerText = isEmpty ? "✅ Sim (vazia)" : "❌ Não";
+        peekSpan.innerText = (peekVal !== null && peekVal !== undefined) ? peekVal : "—";
+        
+        // Atualizar visualização dos nós
+        nodesContainer.innerHTML = '';
+        
+        if (elements.length === 0) {
+            // Mensagem de vazio
+            const emptyDiv = document.createElement('div');
+            emptyDiv.className = 'empty-message';
+            emptyDiv.innerText = '📭 Fila vazia. Use Push para adicionar elementos!';
+            nodesContainer.appendChild(emptyDiv);
+            return;
+        }
+        
+        // Para cada elemento, criar um nó visual
+        elements.forEach((item, idx) => {
+            const nodeDiv = document.createElement('div');
+            nodeDiv.className = 'node';
+            nodeDiv.innerText = item;
+            
+            // Adicionar marcações head e tail conforme posição
+            if (idx === 0) {
+                nodeDiv.classList.add('head-mark');   // primeiro elemento = head
+            }
+            if (idx === elements.length - 1) {
+                nodeDiv.classList.add('tail-mark');   // último elemento = tail
+            }
+            nodesContainer.appendChild(nodeDiv);
+        });
+        
+        // Adicionar legenda extra caso exista um único elemento (head e tail juntos)
+        if (elements.length === 1) {
+            const singleNode = nodesContainer.querySelector('.node');
+            if (singleNode && !singleNode.classList.contains('tail-mark')) {
+                // já deve ter head e tail, mas garantimos
+                singleNode.classList.add('head-mark', 'tail-mark');
+            }
+        }
+    }
+    
+    // Função para adicionar log extra de explicação de algoritmo passo a passo
+    function addSystemLog(message) {
+        const logDiv = document.getElementById('logArea');
+        const time = new Date().toLocaleTimeString('pt-PT', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+        const newLog = document.createElement('div');
+        newLog.className = 'log-line';
+        newLog.innerHTML = `⚙️ [SISTEMA] ${time} — ${message}`;
+        logDiv.appendChild(newLog);
+        logDiv.scrollTop = logDiv.scrollHeight;
+        while (logDiv.children.length > 42) logDiv.removeChild(logDiv.firstChild);
+    }
+    
+    // Handler do push com validação
+    function handlePush() {
+        let rawValue = pushInput.value.trim();
+        if (rawValue === "") {
+            addSystemLog("❗ Digite um valor para inserir na fila.");
+            return;
+        }
+        // Converter para number se possível, mas manter como string para demonstrar diversos tipos
+        // Para manter didático, suportamos números ou texto
+        let finalValue;
+        if (!isNaN(rawValue) && rawValue !== "") {
+            finalValue = Number(rawValue);
+        } else {
+            finalValue = rawValue;
+        }
+        
+        // Mostrar passo a passo do algoritmo antes da inserção
+        addSystemLog(`🎯 Preparando push(${finalValue}): usando referência tail → adicionando ao fim.`);
+        myQueue.push(finalValue);
+        renderQueue();
+        
+        // Limpar input e dar focus
+        pushInput.value = "";
+        pushInput.focus();
+        
+        // Explicação extra pós push
+        if (myQueue.getSize() === 1) {
+            addSystemLog(`📌 Caso particular: primeiro elemento! Head e Tail apontam ambos para o mesmo nó.`);
+        } else {
+            addSystemLog(`✅ Push concluído. A Tail agora aponta para o último elemento (${finalValue}). Operação O(1).`);
+        }
+    }
+    
+    // Handler do pop
+    function handlePop() {
+        if (myQueue.isEmpty()) {
+            addSystemLog(`⚠️ Tentativa de pop em fila vazia — operação ignorada. Empty = true.`);
+            renderQueue();
+            return;
+        }
+        const oldHead = myQueue.peek();
+        addSystemLog(`🎯 Pop(): removendo elemento HEAD atual = ${oldHead}. Atualizando referência head para o próximo.`);
+        const removed = myQueue.pop();
+        renderQueue();
+        if (removed !== null) {
+            if (myQueue.isEmpty()) {
+                addSystemLog(`📌 Caso particular: último elemento removido! Head e Tail agora estão vazios (null).`);
+            } else {
+                const newHead = myQueue.peek();
+                addSystemLog(`✅ Pop concluído. Novo Head = ${newHead}. Operação O(1).`);
+            }
+        }
+    }
+    
+    // Reset completo
+    function handleReset() {
+        addSystemLog(`🔄 Reset acionado: limpando fila e zerando referências (head/tail/size).`);
+        myQueue.reset();
+        renderQueue();
+        addSystemLog(`✨ Fila reiniciada. Empty = true, size = 0.`);
+    }
+    
+    // Event Listeners
+    pushBtn.addEventListener('click', handlePush);
+    popBtn.addEventListener('click', handlePop);
+    resetBtn.addEventListener('click', handleReset);
+    
+    // Permitir tecla Enter no campo input
+    pushInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            handlePush();
+        }
+    });
+    
+    // Render inicial
+    renderQueue();
+    addSystemLog("🎓 Estrutura de dados FILA (Queue) carregada. Princípio FIFO: o primeiro a entrar é o primeiro a sair.");
+    addSystemLog("📚 Operações: push (insere no fim - tail), pop (remove do início - head), peek, size e empty.");
+    addSystemLog("🔍 Visualize as marcações HEAD (início) e TAIL (fim) nos elementos.");
+    
+</script>
+</body>
+</html>
