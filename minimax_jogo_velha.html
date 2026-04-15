@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Minimax - Algoritmo de Decisão para Jogos de Dois Jogadores</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .dev-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 1rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .dev-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .dev-header p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .info-header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .main-header p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .formula {
+            background: rgba(0,0,0,0.3);
+            padding: 0.5rem;
+            border-radius: 1rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            font-family: monospace;
+            font-size: 1rem;
+            color: #f39c12;
+        }
+
+        .game-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+        }
+
+        /* Tabuleiro do Jogo da Velha */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-template-rows: repeat(3, 100px);
+            gap: 5px;
+            background: #1e2a36;
+            padding: 5px;
+            border-radius: 1rem;
+        }
+
+        .cell {
+            background: #2a3a4a;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+        }
+
+        .cell:hover {
+            background: #3a4a5a;
+            transform: scale(1.02);
+        }
+
+        .cell.X {
+            color: #2ecc71;
+        }
+
+        .cell.O {
+            color: #e74c3c;
+        }
+
+        /* Árvore de decisão */
+        .tree-container {
+            background: #1e2a36;
+            border-radius: 1rem;
+            padding: 1rem;
+            overflow-x: auto;
+            flex: 1;
+            min-width: 400px;
+        }
+
+        .tree-view {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: monospace;
+        }
+
+        .tree-level {
+            display: flex;
+            justify-content: center;
+            margin: 0.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .tree-node {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            margin: 0.2rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 2rem;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-align: center;
+            min-width: 50px;
+            position: relative;
+        }
+
+        .tree-node.max {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+        }
+
+        .tree-node.min {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .tree-node.best {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            box-shadow: 0 0 0 2px #f39c12;
+            transform: scale(1.05);
+        }
+
+        .info-panel {
+            background: linear-gradient(135deg, #1e2a36, #2a3a4a);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: space-around;
+        }
+
+        .info-card {
+            text-align: center;
+            color: white;
+        }
+
+        .info-card label {
+            font-size: 0.7rem;
+            opacity: 0.7;
+        }
+
+        .info-card .value {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #f39c12;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        button {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-reset {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-info {
+            background: #667eea;
+            color: white;
+        }
+
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-header span {
+            color: #a0a0c0;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+            color: #c0c0e0;
+        }
+
+        .comment { color: #6a9955; }
+        .keyword { color: #569cd6; }
+
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .footer p {
+            margin: 0.25rem 0;
+            font-size: 0.7rem;
+            color: #ffffff;
+            opacity: 0.8;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #f39c12;
+            padding-bottom: 0.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 700px) {
+            .board {
+                grid-template-columns: repeat(3, 70px);
+                grid-template-rows: repeat(3, 70px);
+            }
+            .cell {
+                font-size: 2rem;
+            }
+            .tree-container {
+                min-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dev-header">
+    <div>
+        <h3>🚀 Desenvolvido por Luciano Marafona | LEMM.pt</h3>
+        <p>Plataforma de Ensino de Estruturas de Dados e Algoritmos</p>
+    </div>
+    <button class="info-header-btn" id="infoHeaderBtn">ℹ️ Sobre Minimax</button>
+</div>
+
+<div class="app-container">
+    <div class="main-header">
+        <h1>🎮 Algoritmo Minimax - Tomada de Decisão em Jogos</h1>
+        <p>Maximiza a vantagem do jogador (MAX) e minimiza a do adversário (MIN)</p>
+    </div>
+
+    <div class="formula">
+        📐 Minimax: MAX escolhe movimento com maior valor | MIN escolhe movimento com menor valor
+    </div>
+
+    <div class="game-container">
+        <div class="board" id="board">
+            <!-- Tabuleiro 3x3 -->
+        </div>
+        <div class="tree-container">
+            <div class="tree-view" id="treeView">
+                <div style="color: #a0a0c0; text-align: center;">🌳 Clique em "Executar Minimax" para ver a árvore de decisão</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-panel">
+        <div class="info-card">
+            <label>🎯 Jogador MAX (X)</label>
+            <div class="value">Você</div>
+        </div>
+        <div class="info-card">
+            <label>🤖 Jogador MIN (O)</label>
+            <div class="value">Computador</div>
+        </div>
+        <div class="info-card">
+            <label>📊 Melhor Pontuação</label>
+            <div class="value" id="bestScore">—</div>
+        </div>
+        <div class="info-card">
+            <label>🏆 Vencedor</label>
+            <div class="value" id="winner">—</div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-primary" id="aiMoveBtn">🤖 Jogada do Computador (Minimax)</button>
+        <button class="btn-primary" id="showTreeBtn">🌳 Mostrar Árvore de Decisão</button>
+        <button class="btn-reset" id="resetBtn">🔄 Novo Jogo</button>
+        <button class="btn-info" id="infoBtn">ℹ️ Como Funciona</button>
+    </div>
+
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Algoritmo Minimax</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <div class="history-area">
+        <div class="history-log" id="historyLog"></div>
+    </div>
+</div>
+
+<div class="footer">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional - Algoritmo Minimax para Jogos de Dois Jogadores</p>
+</div>
+
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>🎮 Algoritmo Minimax</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // ALGORITMO MINIMAX - JOGO DA VELHA
+    // Desenvolvido por Luciano Marafona | LEMM.pt
+    // ============================================================
+    
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    
+    // Estado do jogo
+    let board = Array(9).fill(null);
+    let currentPlayer = 'X'; // X = MAX (jogador), O = MIN (computador)
+    let gameOver = false;
+    let winner = null;
+    let historyEntries = [];
+    
+    // Função de avaliação do tabuleiro
+    function evaluateBoard(boardArray) {
+        const winPatterns = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // Linhas
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // Colunas
+            [0, 4, 8], [2, 4, 6]              // Diagonais
+        ];
+        
+        for (const pattern of winPatterns) {
+            const [a, b, c] = pattern;
+            if (boardArray[a] && boardArray[a] === boardArray[b] && boardArray[a] === boardArray[c]) {
+                if (boardArray[a] === 'X') return 10;  // MAX ganha
+                if (boardArray[a] === 'O') return -10; // MIN ganha
+            }
+        }
+        
+        // Verifica empate
+        if (boardArray.every(cell => cell !== null)) return 0;
+        
+        return null; // Jogo ainda não terminou
+    }
+    
+    // Verifica se o jogo terminou
+    function isGameOver(boardArray) {
+        const result = evaluateBoard(boardArray);
+        if (result !== null) return true;
+        return boardArray.every(cell => cell !== null);
+    }
+    
+    // Algoritmo Minimax
+    function minimax(boardArray, depth, isMaximizing) {
+        const score = evaluateBoard(boardArray);
+        
+        // Se o jogo terminou, retorna o score
+        if (score !== null) return score;
+        
+        if (isMaximizing) {
+            let bestScore = -Infinity;
+            for (let i = 0; i < 9; i++) {
+                if (boardArray[i] === null) {
+                    boardArray[i] = 'X';
+                    let moveScore = minimax(boardArray, depth + 1, false);
+                    boardArray[i] = null;
+                    bestScore = Math.max(bestScore, moveScore);
+                }
+            }
+            return bestScore;
+        } else {
+            let bestScore = Infinity;
+            for (let i = 0; i < 9; i++) {
+                if (boardArray[i] === null) {
+                    boardArray[i] = 'O';
+                    let moveScore = minimax(boardArray, depth + 1, true);
+                    boardArray[i] = null;
+                    bestScore = Math.min(bestScore, moveScore);
+                }
+            }
+            return bestScore;
+        }
+    }
+    
+    // Encontra a melhor jogada para o computador (O)
+    function findBestMove() {
+        let bestScore = Infinity;
+        let bestMove = -1;
+        
+        for (let i = 0; i < 9; i++) {
+            if (board[i] === null) {
+                board[i] = 'O';
+                let moveScore = minimax(board, 0, true);
+                board[i] = null;
+                
+                if (moveScore < bestScore) {
+                    bestScore = moveScore;
+                    bestMove = i;
+                }
+            }
+        }
+        return bestMove;
+    }
+    
+    // Função para gerar a árvore de decisão
+    function generateTree(boardArray, depth = 0, isMaximizing = true, maxDepth = 3) {
+        const result = evaluateBoard(boardArray);
+        
+        if (result !== null || depth >= maxDepth) {
+            return { value: result !== null ? result : 0, children: [], isLeaf: true };
+        }
+        
+        const children = [];
+        
+        if (isMaximizing) {
+            let bestValue = -Infinity;
+            for (let i = 0; i < 9; i++) {
+                if (boardArray[i] === null) {
+                    const newBoard = [...boardArray];
+                    newBoard[i] = 'X';
+                    const child = generateTree(newBoard, depth + 1, false, maxDepth);
+                    children.push({ move: i, value: child.value, board: newBoard });
+                    bestValue = Math.max(bestValue, child.value);
+                }
+            }
+            return { value: bestValue, children, isLeaf: false, type: 'max' };
+        } else {
+            let bestValue = Infinity;
+            for (let i = 0; i < 9; i++) {
+                if (boardArray[i] === null) {
+                    const newBoard = [...boardArray];
+                    newBoard[i] = 'O';
+                    const child = generateTree(newBoard, depth + 1, true, maxDepth);
+                    children.push({ move: i, value: child.value, board: newBoard });
+                    bestValue = Math.min(bestValue, child.value);
+                }
+            }
+            return { value: bestValue, children, isLeaf: false, type: 'min' };
+        }
+    }
+    
+    function renderTree(node, level = 0, bestMove = null) {
+        if (!node || node.isLeaf) {
+            const valueColor = node?.value === 10 ? '#2ecc71' : (node?.value === -10 ? '#e74c3c' : '#f39c12');
+            return `<div class="tree-node" style="background: ${valueColor}; min-width: 40px;">${node?.value !== undefined ? node.value : '?'}</div>`;
+        }
+        
+        let html = `<div class="tree-level">`;
+        
+        for (const child of node.children) {
+            const isBest = bestMove === child.move;
+            const nodeClass = `tree-node ${node.type === 'max' ? 'max' : 'min'} ${isBest ? 'best' : ''}`;
+            html += `
+                <div>
+                    <div class="${nodeClass}" title="Movimento na posição ${child.move}">
+                        ${node.type === 'max' ? 'MAX' : 'MIN'}<br>
+                        ${child.value !== undefined ? child.value : '?'}
+                    </div>
+                    <div style="font-size: 0.6rem; text-align: center; color: #a0a0c0;">pos ${child.move}</div>
+                    <div style="display: flex; gap: 0.2rem; justify-content: center; margin-top: 0.2rem;">
+                        ${renderTree(child, level + 1, bestMove)}
+                    </div>
+                </div>
+            `;
+        }
+        
+        html += `</div>`;
+        return html;
+    }
+    
+    // ============================================================
+    // RENDERIZAÇÃO DO TABULEIRO
+    // ============================================================
+    
+    function renderBoard() {
+        const boardContainer = document.getElementById('board');
+        boardContainer.innerHTML = '';
+        
+        for (let i = 0; i < 9; i++) {
+            const cell = document.createElement('div');
+            cell.className = `cell ${board[i] === 'X' ? 'X' : (board[i] === 'O' ? 'O' : '')}`;
+            cell.textContent = board[i] || '';
+            cell.onclick = () => makeMove(i);
+            boardContainer.appendChild(cell);
+        }
+        
+        // Atualiza informações
+        const winnerValue = evaluateBoard(board);
+        if (winnerValue === 10) {
+            winner = 'X (Você venceu!)';
+        } else if (winnerValue === -10) {
+            winner = 'O (Computador venceu!)';
+        } else if (board.every(cell => cell !== null)) {
+            winner = 'Empate!';
+        } else {
+            winner = '—';
+        }
+        
+        document.getElementById('winner').innerHTML = winner;
+    }
+    
+    function makeMove(position) {
+        if (gameOver) return;
+        if (board[position] !== null) return;
+        if (currentPlayer !== 'X') return;
+        
+        board[position] = 'X';
+        renderBoard();
+        
+        const result = evaluateBoard(board);
+        if (result !== null || board.every(cell => cell !== null)) {
+            gameOver = true;
+            const finalResult = evaluateBoard(board);
+            if (finalResult === 10) addHistoryEntry(`🏆 Você venceu!`);
+            else if (finalResult === -10) addHistoryEntry(`🤖 Computador venceu!`);
+            else addHistoryEntry(`🤝 Empate!`);
+            return;
+        }
+        
+        currentPlayer = 'O';
+        addHistoryEntry(`👤 Você jogou na posição ${position}`);
+        
+        // Computador joga automaticamente
+        setTimeout(() => computerMove(), 300);
+    }
+    
+    function computerMove() {
+        if (gameOver) return;
+        if (currentPlayer !== 'O') return;
+        
+        const bestMove = findBestMove();
+        if (bestMove !== -1) {
+            board[bestMove] = 'O';
+            renderBoard();
+            addHistoryEntry(`🤖 Computador jogou na posição ${bestMove}`);
+            
+            const result = evaluateBoard(board);
+            if (result !== null || board.every(cell => cell !== null)) {
+                gameOver = true;
+                const finalResult = evaluateBoard(board);
+                if (finalResult === 10) addHistoryEntry(`🏆 Você venceu!`);
+                else if (finalResult === -10) addHistoryEntry(`🤖 Computador venceu!`);
+                else addHistoryEntry(`🤝 Empate!`);
+                return;
+            }
+            
+            currentPlayer = 'X';
+        }
+    }
+    
+    function aiMove() {
+        if (gameOver) {
+            addHistoryEntry(`⚠️ O jogo já terminou! Clique em "Novo Jogo" para recomeçar.`);
+            return;
+        }
+        if (currentPlayer !== 'O') {
+            addHistoryEntry(`⚠️ Aguarde a sua vez!`);
+            return;
+        }
+        computerMove();
+    }
+    
+    function showTree() {
+        const tree = generateTree(board, 0, currentPlayer === 'X', 3);
+        const bestMove = findBestMove();
+        const treeHtml = renderTree(tree, 0, bestMove);
+        document.getElementById('treeView').innerHTML = `
+            <div style="color: #a0a0c0; margin-bottom: 0.5rem; text-align: center;">
+                🌳 Árvore de Decisão Minimax (profundidade máxima: 3)
+            </div>
+            ${treeHtml}
+            <div style="color: #a0a0c0; margin-top: 0.5rem; text-align: center; font-size: 0.7rem;">
+                🟢 MAX (X) | 🔴 MIN (O) | 🟡 Melhor jogada destacada
+            </div>
+        `;
+        addHistoryEntry(`🌳 Árvore de decisão gerada`);
+    }
+    
+    function resetGame() {
+        board = Array(9).fill(null);
+        currentPlayer = 'X';
+        gameOver = false;
+        winner = null;
+        renderBoard();
+        document.getElementById('treeView').innerHTML = '<div style="color: #a0a0c0; text-align: center;">🌳 Clique em "Mostrar Árvore" para ver a árvore de decisão</div>';
+        addHistoryEntry(`🔄 Novo jogo iniciado`);
+    }
+    
+    function renderCode() {
+        const code = [
+            { line: "function minimax(board, isMaximizing):", isComment: false },
+            { line: "    score = evaluate(board)", isComment: false },
+            { line: "    if score is not None: return score", isComment: false, isKeyword: true },
+            { line: "    ", isComment: false },
+            { line: "    if isMaximizing:", isComment: false, isKeyword: true },
+            { line: "        bestScore = -∞", isComment: false },
+            { line: "        for each move in possible_moves:", isComment: false, isKeyword: true },
+            { line: "            make_move(move, 'X')", isComment: false },
+            { line: "            moveScore = minimax(board, False)", isComment: false },
+            { line: "            undo_move(move)", isComment: false },
+            { line: "            bestScore = max(bestScore, moveScore)", isComment: false },
+            { line: "        return bestScore", isComment: false },
+            { line: "    else:", isComment: false, isKeyword: true },
+            { line: "        bestScore = +∞", isComment: false },
+            { line: "        for each move in possible_moves:", isComment: false, isKeyword: true },
+            { line: "            make_move(move, 'O')", isComment: false },
+            { line: "            moveScore = minimax(board, True)", isComment: false },
+            { line: "            undo_move(move)", isComment: false },
+            { line: "            bestScore = min(bestScore, moveScore)", isComment: false },
+            { line: "        return bestScore", isComment: false },
+            { line: "", isComment: false },
+            { line: "# CARACTERÍSTICAS:", isComment: true },
+            { line: "# - MAX: tenta maximizar sua pontuação", isComment: true },
+            { line: "# - MIN: tenta minimizar a pontuação de MAX", isComment: true },
+            { line: "# - Complexidade: O(b^d) onde b = fator de ramificação, d = profundidade", isComment: true }
+        ];
+        
+        let html = '';
+        for (const line of code) {
+            let formatted = line.line;
+            if (line.isComment) formatted = `<span class="comment"># ${escapeHtml(formatted)}</span>`;
+            else if (line.isKeyword) formatted = `<span class="keyword">${escapeHtml(formatted)}</span>`;
+            else formatted = escapeHtml(formatted);
+            html += `<div>${formatted}</div>`;
+        }
+        document.getElementById('codeContent').innerHTML = html;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT');
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 20) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    // ============================================================
+    // CONTEÚDO DO MODAL
+    // ============================================================
+    
+    function showInfoModal() {
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>🎮 O que é o Algoritmo Minimax?</h4>
+            <p>O <strong>Minimax</strong> é um algoritmo de decisão utilizado em <strong>jogos de dois jogadores</strong> com soma zero (ex: Jogo da Velha, Xadrez, Damas). Ele simula todas as jogadas possíveis para determinar a melhor ação.</p>
+            
+            <div class="formula" style="background:#f0f0f0; padding:0.5rem; border-radius:0.5rem; text-align:center; margin:1rem 0;">
+                <strong>📐 Conceito:</strong><br>
+                MAX tenta <strong>maximizar</strong> sua pontuação<br>
+                MIN tenta <strong>minimizar</strong> a pontuação de MAX
+            </div>
+            
+            <h4>🔄 Como Funciona</h4>
+            <p>1. O algoritmo explora a <strong>árvore de decisão</strong> até os estados terminais<br>
+            2. Atribui <strong>valores</strong> aos estados terminais (vitória = +10, derrota = -10, empate = 0)<br>
+            3. MAX escolhe movimentos com <strong>maior valor</strong><br>
+            4. MIN escolhe movimentos com <strong>menor valor</strong><br>
+            5. Propaga os valores até a raiz</p>
+            
+            <h4>📊 Função de Avaliação (Jogo da Velha)</h4>
+            <ul>
+                <li><strong>+10:</strong> Vitória de MAX (X)</li>
+                <li><strong>-10:</strong> Vitória de MIN (O)</li>
+                <li><strong>0:</strong> Empate</li>
+            </ul>
+            
+            <h4>⚡ Complexidades</h4>
+            <table style="width:100%; margin:1rem 0; border-collapse:collapse;">
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;"><strong>Tempo:</strong></td><td style="padding:0.5rem; border-bottom:1px solid #eee;">O(b^d) onde b = fator de ramificação, d = profundidade</p>
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;"><strong>Espaço:</strong></td><td style="padding:0.5rem; border-bottom:1px solid #eee;">O(bd)</p>
+            </table>
+            
+            <h4>🎯 Aplicações</h4>
+            <ul>
+                <li>Jogo da Velha (Tic-Tac-Toe)</li>
+                <li>Xadrez (com poda alfa-beta)</li>
+                <li>Damas</li>
+                <li>Jogos de tabuleiro em geral</li>
+                <li>Inteligência Artificial para jogos</li>
+            </ul>
+            
+            <h4>⚡ Otimização: Poda Alfa-Beta</h4>
+            <p>A <strong>poda alfa-beta</strong> é uma otimização que elimina ramos da árvore que não precisam ser explorados, reduzindo drasticamente a complexidade.</p>
+            
+            <h4>💡 Como usar</h4>
+            <p>1. Você é <strong>X (MAX)</strong> - clique no tabuleiro para jogar<br>
+            2. O computador é <strong>O (MIN)</strong> - joga automaticamente<br>
+            3. Clique em "Mostrar Árvore" para ver a árvore de decisão<br>
+            4. Clique em "Nova Partida" para recomeçar</p>
+        `;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    function closeModal() {
+        document.getElementById('infoModal').classList.remove('active');
+    }
+    
+    // ============================================================
+    // EVENT LISTENERS
+    // ============================================================
+    
+    document.getElementById('aiMoveBtn').addEventListener('click', aiMove);
+    document.getElementById('showTreeBtn').addEventListener('click', showTree);
+    document.getElementById('resetBtn').addEventListener('click', resetGame);
+    document.getElementById('infoBtn').addEventListener('click', showInfoModal);
+    document.getElementById('infoHeaderBtn').addEventListener('click', showInfoModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) closeModal(); });
+    
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+    
+    renderCode();
+    renderBoard();
+    addHistoryEntry("🎮 Algoritmo Minimax - Tomada de Decisão em Jogos");
+    addHistoryEntry("❌ Você é X (MAX) - tenta maximizar sua pontuação");
+    addHistoryEntry("⭕ Computador é O (MIN) - tenta minimizar sua pontuação");
+    addHistoryEntry("💡 Clique em 'Mostrar Árvore' para ver a árvore de decisão do Minimax!");
+</script>
+</body>
+</html>

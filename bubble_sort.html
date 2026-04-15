@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+      <!-- /* ============================================================
+        PROJETO: Estruturas de Dados e Algoritmos - Suite Educacional
+        AUTOR: Luciano Marafona
+        WEBSITE: LEMM.pt
+        LICENÇA: Uso educacional e demonstrativo
+        DESCRIÇÃO: Implementação visual do  BubbleSort com passo a passo
+        ============================================================ */ -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Bubble Sort - Algoritmo de Ordenação Visual</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .footer {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border-radius: 1rem;
+    padding: 1rem;
+    text-align: center;
+    margin-top: 1rem;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+        .app-container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .title-section h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .title-section p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .info-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .info-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.02);
+        }
+
+        .optimization-toggle {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .toggle-btn {
+            background: rgba(255,255,255,0.15);
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .toggle-btn.active {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .visualization-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .array-container {
+            background: #1e2a36;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            overflow-x: auto;
+        }
+
+        .array-view {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .array-element {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            width: 70px;
+            height: 70px;
+            border-radius: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .array-element .index {
+            font-size: 0.6rem;
+            opacity: 0.8;
+            margin-top: 0.2rem;
+        }
+
+        .array-element.comparing {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            transform: scale(1.05);
+            box-shadow: 0 0 0 3px #f39c12;
+        }
+
+        .array-element.swapping {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            animation: shake 0.3s ease;
+        }
+
+        .array-element.sorted {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            opacity: 0.8;
+        }
+
+        .array-element.in-position {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            box-shadow: 0 0 0 2px #3498db;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .info-panel {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+            justify-content: space-between;
+        }
+
+        .info-card {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 0.5rem;
+            border-radius: 0.8rem;
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .info-card label {
+            font-size: 0.7rem;
+            color: #7f8c8d;
+            display: block;
+        }
+
+        .info-card .value {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+            justify-content: center;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.2rem;
+            border-radius: 2rem;
+            align-items: center;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .input-group input {
+            border: 2px solid #e0e0e0;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            width: 100%;
+            text-align: center;
+            outline: none;
+        }
+
+        button {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .step-controls {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+
+        .step-btn {
+            background: #2c3e50;
+            color: white;
+            padding: 0.4rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-header span {
+            color: #a0a0c0;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+        }
+
+        .code-line {
+            color: #c0c0e0;
+            white-space: pre;
+            padding: 0.1rem 0;
+            transition: background 0.2s;
+        }
+
+        .code-line.highlight {
+            background: #3a3a5a;
+            border-left: 3px solid #f39c12;
+            padding-left: 0.5rem;
+            margin-left: -0.5rem;
+        }
+
+        .code-line.current-line {
+            background: #4a4a6a;
+            border-left: 3px solid #2ecc71;
+        }
+
+        .comment {
+            color: #6a9955;
+        }
+
+        .keyword {
+            color: #569cd6;
+        }
+
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-title {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f39c12;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .complexity-table {
+            width: 100%;
+            margin: 1rem 0;
+            border-collapse: collapse;
+        }
+
+        .complexity-table td {
+            padding: 0.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        @media (max-width: 700px) {
+            .array-element {
+                width: 50px;
+                height: 50px;
+                font-size: 0.9rem;
+            }
+            .array-element .index {
+                font-size: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="main-header">
+        <div class="title-section">
+            <h1>🫧 Bubble Sort (Ordenação por Flutuação)</h1>
+            <p>Compara elementos adjacentes e "flutua" os maiores para o final</p>
+        </div>
+        <button class="info-btn" id="infoModalBtn">ℹ️ Info Técnica</button>
+    </div>
+
+    <div class="optimization-toggle">
+        <button class="toggle-btn active" id="optimizedToggle">✅ Com Otimização (Flag de Troca)</button>
+        <button class="toggle-btn" id="unoptimizedToggle">⚠️ Sem Otimização</button>
+    </div>
+
+    <div class="visualization-area">
+        <div class="array-container">
+            <div class="array-view" id="arrayView">
+                <!-- Elementos do array serão inseridos dinamicamente -->
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <div class="info-card">
+                <label>📏 Tamanho</label>
+                <div class="value" id="sizeValue">0</div>
+            </div>
+            <div class="info-card">
+                <label>🔄 Passagem Atual</label>
+                <div class="value" id="currentPass">—</div>
+            </div>
+            <div class="info-card">
+                <label>🔍 Comparando</label>
+                <div class="value" id="comparing">—</div>
+            </div>
+            <div class="info-card">
+                <label>✅ Trocas nesta passagem</label>
+                <div class="value" id="swapCount">0</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="input-group">
+                <input type="text" id="arrayInput" placeholder="Ex: 10,8,15,5,6" value="10,8,15,5,6">
+                <button class="btn-primary" id="loadArrayBtn">📥 Carregar Array</button>
+            </div>
+            <button class="btn-success" id="resetArrayBtn">🔄 Reset Array Original</button>
+        </div>
+
+        <div class="step-controls">
+            <button class="step-btn" id="prevStepBtn" disabled>◀ Passo Anterior</button>
+            <button class="step-btn" id="nextStepBtn">Próximo Passo ▶</button>
+            <button class="step-btn" id="playBtn">▶ Executar Tudo</button>
+            <button class="step-btn" id="stopBtn" disabled>⏹️ Parar</button>
+        </div>
+    </div>
+
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Algoritmo Bubble Sort (Python/JavaScript)</span>
+            <span>⚡ Linha destacada = operação atual</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <div class="history-area">
+        <div class="history-title">📜 Passo a passo</div>
+        <div class="history-log" id="historyLog">
+            <div class="history-entry">🎓 Bubble Sort carregado. Clique em "Próximo Passo" para ver o algoritmo em ação!</div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Bubble Sort - Informações Técnicas</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // IMPLEMENTAÇÃO DO BUBBLE SORT COM PASSO A PASSO
+    // ============================================================
+    // Bubble Sort: Compara elementos adjacentes e troca quando estão fora de ordem.
+    // Os maiores elementos "flutuam" para o final da lista a cada passagem.
+    // ============================================================
+
+    class BubbleSortVisualizer {
+        constructor(initialArray = [10, 8, 15, 5, 6], useOptimization = true) {
+            this.originalArray = [...initialArray];
+            this.useOptimization = useOptimization;
+            this.reset();
+            this.steps = [];
+            this.currentStep = 0;
+            this.isPlaying = false;
+            this.playInterval = null;
+        }
+
+        reset() {
+            this.array = [...this.originalArray];
+            this.passCount = 0;           // Número de passagens completadas
+            this.currentI = 0;             // Índice da passagem atual
+            this.currentJ = 0;             // Índice atual na passagem
+            this.swapsInPass = 0;          // Trocas na passagem atual
+            this.totalSwaps = 0;            // Total de trocas
+            this.status = 'idle';           // idle, comparing, swapping, complete
+            this.lastSwapIndex = -1;        // Último índice onde houve troca (otimização)
+            this.isOptimized = this.useOptimization;
+            this.steps = [];
+            this.currentStep = 0;
+            this.recordInitialState();
+            this.generateAllSteps();
+        }
+
+        setOptimization(useOptimization) {
+            this.useOptimization = useOptimization;
+            this.reset();
+        }
+
+        recordState(description, compareIndex = null, swapIndices = null, passComplete = false) {
+            this.steps.push({
+                array: [...this.array],
+                passCount: this.passCount,
+                currentJ: this.currentJ,
+                swapsInPass: this.swapsInPass,
+                totalSwaps: this.totalSwaps,
+                status: this.status,
+                description: description,
+                compareIndex: compareIndex,
+                swapIndices: swapIndices,
+                passComplete: passComplete,
+                lastSwapIndex: this.lastSwapIndex
+            });
+        }
+
+        recordInitialState() {
+            this.recordState("🎬 Estado inicial: Nenhum elemento está ordenado. Vamos começar a primeira passagem.");
+        }
+
+        generateAllSteps() {
+            const simArray = [...this.originalArray];
+            const n = simArray.length;
+            let totalSwapsSim = 0;
+            
+            this.steps = [this.steps[0]];
+            
+            for (let i = 0; i < n - 1; i++) {
+                let swapped = false;
+                let swapsInThisPass = 0;
+                const passNumber = i + 1;
+                
+                // Grava início da passagem
+                this.steps.push({
+                    array: [...simArray],
+                    passCount: i,
+                    currentJ: 0,
+                    swapsInPass: 0,
+                    totalSwaps: totalSwapsSim,
+                    status: 'pass_start',
+                    description: `🔄 Início da ${passNumber}ª passagem. Vamos percorrer até a posição ${n - i - 1}.`,
+                    compareIndex: null
+                });
+                
+                for (let j = 0; j < n - i - 1; j++) {
+                    // Grava comparação
+                    this.steps.push({
+                        array: [...simArray],
+                        passCount: i,
+                        currentJ: j,
+                        swapsInPass: swapsInThisPass,
+                        totalSwaps: totalSwapsSim,
+                        status: 'comparing',
+                        description: `⚖️ Comparando ${simArray[j]} (pos ${j}) com ${simArray[j + 1]} (pos ${j + 1}): ${simArray[j]} > ${simArray[j + 1]}? ${simArray[j] > simArray[j + 1]}`,
+                        compareIndex: j
+                    });
+                    
+                    if (simArray[j] > simArray[j + 1]) {
+                        // Grava troca
+                        this.steps.push({
+                            array: [...simArray],
+                            passCount: i,
+                            currentJ: j,
+                            swapsInPass: swapsInThisPass,
+                            totalSwaps: totalSwapsSim,
+                            status: 'swapping',
+                            description: `🔄 Trocando ${simArray[j]} (pos ${j}) com ${simArray[j + 1]} (pos ${j + 1})`,
+                            compareIndex: j,
+                            swapIndices: [j, j + 1]
+                        });
+                        
+                        // Executa a troca
+                        [simArray[j], simArray[j + 1]] = [simArray[j + 1], simArray[j]];
+                        swapped = true;
+                        swapsInThisPass++;
+                        totalSwapsSim++;
+                        
+                        // Após troca
+                        this.steps.push({
+                            array: [...simArray],
+                            passCount: i,
+                            currentJ: j,
+                            swapsInPass: swapsInThisPass,
+                            totalSwaps: totalSwapsSim,
+                            status: 'after_swap',
+                            description: `✅ Troca realizada! Agora pos ${j} = ${simArray[j]}, pos ${j + 1} = ${simArray[j + 1]}`,
+                            compareIndex: j
+                        });
+                    }
+                }
+                
+                // Grava fim da passagem
+                const lastIndexFixed = n - i - 1;
+                this.steps.push({
+                    array: [...simArray],
+                    passCount: i + 1,
+                    currentJ: n - i - 1,
+                    swapsInPass: swapsInThisPass,
+                    totalSwaps: totalSwapsSim,
+                    status: 'pass_end',
+                    description: `🏁 Fim da ${passNumber}ª passagem. ${swapsInThisPass} troca(s) realizada(s). Elemento ${simArray[lastIndexFixed]} está na posição final (índice ${lastIndexFixed}).`,
+                    compareIndex: null,
+                    passComplete: true
+                });
+                
+                // Se não houve trocas e a otimização está ativa, termina
+                if (this.useOptimization && !swapped) {
+                    this.steps.push({
+                        array: [...simArray],
+                        passCount: i + 1,
+                        currentJ: -1,
+                        swapsInPass: 0,
+                        totalSwaps: totalSwapsSim,
+                        status: 'early_stop',
+                        description: `🎉 Otimização: Nenhuma troca na ${passNumber}ª passagem! O array já está ordenado. Parando algoritmo.`,
+                        compareIndex: null
+                    });
+                    break;
+                }
+            }
+            
+            // Passo final
+            this.steps.push({
+                array: [...simArray],
+                passCount: n,
+                currentJ: -1,
+                swapsInPass: 0,
+                totalSwaps: totalSwapsSim,
+                status: 'complete',
+                description: `✨ Algoritmo concluído! Array totalmente ordenado: [${simArray.join(', ')}]`,
+                compareIndex: null
+            });
+        }
+
+        getTotalSteps() {
+            return this.steps.length;
+        }
+
+        getCurrentState() {
+            if (this.currentStep >= this.steps.length) {
+                return this.steps[this.steps.length - 1];
+            }
+            return this.steps[this.currentStep];
+        }
+
+        nextStep() {
+            if (this.currentStep < this.steps.length - 1) {
+                this.currentStep++;
+                const state = this.getCurrentState();
+                // Atualiza o estado interno para manter consistência
+                if (state) {
+                    this.array = [...state.array];
+                    this.passCount = state.passCount;
+                    this.swapsInPass = state.swapsInPass;
+                    this.totalSwaps = state.totalSwaps;
+                    this.status = state.status;
+                }
+                return state;
+            }
+            return null;
+        }
+
+        prevStep() {
+            if (this.currentStep > 0) {
+                this.currentStep--;
+                const state = this.getCurrentState();
+                if (state) {
+                    this.array = [...state.array];
+                    this.passCount = state.passCount;
+                    this.swapsInPass = state.swapsInPass;
+                    this.totalSwaps = state.totalSwaps;
+                    this.status = state.status;
+                }
+                return state;
+            }
+            return null;
+        }
+
+        isLastStep() {
+            return this.currentStep >= this.steps.length - 1;
+        }
+
+        isFirstStep() {
+            return this.currentStep === 0;
+        }
+
+        getTechInfo() {
+            const optimizationText = this.useOptimization ? 
+                "Com otimização (flag de troca)" : 
+                "Sem otimização (sempre executa todas as passagens)";
+            
+            return {
+                name: "Bubble Sort (Ordenação por Flutuação)",
+                principle: "Compara repetidamente elementos adjacentes e troca quando estão na ordem errada. Os maiores elementos 'flutuam' para o final da lista.",
+                optimization: optimizationText,
+                bestCase: this.useOptimization ? "Ω(n) - Lista já ordenada (apenas uma passagem)" : "Ω(n²)",
+                worstCase: "O(n²) - Lista ordenada decrescentemente",
+                averageCase: "Θ(n²)",
+                spaceComplexity: "Θ(1) - ordenação in-place (não usa memória adicional)",
+                stability: "Estável - mantém a ordem relativa de elementos iguais",
+                applications: "Útil para fins educacionais; raramente usado em produção devido à baixa eficiência. Pode ser útil para listas muito pequenas.",
+                history: "O Bubble Sort é um dos algoritmos de ordenação mais simples. Seu nome vem da forma como elementos maiores 'flutuam' para o topo da lista como bolhas. Foi introduzido na década de 1950 e é frequentemente usado para ensino devido à sua simplicidade conceitual."
+            };
+        }
+    }
+
+    // ============================================================
+    // GERENCIADOR DA INTERFACE
+    // ============================================================
+    
+    let visualizer = null;
+    let historyEntries = [];
+    let currentOptimized = true;
+    
+    // Código do algoritmo para exibição (JavaScript)
+    const algorithmCodeOptimized = [
+        { line: "function bubbleSort(arr) {", highlight: false },
+        { line: "    const n = arr.length;", highlight: false },
+        { line: "    let swapped;", highlight: false },
+        { line: "    for (let i = 0; i < n - 1; i++) {", highlight: false, isKeyword: true },
+        { line: "        swapped = false;", highlight: false },
+        { line: "        // Últimos i elementos já estão no lugar", highlight: false, isComment: true },
+        { line: "        for (let j = 0; j < n - i - 1; j++) {", highlight: false, isKeyword: true },
+        { line: "            if (arr[j] > arr[j + 1]) {", highlight: false, isKeyword: true },
+        { line: "                [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];", highlight: false },
+        { line: "                swapped = true;", highlight: false },
+        { line: "            }", highlight: false },
+        { line: "        }", highlight: false },
+        { line: "        // Se nenhuma troca foi feita, o array está ordenado", highlight: false, isComment: true },
+        { line: "        if (!swapped) break;", highlight: false, isKeyword: true },
+        { line: "    }", highlight: false },
+        { line: "    return arr;", highlight: false },
+        { line: "}" }
+    ];
+    
+    const algorithmCodeUnoptimized = [
+        { line: "function bubbleSort(arr) {", highlight: false },
+        { line: "    const n = arr.length;", highlight: false },
+        { line: "    for (let i = 0; i < n - 1; i++) {", highlight: false, isKeyword: true },
+        { line: "        // Últimos i elementos já estão no lugar", highlight: false, isComment: true },
+        { line: "        for (let j = 0; j < n - i - 1; j++) {", highlight: false, isKeyword: true },
+        { line: "            if (arr[j] > arr[j + 1]) {", highlight: false, isKeyword: true },
+        { line: "                [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];", highlight: false },
+        { line: "            }", highlight: false },
+        { line: "        }", highlight: false },
+        { line: "    }", highlight: false },
+        { line: "    return arr;", highlight: false },
+        { line: "}" }
+    ];
+    
+    function initVisualizer(array, useOptimization) {
+        visualizer = new BubbleSortVisualizer(array, useOptimization);
+        updateUI();
+        updateCodeDisplay(null);
+        addHistoryEntry(`🔄 Array inicial: [${array.join(', ')}]`);
+        addHistoryEntry(`📊 Tamanho: ${array.length} elementos`);
+        addHistoryEntry(`⚙️ Otimização: ${useOptimization ? "ATIVA (flag de troca)" : "DESATIVADA"}`);
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 20) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    function updateCodeDisplay(highlightLineNumber) {
+        const code = currentOptimized ? algorithmCodeOptimized : algorithmCodeUnoptimized;
+        let codeHtml = '';
+        let lineNum = 0;
+        
+        for (const line of code) {
+            let lineClass = 'code-line';
+            if (highlightLineNumber === lineNum) {
+                lineClass += ' current-line';
+            }
+            
+            let formattedLine = line.line;
+            if (line.isComment) {
+                formattedLine = `<span class="comment">${escapeHtml(line.line)}</span>`;
+            } else if (line.isKeyword) {
+                formattedLine = `<span class="keyword">${escapeHtml(line.line)}</span>`;
+            } else {
+                formattedLine = escapeHtml(line.line);
+            }
+            
+            codeHtml += `<div class="${lineClass}">${formattedLine}</div>`;
+            lineNum++;
+        }
+        
+        document.getElementById('codeContent').innerHTML = codeHtml;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function renderArray() {
+        const state = visualizer.getCurrentState();
+        if (!state) return;
+        
+        const array = state.array;
+        const compareIndex = state.compareIndex;
+        const swapIndices = state.swapIndices;
+        const passCount = state.passCount;
+        const n = array.length;
+        
+        const container = document.getElementById('arrayView');
+        
+        if (!array || array.length === 0) {
+            container.innerHTML = '<div style="color: white;">Array vazio</div>';
+            return;
+        }
+        
+        let html = '';
+        for (let i = 0; i < array.length; i++) {
+            let additionalClass = '';
+            let title = `Índice ${i}: ${array[i]}`;
+            
+            // Marca elementos já na posição final (final da lista)
+            if (i >= n - passCount && passCount > 0) {
+                additionalClass = 'in-position';
+                title += ' (posição final)';
+            }
+            
+            // Marca elementos sendo comparados
+            if (compareIndex === i || (swapIndices && swapIndices.includes(i))) {
+                if (swapIndices && swapIndices.includes(i)) {
+                    additionalClass = 'swapping';
+                    title += ' ← trocando';
+                } else {
+                    additionalClass = 'comparing';
+                    title += ' ← comparando';
+                }
+            }
+            
+            html += `
+                <div class="array-element ${additionalClass}" title="${title}">
+                    ${array[i]}
+                    <span class="index">${i}</span>
+                </div>
+            `;
+        }
+        
+        container.innerHTML = html;
+        
+        // Atualiza info panel
+        document.getElementById('sizeValue').innerText = array.length;
+        document.getElementById('currentPass').innerText = state.passCount + (state.status === 'complete' ? ' (fim)' : '');
+        document.getElementById('comparing').innerText = (compareIndex !== undefined && compareIndex !== null && compareIndex >= 0) ? 
+            `${array[compareIndex]} ↔ ${array[compareIndex + 1]}` : '—';
+        document.getElementById('swapCount').innerText = state.swapsInPass || 0;
+    }
+    
+    function updateUI() {
+        const state = visualizer.getCurrentState();
+        if (!state) return;
+        
+        renderArray();
+        
+        // Adiciona ao histórico quando o passo mudar
+        if (state.description && !historyEntries.some(e => e.msg === state.description && e.time.includes(new Date().toLocaleTimeString().slice(0, 8)))) {
+            addHistoryEntry(state.description);
+        }
+        
+        // Atualiza destaque de código baseado no status
+        let lineToHighlight = null;
+        switch (state.status) {
+            case 'comparing':
+                lineToHighlight = currentOptimized ? 6 : 4;
+                break;
+            case 'swapping':
+            case 'after_swap':
+                lineToHighlight = currentOptimized ? 7 : 5;
+                break;
+            case 'pass_start':
+                lineToHighlight = currentOptimized ? 3 : 2;
+                break;
+            case 'early_stop':
+                lineToHighlight = currentOptimized ? 12 : null;
+                break;
+            case 'complete':
+                lineToHighlight = currentOptimized ? 14 : 9;
+                break;
+            default:
+                lineToHighlight = currentOptimized ? 3 : 2;
+        }
+        updateCodeDisplay(lineToHighlight);
+        
+        // Atualiza estado dos botões
+        const prevBtn = document.getElementById('prevStepBtn');
+        const nextBtn = document.getElementById('nextStepBtn');
+        
+        prevBtn.disabled = visualizer.isFirstStep();
+        nextBtn.disabled = visualizer.isLastStep();
+        
+        if (visualizer.isLastStep()) {
+            const playBtn = document.getElementById('playBtn');
+            playBtn.disabled = false;
+            playBtn.textContent = '▶ Executar Tudo';
+        }
+    }
+    
+    function nextStep() {
+        if (visualizer.isPlaying) return;
+        
+        const result = visualizer.nextStep();
+        if (result) {
+            updateUI();
+        } else {
+            addHistoryEntry("🎉 Algoritmo concluído!");
+        }
+    }
+    
+    function prevStep() {
+        if (visualizer.isPlaying) return;
+        
+        const result = visualizer.prevStep();
+        if (result) {
+            updateUI();
+        }
+    }
+    
+    function playAll() {
+        if (visualizer.isPlaying) return;
+        
+        visualizer.isPlaying = true;
+        const playBtn = document.getElementById('playBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const nextBtn = document.getElementById('nextStepBtn');
+        const prevBtn = document.getElementById('prevStepBtn');
+        
+        playBtn.disabled = true;
+        stopBtn.disabled = false;
+        nextBtn.disabled = true;
+        prevBtn.disabled = true;
+        
+        visualizer.playInterval = setInterval(() => {
+            if (visualizer.isLastStep()) {
+                stopPlay();
+                addHistoryEntry("✨ Ordenação concluída com sucesso!");
+            } else {
+                visualizer.nextStep();
+                updateUI();
+            }
+        }, 800);
+    }
+    
+    function stopPlay() {
+        if (visualizer.playInterval) {
+            clearInterval(visualizer.playInterval);
+            visualizer.playInterval = null;
+        }
+        visualizer.isPlaying = false;
+        
+        const playBtn = document.getElementById('playBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const nextBtn = document.getElementById('nextStepBtn');
+        const prevBtn = document.getElementById('prevStepBtn');
+        
+        playBtn.disabled = false;
+        stopBtn.disabled = true;
+        nextBtn.disabled = visualizer.isLastStep();
+        prevBtn.disabled = visualizer.isFirstStep();
+    }
+    
+    function loadArray() {
+        const input = document.getElementById('arrayInput').value;
+        let numbers = input.split(',').map(x => {
+            const num = parseInt(x.trim(), 10);
+            return isNaN(num) ? null : num;
+        }).filter(x => x !== null);
+        
+        if (numbers.length === 0) {
+            addHistoryEntry("⚠️ Por favor, insira números válidos separados por vírgula (ex: 10,8,15,5,6)");
+            return;
+        }
+        
+        stopPlay();
+        visualizer.originalArray = [...numbers];
+        visualizer.reset();
+        updateUI();
+        addHistoryEntry(`📥 Novo array carregado: [${numbers.join(', ')}]`);
+    }
+    
+    function resetArray() {
+        stopPlay();
+        visualizer.reset();
+        updateUI();
+        addHistoryEntry(`🔄 Array reiniciado: [${visualizer.originalArray.join(', ')}]`);
+    }
+    
+    function toggleOptimization(useOptimization) {
+        currentOptimized = useOptimization;
+        
+        // Atualiza botões
+        const optimizedBtn = document.getElementById('optimizedToggle');
+        const unoptimizedBtn = document.getElementById('unoptimizedToggle');
+        
+        if (useOptimization) {
+            optimizedBtn.classList.add('active');
+            unoptimizedBtn.classList.remove('active');
+        } else {
+            optimizedBtn.classList.remove('active');
+            unoptimizedBtn.classList.add('active');
+        }
+        
+        stopPlay();
+        const currentArray = visualizer.originalArray;
+        visualizer = new BubbleSortVisualizer(currentArray, useOptimization);
+        updateUI();
+        addHistoryEntry(`⚙️ Otimização ${useOptimization ? "ATIVADA (flag de troca)" : "DESATIVADA"}`);
+    }
+    
+    function showTechInfo() {
+        const info = visualizer.getTechInfo();
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>📌 ${info.name}</h4>
+            <p><strong>Princípio:</strong> ${info.principle}</p>
+            <p><strong>Otimização:</strong> ${info.optimization}</p>
+            
+            <h5>⏱️ Complexidades:</h5>
+            <table class="complexity-table">
+                <tr><td><strong>🔹 Melhor caso:</strong></td><td>${info.bestCase}</td></tr>
+                <tr><td><strong>🔸 Pior caso:</strong></td><td>${info.worstCase}</td></tr>
+                <tr><td><strong>📊 Caso médio:</strong></td><td>${info.averageCase}</td></tr>
+                <tr><td><strong>💾 Espaço adicional:</strong></td><td>${info.spaceComplexity}</td></tr>
+                <tr><td><strong>⚖️ Estabilidade:</strong></td><td>${info.stability}</td></tr>
+                </table>
+            
+            <h5>🎯 Aplicações:</h5>
+            <p>${info.applications}</p>
+            
+            <h5>📜 História:</h5>
+            <p>${info.history}</p>
+            
+            <h5>🔬 Exemplo de Funcionamento (com otimização):</h5>
+            <p>Array inicial: [10, 8, 15, 5, 6]<br>
+            1ª passagem: comparações e trocas → [8, 10, 5, 6, 15] (houve trocas)<br>
+            2ª passagem: comparações e trocas → [8, 5, 6, 10, 15] (houve trocas)<br>
+            3ª passagem: comparações e trocas → [5, 6, 8, 10, 15] (houve trocas)<br>
+            4ª passagem: nenhuma troca → algoritmo para (otimização)</p>
+            
+            <h5>📊 Características:</h5>
+            <p>• O(n²) em média, o que o torna ineficiente para listas grandes<br>
+            • Muito utilizado para fins educacionais devido à sua simplicidade<br>
+            • O nome vem do fato de que elementos maiores "flutuam" como bolhas</p>
+        `;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    // Event Listeners
+    document.getElementById('nextStepBtn').addEventListener('click', nextStep);
+    document.getElementById('prevStepBtn').addEventListener('click', prevStep);
+    document.getElementById('playBtn').addEventListener('click', playAll);
+    document.getElementById('stopBtn').addEventListener('click', stopPlay);
+    document.getElementById('loadArrayBtn').addEventListener('click', loadArray);
+    document.getElementById('resetArrayBtn').addEventListener('click', resetArray);
+    document.getElementById('optimizedToggle').addEventListener('click', () => toggleOptimization(true));
+    document.getElementById('unoptimizedToggle').addEventListener('click', () => toggleOptimization(false));
+    document.getElementById('infoModalBtn').addEventListener('click', showTechInfo);
+    document.getElementById('closeModalBtn').addEventListener('click', () => document.getElementById('infoModal').classList.remove('active'));
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) document.getElementById('infoModal').classList.remove('active'); });
+    
+    // Inicializar
+    initVisualizer([10, 8, 15, 5, 6], true);
+    addHistoryEntry("🎯 Clique em 'Próximo Passo' para executar o algoritmo passo a passo!");
+    addHistoryEntry("📚 O Bubble Sort compara elementos adjacentes e 'flutua' os maiores para o final.");
+    addHistoryEntry("⚙️ A otimização com flag de troca interrompe o algoritmo quando não há mais trocas.");
+</script>
+<!-- ============================================================
+     RODAPÉ COM COPYRIGHT (Ano Dinâmico e Letras Brancas)
+     ============================================================ -->
+<div class="footer" style="color:white">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional de Estruturas de Dados e Algoritmos</p>
+</div>
+
+<script>
+    // ============================================================
+    // ANO DINÂMICO PARA O COPYRIGHT
+    // ============================================================
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

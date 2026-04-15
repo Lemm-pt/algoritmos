@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Distância de Edição (Levenshtein) - Corretor Ortográfico</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Cabeçalho */
+        .dev-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 1rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .dev-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .dev-header p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .info-header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .main-header p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        /* Cards de presets */
+        .preset-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .preset-card {
+            flex: 1;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .preset-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .preset-card.active {
+            border-color: #f39c12;
+            background: linear-gradient(135deg, rgba(243,156,18,0.2), rgba(230,126,34,0.2));
+        }
+
+        .preset-card .emoji { font-size: 2rem; display: block; margin-bottom: 0.5rem; }
+        .preset-card .title { font-weight: bold; color: white; font-size: 1rem; }
+        .preset-card .example { font-size: 0.65rem; color: rgba(255,255,255,0.7); margin-top: 0.3rem; }
+
+        /* Strings de entrada */
+        .strings-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .string-input {
+            margin-bottom: 1rem;
+        }
+
+        .string-input label {
+            display: block;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .string-input input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 1rem;
+            font-size: 1rem;
+            font-family: monospace;
+            transition: all 0.2s;
+        }
+
+        .string-input input:focus {
+            border-color: #f39c12;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(243,156,18,0.2);
+        }
+
+        /* Tabela DP */
+        .dp-container {
+            background: #1e2a36;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            overflow-x: auto;
+            margin-bottom: 1rem;
+        }
+
+        .dp-title {
+            color: #a0a0c0;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .edit-table {
+            margin: 0 auto;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .edit-table th, .edit-table td {
+            border: 1px solid #3d4a5a;
+            padding: 0.6rem;
+            text-align: center;
+            min-width: 55px;
+            color: white;
+        }
+
+        .edit-table th {
+            background: #2a3a4a;
+            color: #f39c12;
+        }
+
+        .edit-table td.current {
+            background: #f39c12;
+            color: #1e2a36;
+            font-weight: bold;
+            animation: pulse 0.3s ease;
+        }
+
+        .edit-table td.operation {
+            background: #3498db;
+            animation: bounce 0.3s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); background: #f39c12; }
+            50% { transform: scale(1.05); background: #e67e22; }
+        }
+
+        @keyframes bounce {
+            0% { transform: scale(0.9); opacity: 0; }
+            80% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Resultado */
+        .result-area {
+            background: linear-gradient(135deg, #1e2a36, #2a3a4a);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .result-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #f39c12;
+        }
+
+        .operations-detail {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 1rem;
+            text-align: left;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: #a0a0c0;
+        }
+
+        /* Sugestões */
+        .suggestions-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .suggestions-title {
+            font-weight: bold;
+            margin-bottom: 0.8rem;
+            color: #2c3e50;
+        }
+
+        .suggestions-list {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .suggestion-item {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .suggestion-item:hover {
+            transform: scale(1.05);
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+        }
+
+        /* Controles */
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        button {
+            padding: 0.6rem 1.5rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-reset {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-info {
+            background: #3498db;
+            color: white;
+        }
+
+        /* Código */
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-header span {
+            color: #a0a0c0;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+            color: #c0c0e0;
+        }
+
+        .comment { color: #6a9955; }
+        .keyword { color: #569cd6; }
+
+        /* Histórico */
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .footer p {
+            margin: 0.25rem 0;
+            font-size: 0.7rem;
+            color: #ffffff;
+            opacity: 0.8;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #f39c12;
+            padding-bottom: 0.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 700px) {
+            .edit-table th, .edit-table td { padding: 0.3rem; min-width: 40px; font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dev-header">
+    <div>
+        <h3>🚀 Desenvolvido por Luciano Marafona | LEMM.pt</h3>
+        <p>Plataforma de Ensino de Estruturas de Dados e Algoritmos</p>
+    </div>
+    <button class="info-header-btn" id="infoHeaderBtn">ℹ️ Sobre Distância de Edição</button>
+</div>
+
+<div class="app-container">
+    <div class="main-header">
+        <h1>✏️ Distância de Edição (Levenshtein) - Corretor Ortográfico</h1>
+        <p>Calcule o número mínimo de operações para transformar uma string em outra</p>
+    </div>
+
+    <div class="preset-selector">
+        <div class="preset-card" data-preset="classic">
+            <span class="emoji">📝</span>
+            <div class="title">Clássico</div>
+            <div class="example">"casa" → "caso"</div>
+        </div>
+        <div class="preset-card" data-preset="typo">
+            <span class="emoji">⌨️</span>
+            <div class="title">Erro Comum</div>
+            <div class="example">"recursão" → "recursivo"</div>
+        </div>
+        <div class="preset-card" data-preset="spellcheck">
+            <span class="emoji">🔍</span>
+            <div class="title">Corretor</div>
+            <div class="example">"programa" → "programação"</div>
+        </div>
+    </div>
+
+    <div class="strings-container">
+        <div class="string-input">
+            <label>📌 Palavra Original:</label>
+            <input type="text" id="str1Input" placeholder="Ex: casa" value="casa">
+        </div>
+        <div class="string-input">
+            <label>📌 Palavra Alvo (Corrigida):</label>
+            <input type="text" id="str2Input" placeholder="Ex: caso" value="caso">
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-primary" id="calculateBtn">🔍 Calcular Distância</button>
+        <button class="btn-reset" id="resetBtn">🔄 Reset</button>
+        <button class="btn-info" id="infoBtn">ℹ️ Como Funciona</button>
+    </div>
+
+    <!-- Sugestões de correção -->
+    <div class="suggestions-area" id="suggestionsArea" style="display: none;">
+        <div class="suggestions-title">💡 Sugestões de Correção (distância 1 ou 2):</div>
+        <div class="suggestions-list" id="suggestionsList"></div>
+    </div>
+
+    <!-- Tabela DP -->
+    <div class="dp-container" id="dpContainer" style="display: none;">
+        <div class="dp-title">📊 Tabela de Programação Dinâmica (Distância de Edição)</div>
+        <div style="overflow-x: auto;">
+            <table class="edit-table" id="editTable"></table>
+        </div>
+    </div>
+
+    <!-- Resultado -->
+    <div class="result-area" id="resultArea" style="display: none;">
+        <div class="result-value" id="resultValue">—</div>
+        <div class="operations-detail" id="operationsDetail"></div>
+    </div>
+
+    <!-- Código do algoritmo -->
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Algoritmo de Levenshtein (Distância de Edição)</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <!-- Histórico -->
+    <div class="history-area">
+        <div class="history-log" id="historyLog"></div>
+    </div>
+</div>
+
+<div class="footer">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional - Distância de Edição (Levenshtein) - Corretor Ortográfico</p>
+</div>
+
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>✏️ Distância de Edição (Levenshtein)</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // DISTÂNCIA DE EDIÇÃO (LEVENSHTEIN) - CORRETOR ORTOGRÁFICO
+    // Desenvolvido por Luciano Marafona | LEMM.pt
+    // ============================================================
+    
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    
+    // Estado global
+    let str1 = "casa";
+    let str2 = "caso";
+    let historyEntries = [];
+    
+    // Dicionário de palavras comuns para sugestões
+    const commonWords = [
+        "programa", "programação", "computador", "algoritmo", "dados",
+        "estrutura", "função", "variável", "classe", "objeto",
+        "recursão", "iteração", "compilador", "linguagem", "python",
+        "javascript", "html", "css", "banco", "dados"
+    ];
+    
+    // Presets
+    const presets = {
+        classic: { str1: "casa", str2: "caso", name: "Clássico" },
+        typo: { str1: "recursão", str2: "recursivo", name: "Erro Comum" },
+        spellcheck: { str1: "programa", str2: "programação", name: "Corretor" }
+    };
+    
+    // ============================================================
+    // CONTEÚDO DO MODAL
+    // ============================================================
+    
+    function showInfoModal() {
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>✏️ O que é a Distância de Edição (Levenshtein)?</h4>
+            <p>A <strong>Distância de Levenshtein</strong> é uma métrica que mede a <strong>diferença entre duas strings</strong>. Ela representa o <strong>número mínimo de operações</strong> necessárias para transformar uma string em outra.</p>
+            
+            <div class="formula" style="background:#f0f0f0; padding:0.5rem; border-radius:0.5rem; text-align:center; margin:1rem 0;">
+                <strong>📐 Três Operações Permitidas:</strong><br>
+                • <strong>Inserir</strong> um caractere (custo 1)<br>
+                • <strong>Remover</strong> um caractere (custo 1)<br>
+                • <strong>Substituir</strong> um caractere (custo 1)
+            </div>
+            
+            <h4>📊 Relação de Recorrência:</h4>
+            <p style="background:#f0f0f0; padding:0.5rem; border-radius:0.5rem; font-family:monospace;">
+                dp[i][j] = mínimo de:<br>
+                1. dp[i-1][j] + 1  (remoção)<br>
+                2. dp[i][j-1] + 1  (inserção)<br>
+                3. dp[i-1][j-1] + custo (substituição: 0 se igual, 1 se diferente)
+            </p>
+            
+            <h4>🎯 Aplicações Reais</h4>
+            <ul>
+                <li><strong>Corretores Ortográficos</strong> (Google Docs, Word)</li>
+                <li><strong>Sugestões de busca</strong> ("Você quis dizer...")</li>
+                <li><strong>Detecção de plágio</strong></li>
+                <li><strong>Bioinformática</strong> (alinhamento de DNA)</li>
+                <li><strong>OCR</strong> (reconhecimento de caracteres)</li>
+                <li><strong>Autocomplete</strong> (sugestões de palavras)</li>
+            </ul>
+            
+            <h4>💡 Como funciona um Corretor Ortográfico?</h4>
+            <p>1. Calcula a distância entre a palavra digitada e palavras do dicionário<br>
+            2. Sugere palavras com <strong>menor distância</strong> (geralmente 1 ou 2)<br>
+            3. Quanto menor a distância, mais similar é a palavra</p>
+            
+            <h4>⏱️ Complexidades</h4>
+            <table style="width:100%; margin:1rem 0; border-collapse:collapse;">
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;"><strong>Tempo:</strong></td><td style="padding:0.5rem; border-bottom:1px solid #eee;">O(m × n) onde m e n são os comprimentos das strings</td></tr>
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;"><strong>Espaço:</strong></td><td style="padding:0.5rem; border-bottom:1px solid #eee;">O(m × n) (pode ser otimizado para O(min(m,n)))</td></tr>
+            </table>
+            
+            <h4>🎨 Como usar esta ferramenta</h4>
+            <p>1. <strong>Digite duas palavras</strong> nos campos acima<br>
+            2. <strong>Escolha um preset</strong> para exemplos prontos<br>
+            3. <strong>Veja a tabela DP</strong> com todas as operações<br>
+            4. <strong>Receba sugestões</strong> de correção do dicionário<br>
+            5. <strong>Clique nas sugestões</strong> para corrigir automaticamente</p>
+            
+            <h4>📝 Exemplo</h4>
+            <p>"casa" → "caso":<br>
+            Substituir 'a' por 'o' = <strong>1 operação</strong></p>
+        `;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    function closeModal() {
+        document.getElementById('infoModal').classList.remove('active');
+    }
+    
+    document.getElementById('infoHeaderBtn').addEventListener('click', showInfoModal);
+    document.getElementById('infoBtn').addEventListener('click', showInfoModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) closeModal(); });
+    
+    // ============================================================
+    // ALGORITMO DE LEVENSHTEIN (DP)
+    // ============================================================
+    
+    function levenshteinDistance(s1, s2) {
+        const m = s1.length;
+        const n = s2.length;
+        
+        // Cria tabela DP
+        const dp = Array(m + 1).fill().map(() => Array(n + 1).fill(0));
+        
+        // Inicializa primeira linha e coluna
+        for (let i = 0; i <= m; i++) dp[i][0] = i;
+        for (let j = 0; j <= n; j++) dp[0][j] = j;
+        
+        // Preenche a tabela
+        for (let i = 1; i <= m; i++) {
+            for (let j = 1; j <= n; j++) {
+                const cost = s1[i - 1] === s2[j - 1] ? 0 : 1;
+                dp[i][j] = Math.min(
+                    dp[i - 1][j] + 1,      // remoção
+                    dp[i][j - 1] + 1,      // inserção
+                    dp[i - 1][j - 1] + cost // substituição
+                );
+            }
+        }
+        
+        // Reconstrói as operações
+        const operations = [];
+        let i = m, j = n;
+        while (i > 0 || j > 0) {
+            if (i > 0 && j > 0 && s1[i - 1] === s2[j - 1]) {
+                operations.unshift({ type: 'igual', char: s1[i - 1], i, j });
+                i--; j--;
+            } else if (i > 0 && j > 0 && dp[i][j] === dp[i - 1][j - 1] + 1) {
+                operations.unshift({ type: 'substituir', de: s1[i - 1], para: s2[j - 1], i, j });
+                i--; j--;
+            } else if (i > 0 && dp[i][j] === dp[i - 1][j] + 1) {
+                operations.unshift({ type: 'remover', char: s1[i - 1], i, j });
+                i--;
+            } else if (j > 0 && dp[i][j] === dp[i][j - 1] + 1) {
+                operations.unshift({ type: 'inserir', char: s2[j - 1], i, j });
+                j--;
+            }
+        }
+        
+        return { dp, distance: dp[m][n], operations };
+    }
+    
+    // Gera sugestões de correção baseadas na distância
+    function getSuggestions(word, dictionary, maxDistance = 2) {
+        const suggestions = [];
+        for (const dictWord of dictionary) {
+            const distance = levenshteinDistance(word, dictWord).distance;
+            if (distance <= maxDistance && distance > 0) {
+                suggestions.push({ word: dictWord, distance });
+            }
+        }
+        suggestions.sort((a, b) => a.distance - b.distance);
+        return suggestions.slice(0, 8);
+    }
+    
+    // ============================================================
+    // FUNÇÕES DE RENDERIZAÇÃO
+    // ============================================================
+    
+    function renderDPTable(dp, s1, s2, highlightI = null, highlightJ = null) {
+        const container = document.getElementById('dpContainer');
+        const tableDiv = document.getElementById('editTable');
+        
+        if (!dp || dp.length === 0) {
+            container.style.display = 'none';
+            return;
+        }
+        
+        container.style.display = 'block';
+        
+        const m = s1.length;
+        const n = s2.length;
+        
+        let html = '<thead><th></th><th></th>';
+        for (let j = 0; j < n; j++) {
+            html += `<th style="background:#f39c12; color:#1e2a36;">${s2[j]}</th>`;
+        }
+        html += '<th style="background:#2a3a4a;">0</th></tr></thead><tbody>';
+        
+        for (let i = 0; i <= m; i++) {
+            html += '<tr>';
+            if (i === 0) {
+                html += '<td style="background:#2a3a4a; color:#f39c12;">0</td>';
+            } else {
+                html += `<td style="background:#f39c12; color:#1e2a36;">${s1[i-1]}</td>`;
+            }
+            html += `<td style="background:#2a3a4a; color:#f39c12;">${i}</td>`;
+            
+            for (let j = 0; j <= n; j++) {
+                let cellClass = '';
+                if (highlightI === i && highlightJ === j) cellClass = 'current';
+                if (i > 0 && j > 0 && s1[i-1] === s2[j-1] && dp[i][j] === dp[i-1][j-1]) {
+                    cellClass = 'operation';
+                }
+                html += `<td class="${cellClass}">${dp[i][j]}</td>`;
+            }
+            html += '</tr>';
+        }
+        html += '</tbody>';
+        
+        tableDiv.innerHTML = html;
+    }
+    
+    function renderResult(distance, operations) {
+        const resultArea = document.getElementById('resultArea');
+        const resultValue = document.getElementById('resultValue');
+        const operationsDetail = document.getElementById('operationsDetail');
+        
+        resultArea.style.display = 'block';
+        resultValue.innerHTML = `📏 Distância de Edição: ${distance}`;
+        
+        if (operations.length > 0) {
+            let opsHtml = '<strong>🔧 Operações necessárias:</strong><br><br>';
+            for (const op of operations) {
+                switch (op.type) {
+                    case 'igual':
+                        opsHtml += `✓ Manter caractere "${op.char}"<br>`;
+                        break;
+                    case 'substituir':
+                        opsHtml += `🔄 Substituir "${op.de}" por "${op.para}"<br>`;
+                        break;
+                    case 'remover':
+                        opsHtml += `🗑️ Remover "${op.char}"<br>`;
+                        break;
+                    case 'inserir':
+                        opsHtml += `➕ Inserir "${op.char}"<br>`;
+                        break;
+                }
+            }
+            operationsDetail.innerHTML = opsHtml;
+        } else {
+            operationsDetail.innerHTML = '✅ As strings são iguais!';
+        }
+    }
+    
+    function renderSuggestions(word) {
+        const suggestions = getSuggestions(word, commonWords);
+        const suggestionsArea = document.getElementById('suggestionsArea');
+        const suggestionsList = document.getElementById('suggestionsList');
+        
+        if (suggestions.length > 0) {
+            suggestionsArea.style.display = 'block';
+            suggestionsList.innerHTML = suggestions.map(s => 
+                `<div class="suggestion-item" onclick="applySuggestion('${s.word}')">
+                    ${s.word} <span style="font-size:0.7rem;">(distância ${s.distance})</span>
+                </div>`
+            ).join('');
+        } else {
+            suggestionsArea.style.display = 'none';
+        }
+    }
+    
+    window.applySuggestion = function(word) {
+        document.getElementById('str2Input').value = word;
+        calculate();
+    };
+    
+    function renderCode() {
+        const code = [
+            { line: "function levenshteinDistance(s1, s2) {", isComment: false },
+            { line: "    const m = s1.length, n = s2.length;", isComment: false },
+            { line: "    const dp = Array(m + 1).fill().map(() => Array(n + 1).fill(0));", isComment: false },
+            { line: "    ", isComment: false },
+            { line: "    // Inicializa primeira linha e coluna", isComment: true },
+            { line: "    for (let i = 0; i <= m; i++) dp[i][0] = i;", isComment: false },
+            { line: "    for (let j = 0; j <= n; j++) dp[0][j] = j;", isComment: false },
+            { line: "    ", isComment: false },
+            { line: "    // Preenche a tabela", isComment: true },
+            { line: "    for (let i = 1; i <= m; i++) {", isComment: false, isKeyword: true },
+            { line: "        for (let j = 1; j <= n; j++) {", isComment: false, isKeyword: true },
+            { line: "            const cost = s1[i-1] === s2[j-1] ? 0 : 1;", isComment: false },
+            { line: "            dp[i][j] = Math.min(", isComment: false },
+            { line: "                dp[i-1][j] + 1,     // remoção", isComment: true },
+            { line: "                dp[i][j-1] + 1,     // inserção", isComment: true },
+            { line: "                dp[i-1][j-1] + cost // substituição", isComment: true },
+            { line: "            );", isComment: false },
+            { line: "        }", isComment: false },
+            { line: "    }", isComment: false },
+            { line: "    return dp[m][n];", isComment: false },
+            { line: "}" }
+        ];
+        
+        let html = '';
+        for (const line of code) {
+            let formatted = line.line;
+            if (line.isComment) formatted = `<span class="comment">// ${escapeHtml(formatted)}</span>`;
+            else if (line.isKeyword) formatted = `<span class="keyword">${escapeHtml(formatted)}</span>`;
+            else formatted = escapeHtml(formatted);
+            html += `<div>${formatted}</div>`;
+        }
+        document.getElementById('codeContent').innerHTML = html;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT');
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 20) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    // ============================================================
+    // FUNÇÃO PRINCIPAL
+    // ============================================================
+    
+    function calculate() {
+        const str1Input = document.getElementById('str1Input');
+        const str2Input = document.getElementById('str2Input');
+        
+        let s1 = str1Input.value.trim();
+        let s2 = str2Input.value.trim();
+        
+        if (s1 === "") s1 = "";
+        if (s2 === "") s2 = "";
+        
+        str1 = s1;
+        str2 = s2;
+        
+        const startTime = performance.now();
+        const { dp, distance, operations } = levenshteinDistance(s1, s2);
+        const endTime = performance.now();
+        const timeMs = (endTime - startTime).toFixed(2);
+        
+        renderDPTable(dp, s1, s2);
+        renderResult(distance, operations);
+        
+        if (s1.length > 0 && distance > 0) {
+            renderSuggestions(s1);
+        } else {
+            document.getElementById('suggestionsArea').style.display = 'none';
+        }
+        
+        addHistoryEntry(`📊 Distância("${s1}", "${s2}") = ${distance} - ${timeMs}ms`);
+    }
+    
+    function reset() {
+        str1 = "casa";
+        str2 = "caso";
+        document.getElementById('str1Input').value = str1;
+        document.getElementById('str2Input').value = str2;
+        calculate();
+        addHistoryEntry(`🔄 Valores reiniciados para o padrão`);
+        
+        document.querySelectorAll('.preset-card').forEach(card => {
+            card.classList.remove('active');
+        });
+    }
+    
+    function setPreset(presetName) {
+        const preset = presets[presetName];
+        if (preset) {
+            str1 = preset.str1;
+            str2 = preset.str2;
+            document.getElementById('str1Input').value = str1;
+            document.getElementById('str2Input').value = str2;
+            calculate();
+            addHistoryEntry(`🎯 Preset carregado: ${preset.name} - "${str1}" → "${str2}"`);
+            
+            document.querySelectorAll('.preset-card').forEach(card => {
+                card.classList.remove('active');
+                if (card.dataset.preset === presetName) card.classList.add('active');
+            });
+        }
+    }
+    
+    // ============================================================
+    // EVENT LISTENERS
+    // ============================================================
+    
+    document.getElementById('calculateBtn').addEventListener('click', calculate);
+    document.getElementById('resetBtn').addEventListener('click', reset);
+    document.getElementById('str1Input').addEventListener('keypress', (e) => { if (e.key === 'Enter') calculate(); });
+    document.getElementById('str2Input').addEventListener('keypress', (e) => { if (e.key === 'Enter') calculate(); });
+    
+    document.querySelectorAll('.preset-card').forEach(card => {
+        card.addEventListener('click', () => setPreset(card.dataset.preset));
+    });
+    
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+    
+    renderCode();
+    calculate();
+    addHistoryEntry("✏️ Distância de Levenshtein - Corretor Ortográfico");
+    addHistoryEntry("📊 A tabela DP mostra o custo mínimo para transformar uma string em outra");
+    addHistoryEntry("💡 As sugestões mostram palavras do dicionário com distância 1 ou 2!");
+</script>
+</body>
+</html>

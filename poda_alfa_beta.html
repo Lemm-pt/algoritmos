@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Poda Alfa-Beta (α-β) - Exemplo Interativo</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .dev-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 1rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .dev-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .dev-header p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .info-header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .main-header p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .formula {
+            background: rgba(0,0,0,0.3);
+            padding: 0.5rem;
+            border-radius: 1rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            font-family: monospace;
+            font-size: 1rem;
+            color: #f39c12;
+        }
+
+        .tree-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            overflow-x: auto;
+            margin-bottom: 1rem;
+        }
+
+        .tree-view {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 800px;
+        }
+
+        .tree-level {
+            display: flex;
+            justify-content: center;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+            position: relative;
+        }
+
+        .tree-node {
+            margin: 0.5rem;
+            padding: 0.8rem 1rem;
+            border-radius: 1rem;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-align: center;
+            min-width: 100px;
+            position: relative;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .tree-node.max {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .tree-node.min {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .tree-node.leaf {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+        }
+
+        .tree-node.pruned {
+            background: linear-gradient(135deg, #7f8c8d, #6c7a7a);
+            opacity: 0.6;
+            position: relative;
+        }
+
+        .tree-node.pruned::after {
+            content: "✂️ PODADO";
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #e74c3c;
+            font-size: 0.6rem;
+            padding: 0.2rem 0.4rem;
+            border-radius: 1rem;
+            white-space: nowrap;
+        }
+
+        .tree-node.current {
+            box-shadow: 0 0 0 3px #f39c12;
+            transform: scale(1.05);
+            animation: pulse 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .alpha-beta-info {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            padding: 0.2rem 0.5rem;
+            border-radius: 1rem;
+            font-size: 0.6rem;
+            white-space: nowrap;
+            color: #f39c12;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        button {
+            padding: 0.6rem 1.5rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-step {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-reset {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-info {
+            background: #667eea;
+            color: white;
+        }
+
+        .stats-panel {
+            background: linear-gradient(135deg, #1e2a36, #2a3a4a);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: space-around;
+        }
+
+        .stat-card {
+            text-align: center;
+            color: white;
+        }
+
+        .stat-card label {
+            font-size: 0.7rem;
+            opacity: 0.7;
+        }
+
+        .stat-card .value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #f39c12;
+        }
+
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-header span {
+            color: #a0a0c0;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+            color: #c0c0e0;
+        }
+
+        .comment { color: #6a9955; }
+        .keyword { color: #569cd6; }
+
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .footer p {
+            margin: 0.25rem 0;
+            font-size: 0.7rem;
+            color: #ffffff;
+            opacity: 0.8;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #f39c12;
+            padding-bottom: 0.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 900px) {
+            .tree-node { min-width: 70px; font-size: 0.7rem; padding: 0.5rem; }
+            .alpha-beta-info { font-size: 0.5rem; bottom: -20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dev-header">
+    <div>
+        <h3>🚀 Desenvolvido por Luciano Marafona | LEMM.pt</h3>
+        <p>Plataforma de Ensino de Estruturas de Dados e Algoritmos</p>
+    </div>
+    <button class="info-header-btn" id="infoHeaderBtn">ℹ️ Sobre Poda Alfa-Beta</button>
+</div>
+
+<div class="app-container">
+    <div class="main-header">
+        <h1>✂️ Poda Alfa-Beta (α-β) - Otimização do Minimax</h1>
+        <p>Exemplo interativo de uma árvore de decisão com poda | MAX tenta maximizar, MIN tenta minimizar</p>
+    </div>
+
+    <div class="formula">
+        📐 α = melhor valor que MAX pode garantir | β = melhor valor que MIN pode garantir | Poda quando α ≥ β
+    </div>
+
+    <div class="tree-container">
+        <div id="treeView" class="tree-view"></div>
+    </div>
+
+    <div class="stats-panel">
+        <div class="stat-card"><label>🌳 Nós na Árvore</label><div class="value" id="totalNodes">0</div></div>
+        <div class="stat-card"><label>✅ Nós Avaliados</label><div class="value" id="evaluatedNodes">0</div></div>
+        <div class="stat-card"><label>✂️ Nós Podados</label><div class="value" id="prunedNodes">0</div></div>
+        <div class="stat-card"><label>🎯 Valor na Raiz</label><div class="value" id="rootValue">—</div></div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-step" id="stepBtn">⏯️ Executar Passo a Passo</button>
+        <button class="btn-primary" id="runBtn">▶ Executar Algoritmo Completo</button>
+        <button class="btn-reset" id="resetBtn">🔄 Reiniciar</button>
+        <button class="btn-info" id="infoBtn">ℹ️ Como Funciona</button>
+    </div>
+
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Algoritmo Minimax com Poda Alfa-Beta</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <div class="history-area">
+        <div class="history-log" id="historyLog"></div>
+    </div>
+</div>
+
+<div class="footer">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional - Poda Alfa-Beta (α-β)</p>
+</div>
+
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>✂️ Poda Alfa-Beta (α-β)</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // PODA ALFA-BETA - EXEMPLO COM ÁRVORE NUMÉRICA
+    // Desenvolvido por Luciano Marafona | LEMM.pt
+    // ============================================================
+    
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    
+    // Estrutura da árvore de decisão
+    // Nível 0: MAX (raiz)
+    // Nível 1: MIN
+    // Nível 2: MAX
+    // Nível 3: Folhas (valores)
+    const treeData = {
+        type: 'max',
+        children: [
+            {
+                type: 'min',
+                children: [
+                    { type: 'max', children: [
+                        { value: 3, isLeaf: true },
+                        { value: 5, isLeaf: true }
+                    ]},
+                    { type: 'max', children: [
+                        { value: 6, isLeaf: true },
+                        { value: 2, isLeaf: true }
+                    ]}
+                ]
+            },
+            {
+                type: 'min',
+                children: [
+                    { type: 'max', children: [
+                        { value: 9, isLeaf: true },
+                        { value: 1, isLeaf: true }
+                    ]},
+                    { type: 'max', children: [
+                        { value: 8, isLeaf: true },
+                        { value: 4, isLeaf: true }
+                    ]}
+                ]
+            }
+        ]
+    };
+    
+    let steps = [];
+    let currentStep = -1;
+    let isPlaying = false;
+    let playInterval = null;
+    let historyEntries = [];
+    
+    // ============================================================
+    // ALGORITMO MINIMAX COM PODA ALFA-BETA
+    // ============================================================
+    
+    function alphabeta(node, depth, alpha, beta, isMaximizing, path = []) {
+        const step = {
+            node: node,
+            depth: depth,
+            alpha: alpha,
+            beta: beta,
+            isMaximizing: isMaximizing,
+            path: [...path],
+            result: null,
+            pruned: false
+        };
+        
+        if (node.isLeaf) {
+            step.result = node.value;
+            step.message = `📄 Folha: valor = ${node.value}`;
+            steps.push(step);
+            return node.value;
+        }
+        
+        if (isMaximizing) {
+            let bestValue = -Infinity;
+            step.message = `🔺 MAX: α=${alpha}, β=${beta}`;
+            steps.push(step);
+            
+            for (let i = 0; i < node.children.length; i++) {
+                const child = node.children[i];
+                const childStep = {
+                    node: child,
+                    depth: depth + 1,
+                    alpha: alpha,
+                    beta: beta,
+                    isMaximizing: false,
+                    path: [...path, i],
+                    result: null,
+                    pruned: false
+                };
+                steps.push(childStep);
+                
+                const value = alphabeta(child, depth + 1, alpha, beta, false, [...path, i]);
+                bestValue = Math.max(bestValue, value);
+                alpha = Math.max(alpha, bestValue);
+                
+                if (beta <= alpha) {
+                    // Poda os filhos restantes
+                    for (let j = i + 1; j < node.children.length; j++) {
+                        const prunedStep = {
+                            node: node.children[j],
+                            depth: depth + 1,
+                            alpha: alpha,
+                            beta: beta,
+                            isMaximizing: false,
+                            path: [...path, j],
+                            result: null,
+                            pruned: true,
+                            message: `✂️ PODA: β (${beta}) ≤ α (${alpha}) → ramo podado!`
+                        };
+                        steps.push(prunedStep);
+                    }
+                    break;
+                }
+            }
+            step.result = bestValue;
+            step.message = `🏆 MAX: valor final = ${bestValue}`;
+            steps.push(step);
+            return bestValue;
+        } else {
+            let bestValue = Infinity;
+            step.message = `🔻 MIN: α=${alpha}, β=${beta}`;
+            steps.push(step);
+            
+            for (let i = 0; i < node.children.length; i++) {
+                const child = node.children[i];
+                const childStep = {
+                    node: child,
+                    depth: depth + 1,
+                    alpha: alpha,
+                    beta: beta,
+                    isMaximizing: true,
+                    path: [...path, i],
+                    result: null,
+                    pruned: false
+                };
+                steps.push(childStep);
+                
+                const value = alphabeta(child, depth + 1, alpha, beta, true, [...path, i]);
+                bestValue = Math.min(bestValue, value);
+                beta = Math.min(beta, bestValue);
+                
+                if (beta <= alpha) {
+                    for (let j = i + 1; j < node.children.length; j++) {
+                        const prunedStep = {
+                            node: node.children[j],
+                            depth: depth + 1,
+                            alpha: alpha,
+                            beta: beta,
+                            isMaximizing: true,
+                            path: [...path, j],
+                            result: null,
+                            pruned: true,
+                            message: `✂️ PODA: β (${beta}) ≤ α (${alpha}) → ramo podado!`
+                        };
+                        steps.push(prunedStep);
+                    }
+                    break;
+                }
+            }
+            step.result = bestValue;
+            step.message = `🏆 MIN: valor final = ${bestValue}`;
+            steps.push(step);
+            return bestValue;
+        }
+    }
+    
+    function runAlgorithm() {
+        steps = [];
+        const result = alphabeta(treeData, 0, -Infinity, Infinity, true, []);
+        return result;
+    }
+    
+    // ============================================================
+    // RENDERIZAÇÃO DA ÁRVORE
+    // ============================================================
+    
+    function renderTree(node, depth = 0, currentPath = null, alphaBetaInfo = null) {
+        if (!node) return '';
+        
+        const isCurrent = currentPath && depth === currentPath.length;
+        const isPruned = node.pruned === true;
+        
+        let nodeClass = 'tree-node';
+        if (isPruned) {
+            nodeClass += ' pruned';
+        } else if (node.isLeaf) {
+            nodeClass += ' leaf';
+        } else if (node.type === 'max') {
+            nodeClass += ' max';
+        } else if (node.type === 'min') {
+            nodeClass += ' min';
+        }
+        
+        if (isCurrent) nodeClass += ' current';
+        
+        let label = '';
+        if (node.isLeaf) {
+            label = `${node.value}`;
+        } else {
+            label = node.type === 'max' ? 'MAX' : 'MIN';
+            if (node.result !== undefined && !isPruned) {
+                label += `\n${node.result}`;
+            }
+        }
+        
+        let abInfo = '';
+        if (alphaBetaInfo && depth === alphaBetaInfo.depth) {
+            abInfo = `<div class="alpha-beta-info">α=${alphaBetaInfo.alpha} | β=${alphaBetaInfo.beta}</div>`;
+        }
+        
+        let childrenHtml = '';
+        if (node.children && node.children.length > 0 && !isPruned) {
+            childrenHtml = `<div class="tree-level" style="margin-top: 0.5rem;">`;
+            for (let i = 0; i < node.children.length; i++) {
+                const child = node.children[i];
+                const childPath = currentPath && depth + 1 <= currentPath.length ? currentPath : null;
+                childrenHtml += renderTree(child, depth + 1, childPath, alphaBetaInfo);
+            }
+            childrenHtml += `</div>`;
+        }
+        
+        return `
+            <div style="display: flex; flex-direction: column; align-items: center; margin: 0 0.5rem;">
+                <div class="${nodeClass}">
+                    ${label}
+                </div>
+                ${abInfo}
+                ${childrenHtml}
+            </div>
+        `;
+    }
+    
+    function renderFullTree(stepIndex = -1) {
+        let treeCopy = JSON.parse(JSON.stringify(treeData));
+        
+        if (stepIndex >= 0 && steps[stepIndex]) {
+            // Marca os nós no caminho
+            const currentStep = steps[stepIndex];
+            const currentPath = currentStep.path;
+            
+            // Aplica resultados e podas
+            for (let i = 0; i <= stepIndex; i++) {
+                const step = steps[i];
+                if (step.result !== undefined && step.node) {
+                    // Encontra o nó na árvore
+                    let target = treeCopy;
+                    for (let j = 0; j < step.path.length; j++) {
+                        if (target.children) {
+                            target = target.children[step.path[j]];
+                        }
+                    }
+                    if (target && !target.isLeaf) {
+                        target.result = step.result;
+                    }
+                }
+                if (step.pruned && step.node) {
+                    let target = treeCopy;
+                    for (let j = 0; j < step.path.length; j++) {
+                        if (target.children) {
+                            target = target.children[step.path[j]];
+                        }
+                    }
+                    if (target) {
+                        target.pruned = true;
+                    }
+                }
+            }
+            
+            const currentStepInfo = {
+                depth: currentStep?.depth,
+                alpha: currentStep?.alpha,
+                beta: currentStep?.beta
+            };
+            
+            document.getElementById('treeView').innerHTML = renderTree(treeCopy, 0, currentPath, currentStepInfo);
+            
+            // Atualiza estatísticas
+            const evaluated = steps.filter(s => s.result !== undefined && !s.pruned).length;
+            const pruned = steps.filter(s => s.pruned).length;
+            document.getElementById('evaluatedNodes').innerHTML = evaluated;
+            document.getElementById('prunedNodes').innerHTML = pruned;
+            
+            if (steps.length > 0) {
+                const lastStep = steps[steps.length - 1];
+                if (lastStep.result !== undefined) {
+                    document.getElementById('rootValue').innerHTML = lastStep.result;
+                }
+            }
+        } else {
+            document.getElementById('treeView').innerHTML = renderTree(treeCopy);
+            document.getElementById('evaluatedNodes').innerHTML = '0';
+            document.getElementById('prunedNodes').innerHTML = '0';
+            document.getElementById('rootValue').innerHTML = '—';
+        }
+        
+        const totalNodes = (function countNodes(n) {
+            if (n.isLeaf) return 1;
+            if (!n.children) return 1;
+            return 1 + n.children.reduce((sum, child) => sum + countNodes(child), 0);
+        })(treeCopy);
+        document.getElementById('totalNodes').innerHTML = totalNodes;
+    }
+    
+    // ============================================================
+    // EXECUÇÃO
+    // ============================================================
+    
+    function runFull() {
+        if (isPlaying) stopAuto();
+        runAlgorithm();
+        currentStep = steps.length - 1;
+        renderFullTree(currentStep);
+        addHistoryEntry(`✅ Algoritmo concluído! ${steps.filter(s => s.pruned).length} nós podados. Valor na raiz: ${steps[steps.length-1]?.result || '?'}`);
+    }
+    
+    function stepForward() {
+        if (steps.length === 0) {
+            runAlgorithm();
+            currentStep = -1;
+        }
+        
+        if (currentStep + 1 < steps.length) {
+            currentStep++;
+            renderFullTree(currentStep);
+            const step = steps[currentStep];
+            if (step.message) {
+                addHistoryEntry(step.message);
+            }
+        }
+        
+        if (currentStep === steps.length - 1) {
+            addHistoryEntry(`✨ Algoritmo finalizado! Valor na raiz: ${steps[currentStep]?.result || '?'}`);
+        }
+    }
+    
+    function reset() {
+        if (isPlaying) stopAuto();
+        steps = [];
+        currentStep = -1;
+        renderFullTree();
+        addHistoryEntry(`🔄 Árvore reiniciada`);
+    }
+    
+    function startAuto() {
+        if (isPlaying) return;
+        if (steps.length === 0) {
+            runAlgorithm();
+            currentStep = -1;
+        }
+        
+        isPlaying = true;
+        const stepBtn = document.getElementById('stepBtn');
+        const runBtn = document.getElementById('runBtn');
+        stepBtn.disabled = true;
+        runBtn.disabled = true;
+        
+        playInterval = setInterval(() => {
+            if (currentStep + 1 < steps.length) {
+                currentStep++;
+                renderFullTree(currentStep);
+                const step = steps[currentStep];
+                if (step.message) {
+                    addHistoryEntry(step.message);
+                }
+            } else {
+                stopAuto();
+                addHistoryEntry(`✨ Algoritmo finalizado! Valor na raiz: ${steps[currentStep]?.result || '?'}`);
+            }
+        }, 800);
+    }
+    
+    function stopAuto() {
+        if (playInterval) {
+            clearInterval(playInterval);
+            playInterval = null;
+        }
+        isPlaying = false;
+        const stepBtn = document.getElementById('stepBtn');
+        const runBtn = document.getElementById('runBtn');
+        stepBtn.disabled = false;
+        runBtn.disabled = false;
+    }
+    
+    function renderCode() {
+        const code = [
+            { line: "function alphabeta(node, depth, α, β, isMaximizing):", isComment: false },
+            { line: "    if node is leaf: return node.value", isComment: false, isKeyword: true },
+            { line: "    ", isComment: false },
+            { line: "    if isMaximizing:  # MAX", isComment: true },
+            { line: "        bestValue = -∞", isComment: false },
+            { line: "        for each child in node.children:", isComment: false, isKeyword: true },
+            { line: "            value = alphabeta(child, depth+1, α, β, False)", isComment: false },
+            { line: "            bestValue = max(bestValue, value)", isComment: false },
+            { line: "            α = max(α, bestValue)", isComment: false },
+            { line: "            if β ≤ α: break  # PODA α-β", isComment: true },
+            { line: "        return bestValue", isComment: false },
+            { line: "    else:  # MIN", isComment: true },
+            { line: "        bestValue = +∞", isComment: false },
+            { line: "        for each child in node.children:", isComment: false, isKeyword: true },
+            { line: "            value = alphabeta(child, depth+1, α, β, True)", isComment: false },
+            { line: "            bestValue = min(bestValue, value)", isComment: false },
+            { line: "            β = min(β, bestValue)", isComment: false },
+            { line: "            if β ≤ α: break  # PODA α-β", isComment: true },
+            { line: "        return bestValue", isComment: false },
+            { line: "", isComment: false },
+            { line: "# Exemplo com valores da árvore:", isComment: true },
+            { line: "# MAX escolhe o maior valor, MIN escolhe o menor", isComment: true },
+            { line: "# Ramos podados não precisam ser explorados!", isComment: true }
+        ];
+        
+        let html = '';
+        for (const line of code) {
+            let formatted = line.line;
+            if (line.isComment) formatted = `<span class="comment"># ${escapeHtml(formatted)}</span>`;
+            else if (line.isKeyword) formatted = `<span class="keyword">${escapeHtml(formatted)}</span>`;
+            else formatted = escapeHtml(formatted);
+            html += `<div>${formatted}</div>`;
+        }
+        document.getElementById('codeContent').innerHTML = html;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT');
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 20) historyEntries.pop();
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    function showInfoModal() {
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>✂️ Poda Alfa-Beta (α-β)</h4>
+            <p>Otimização do algoritmo Minimax que <strong>elimina ramos desnecessários</strong> da árvore de decisão, mantendo a mesma decisão final.</p>
+            
+            <div class="formula" style="background:#f0f0f0;padding:0.5rem;margin:1rem 0;">
+                <strong>📐 Parâmetros:</strong><br>
+                α = melhor valor que MAX pode garantir (limite inferior)<br>
+                β = melhor valor que MIN pode garantir (limite superior)<br>
+                <strong>Poda quando α ≥ β</strong>
+            </div>
+            
+            <h4>🌳 Sobre a Árvore</h4>
+            <p><strong>🟢 MAX (verde):</strong> tenta <strong>maximizar</strong> o valor (escolhe o maior entre os filhos)<br>
+            <strong>🔴 MIN (vermelho):</strong> tenta <strong>minimizar</strong> o valor (escolhe o menor entre os filhos)<br>
+            <strong>🔵 Folhas (azul):</strong> valores terminais da árvore</p>
+            
+            <h4>⚡ Como funciona a poda</h4>
+            <p>1. MAX atualiza α com o melhor valor encontrado<br>
+            2. MIN atualiza β com o pior valor encontrado<br>
+            3. Se α ≥ β, o ramo atual <strong>não pode melhorar</strong> a decisão<br>
+            4. O ramo é <strong>podado</strong> (não é mais explorado)<br>
+            5. Ramos podados aparecem em <span style="color:#7f8c8d;">cinza</span> com ✂️</p>
+            
+            <h4>📊 Nesta árvore</h4>
+            <p>Valor final na raiz: <strong>3</strong><br>
+            Ramos podados: o segundo filho do MIN direito é podado porque β (3) ≤ α (3)</p>
+            
+            <h4>🎮 Como usar</h4>
+            <p>1. Clique em <strong>"Executar Passo a Passo"</strong> para ver cada etapa<br>
+            2. Observe a atualização dos valores α e β<br>
+            3. Veja os ramos sendo podados (cinza)<br>
+            4. Compare com a execução completa</p>
+        `;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    function closeModal() {
+        document.getElementById('infoModal').classList.remove('active');
+    }
+    
+    // Event Listeners
+    document.getElementById('stepBtn').addEventListener('click', stepForward);
+    document.getElementById('runBtn').addEventListener('click', runFull);
+    document.getElementById('resetBtn').addEventListener('click', reset);
+    document.getElementById('infoBtn').addEventListener('click', showInfoModal);
+    document.getElementById('infoHeaderBtn').addEventListener('click', showInfoModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) closeModal(); });
+    
+    // Inicialização
+    renderCode();
+    renderFullTree();
+    addHistoryEntry("✂️ Poda Alfa-Beta (α-β) - Otimização do Minimax");
+    addHistoryEntry("🟢 MAX (verde) tenta maximizar | 🔴 MIN (vermelho) tenta minimizar");
+    addHistoryEntry("⚡ A poda ocorre quando α ≥ β, eliminando ramos desnecessários");
+    addHistoryEntry("💡 Clique em 'Executar Passo a Passo' para ver o algoritmo em ação!");
+</script>
+</body>
+</html>

@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Hill Climbing - Algoritmo de Subida da Montanha</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .dev-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 1rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .dev-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .dev-header p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .info-header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .main-header p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .function-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .func-card {
+            flex: 1;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 0.8rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .func-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .func-card.active {
+            border-color: #f39c12;
+            background: linear-gradient(135deg, rgba(243,156,18,0.2), rgba(230,126,34,0.2));
+        }
+
+        .func-card .emoji { font-size: 1.5rem; display: block; margin-bottom: 0.3rem; }
+        .func-card .title { font-weight: bold; color: white; font-size: 0.9rem; }
+        .func-card .formula { font-size: 0.65rem; color: rgba(255,255,255,0.7); margin-top: 0.2rem; }
+
+        .visualization-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .graph-container {
+            background: #1e2a36;
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+        }
+
+        canvas {
+            display: block;
+            margin: 0 auto;
+            background: #1e2a36;
+            border-radius: 0.5rem;
+            width: 100%;
+            height: auto;
+        }
+
+        .current-point {
+            text-align: center;
+            margin-top: 0.5rem;
+            color: #a0a0c0;
+            font-size: 0.8rem;
+        }
+
+        .info-panel {
+            background: linear-gradient(135deg, #1e2a36, #2a3a4a);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: space-around;
+        }
+
+        .info-card {
+            text-align: center;
+            color: white;
+        }
+
+        .info-card label {
+            font-size: 0.7rem;
+            opacity: 0.7;
+        }
+
+        .info-card .value {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #f39c12;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.2rem;
+            border-radius: 2rem;
+            align-items: center;
+        }
+
+        .input-group input {
+            border: 2px solid #e0e0e0;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            width: 120px;
+            text-align: center;
+            outline: none;
+        }
+
+        button {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-step {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-reset {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-info {
+            background: #667eea;
+            color: white;
+        }
+
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-header span {
+            color: #a0a0c0;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+            color: #c0c0e0;
+        }
+
+        .comment { color: #6a9955; }
+        .keyword { color: #569cd6; }
+
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .footer p {
+            margin: 0.25rem 0;
+            font-size: 0.7rem;
+            color: #ffffff;
+            opacity: 0.8;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #f39c12;
+            padding-bottom: 0.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 700px) {
+            .func-card .title { font-size: 0.7rem; }
+            .info-card .value { font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dev-header">
+    <div>
+        <h3>🚀 Desenvolvido por Luciano Marafona | LEMM.pt</h3>
+        <p>Plataforma de Ensino de Estruturas de Dados e Algoritmos</p>
+    </div>
+    <button class="info-header-btn" id="infoHeaderBtn">ℹ️ Sobre Hill Climbing</button>
+</div>
+
+<div class="app-container">
+    <div class="main-header">
+        <h1>⛰️ Hill Climbing - Algoritmo de Subida da Montanha</h1>
+        <p>Algoritmo de otimização que busca o máximo local subindo a função</p>
+    </div>
+
+    <div class="function-selector">
+        <div class="func-card" data-func="quadratic">
+            <span class="emoji">📈</span>
+            <div class="title">Função Quadrática</div>
+            <div class="formula">f(x) = -(x-3)² + 10</div>
+        </div>
+        <div class="func-card" data-func="sine">
+            <span class="emoji">📊</span>
+            <div class="title">Função Seno</div>
+            <div class="formula">f(x) = 5·sin(x) + 3·cos(2x)</div>
+        </div>
+        <div class="func-card" data-func="multimodal">
+            <span class="emoji">🏔️</span>
+            <div class="title">Multi-modal</div>
+            <div class="formula">f(x) = 4·sin(x) + 2·sin(3x) + sin(5x)</div>
+        </div>
+    </div>
+
+    <div class="visualization-area">
+        <div class="graph-container">
+            <canvas id="functionCanvas" width="800" height="400" style="width:100%; height:auto; max-width:800px; aspect-ratio:800/400"></canvas>
+            <div class="current-point" id="currentPointDisplay">Posição atual: — | Valor: —</div>
+        </div>
+
+        <div class="info-panel">
+            <div class="info-card">
+                <label>📍 Posição Atual (x)</label>
+                <div class="value" id="currentX">—</div>
+            </div>
+            <div class="info-card">
+                <label>📈 Valor Atual f(x)</label>
+                <div class="value" id="currentF">—</div>
+            </div>
+            <div class="info-card">
+                <label>🏆 Melhor Valor</label>
+                <div class="value" id="bestValue">—</div>
+            </div>
+            <div class="info-card">
+                <label>🔄 Iterações</label>
+                <div class="value" id="iterations">0</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="input-group">
+                <input type="number" id="startX" value="0" step="0.1" placeholder="x inicial">
+                <button class="btn-primary" id="runBtn">▶ Executar Subida</button>
+            </div>
+            <div class="input-group">
+                <input type="number" id="stepSize" value="0.1" step="0.01" placeholder="Passo">
+                <button class="btn-step" id="stepBtn">⏯️ Passo a Passo</button>
+            </div>
+            <button class="btn-reset" id="resetBtn">🔄 Reiniciar</button>
+            <button class="btn-info" id="infoBtn">ℹ️ Como Funciona</button>
+        </div>
+    </div>
+
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Algoritmo Hill Climbing (Subida da Montanha)</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <div class="history-area">
+        <div class="history-log" id="historyLog"></div>
+    </div>
+</div>
+
+<div class="footer">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional - Hill Climbing: Otimização por Subida da Montanha</p>
+</div>
+
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>⛰️ Hill Climbing - Subida da Montanha</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // HILL CLIMBING - ALGORITMO DE SUBIDA DA MONTANHA
+    // Desenvolvido por Luciano Marafona | LEMM.pt
+    // ============================================================
+    
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    
+    // ============================================================
+    // FUNÇÕES MATEMÁTICAS
+    // ============================================================
+    
+    const functions = {
+        quadratic: {
+            name: "Função Quadrática",
+            formula: "f(x) = -(x-3)² + 10",
+            compute: (x) => -(Math.pow(x - 3, 2)) + 10,
+            range: { min: -5, max: 11 },
+            globalMax: { x: 3, value: 10 }
+        },
+        sine: {
+            name: "Função Seno",
+            formula: "f(x) = 5·sin(x) + 3·cos(2x)",
+            compute: (x) => 5 * Math.sin(x) + 3 * Math.cos(2 * x),
+            range: { min: -5, max: 10 },
+            globalMax: { x: 1.5, value: 6.5 }
+        },
+        multimodal: {
+            name: "Função Multi-modal",
+            formula: "f(x) = 4·sin(x) + 2·sin(3x) + sin(5x)",
+            compute: (x) => 4 * Math.sin(x) + 2 * Math.sin(3 * x) + Math.sin(5 * x),
+            range: { min: -5, max: 10 },
+            globalMax: { x: 1.2, value: 5.8 }
+        }
+    };
+    
+    let currentFunction = 'quadratic';
+    let currentX = 0;
+    let currentValue = 0;
+    let bestX = 0;
+    let bestValue = -Infinity;
+    let iterations = 0;
+    let historyEntries = [];
+    let animationId = null;
+    let isStepping = false;
+    let stepInterval = null;
+    
+    // Canvas
+    const canvas = document.getElementById('functionCanvas');
+    const ctx = canvas.getContext('2d');
+    let canvasWidth = 800;
+    let canvasHeight = 400;
+    
+    function setCanvasSize() {
+        const rect = canvas.getBoundingClientRect();
+        canvasWidth = rect.width || 800;
+        canvasHeight = rect.height || 400;
+        canvas.width = canvasWidth;
+        canvas.height = canvasHeight;
+    }
+    
+    window.addEventListener('resize', () => {
+        setCanvasSize();
+        drawFunction();
+        drawCurrentPoint();
+    });
+    
+    // ============================================================
+    // RENDERIZAÇÃO DO GRÁFICO
+    // ============================================================
+    
+    function getFunction() {
+        return functions[currentFunction];
+    }
+    
+    function xToPixel(x) {
+        const func = getFunction();
+        const range = func.range;
+        return ((x - range.min) / (range.max - range.min)) * canvasWidth;
+    }
+    
+    function pixelToX(px) {
+        const func = getFunction();
+        const range = func.range;
+        return range.min + (px / canvasWidth) * (range.max - range.min);
+    }
+    
+    function yToPixel(y) {
+        const func = getFunction();
+        const maxY = 12;
+        const minY = -8;
+        return canvasHeight - ((y - minY) / (maxY - minY)) * canvasHeight;
+    }
+    
+    function drawFunction() {
+        if (!ctx) return;
+        ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+        
+        const func = getFunction();
+        const range = func.range;
+        
+        // Desenha eixos
+        ctx.beginPath();
+        ctx.strokeStyle = '#a0a0c0';
+        ctx.lineWidth = 1;
+        
+        // Eixo X
+        const yZero = yToPixel(0);
+        ctx.moveTo(0, yZero);
+        ctx.lineTo(canvasWidth, yZero);
+        ctx.stroke();
+        
+        // Eixo Y
+        const xZero = xToPixel(0);
+        ctx.moveTo(xZero, 0);
+        ctx.lineTo(xZero, canvasHeight);
+        ctx.stroke();
+        
+        // Desenha a função
+        ctx.beginPath();
+        ctx.strokeStyle = '#667eea';
+        ctx.lineWidth = 2;
+        
+        let first = true;
+        for (let px = 0; px <= canvasWidth; px++) {
+            const x = pixelToX(px);
+            const y = func.compute(x);
+            const py = yToPixel(y);
+            
+            if (py >= 0 && py <= canvasHeight) {
+                if (first) {
+                    ctx.moveTo(px, py);
+                    first = false;
+                } else {
+                    ctx.lineTo(px, py);
+                }
+            } else {
+                first = true;
+            }
+        }
+        ctx.stroke();
+        
+        // Desenha máximo global
+        const globalMax = func.globalMax;
+        const gx = xToPixel(globalMax.x);
+        const gy = yToPixel(globalMax.value);
+        ctx.beginPath();
+        ctx.fillStyle = '#f39c12';
+        ctx.arc(gx, gy, 6, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.fillStyle = 'white';
+        ctx.font = '10px monospace';
+        ctx.fillText("🎯 Máximo Global", gx + 10, gy - 5);
+    }
+    
+    function drawCurrentPoint() {
+        if (!ctx) return;
+        
+        const func = getFunction();
+        const x = currentX;
+        const y = func.compute(x);
+        const px = xToPixel(x);
+        const py = yToPixel(y);
+        
+        // Desenha ponto atual
+        ctx.beginPath();
+        ctx.fillStyle = '#2ecc71';
+        ctx.arc(px, py, 8, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.fillStyle = 'white';
+        ctx.arc(px, py, 4, 0, 2 * Math.PI);
+        ctx.fill();
+        
+        // Linha vertical
+        ctx.beginPath();
+        ctx.strokeStyle = '#2ecc71';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([5, 5]);
+        ctx.moveTo(px, py);
+        ctx.lineTo(px, yToPixel(0));
+        ctx.stroke();
+        ctx.setLineDash([]);
+        
+        // Label
+        ctx.fillStyle = '#2ecc71';
+        ctx.font = '11px monospace';
+        ctx.fillText(`x = ${x.toFixed(2)}`, px + 10, py - 10);
+        ctx.fillText(`f(x) = ${y.toFixed(2)}`, px + 10, py);
+    }
+    
+    function updateUI() {
+        const func = getFunction();
+        const value = func.compute(currentX);
+        
+        document.getElementById('currentX').innerHTML = currentX.toFixed(4);
+        document.getElementById('currentF').innerHTML = value.toFixed(4);
+        document.getElementById('iterations').innerHTML = iterations;
+        
+        if (value > bestValue) {
+            bestValue = value;
+            bestX = currentX;
+            document.getElementById('bestValue').innerHTML = bestValue.toFixed(4);
+        }
+        
+        drawFunction();
+        drawCurrentPoint();
+    }
+    
+    // ============================================================
+    // ALGORITMO HILL CLIMBING
+    // ============================================================
+    
+    function hillClimbingStep(x, stepSize) {
+        const func = getFunction();
+        const currentVal = func.compute(x);
+        
+        // Verifica vizinhos (esquerda e direita)
+        const leftX = x - stepSize;
+        const rightX = x + stepSize;
+        const leftVal = func.compute(leftX);
+        const rightVal = func.compute(rightX);
+        
+        let bestX = x;
+        let bestVal = currentVal;
+        let direction = null;
+        
+        if (leftVal > bestVal) {
+            bestVal = leftVal;
+            bestX = leftX;
+            direction = 'esquerda';
+        }
+        if (rightVal > bestVal) {
+            bestVal = rightVal;
+            bestX = rightX;
+            direction = 'direita';
+        }
+        
+        return { newX: bestX, newVal: bestVal, improved: bestVal > currentVal, direction, currentVal };
+    }
+    
+    function runHillClimbing(startX, stepSize, maxIterations = 100) {
+        let x = startX;
+        let improved = true;
+        let iter = 0;
+        const path = [{ x, value: getFunction().compute(x) }];
+        
+        while (improved && iter < maxIterations) {
+            const result = hillClimbingStep(x, stepSize);
+            if (result.improved) {
+                x = result.newX;
+                path.push({ x, value: result.newVal });
+                iter++;
+            } else {
+                improved = false;
+            }
+        }
+        
+        return { finalX: x, finalValue: getFunction().compute(x), iterations: iter, path };
+    }
+    
+    // ============================================================
+    // EXECUÇÃO PASSO A PASSO
+    // ============================================================
+    
+    function executeFull() {
+        stopStepping();
+        const startX = parseFloat(document.getElementById('startX').value);
+        const stepSize = parseFloat(document.getElementById('stepSize').value);
+        
+        if (isNaN(startX)) {
+            addHistoryEntry("⚠️ Insira um valor inicial válido");
+            return;
+        }
+        
+        currentX = startX;
+        bestValue = -Infinity;
+        iterations = 0;
+        updateUI();
+        
+        const result = runHillClimbing(currentX, stepSize);
+        currentX = result.finalX;
+        iterations = result.iterations;
+        updateUI();
+        
+        addHistoryEntry(`✅ Hill Climbing concluído! Partiu de ${startX}, chegou a x = ${result.finalX.toFixed(4)}, f(x) = ${result.finalValue.toFixed(4)}`);
+        addHistoryEntry(`📊 ${iterations} iterações realizadas`);
+    }
+    
+    function startStepping() {
+        if (isStepping) return;
+        
+        const startX = parseFloat(document.getElementById('startX').value);
+        const stepSize = parseFloat(document.getElementById('stepSize').value);
+        
+        if (isNaN(startX)) {
+            addHistoryEntry("⚠️ Insira um valor inicial válido");
+            return;
+        }
+        
+        currentX = startX;
+        bestValue = -Infinity;
+        iterations = 0;
+        updateUI();
+        addHistoryEntry(`⏯️ Iniciando Hill Climbing passo a passo a partir de x = ${startX}`);
+        
+        isStepping = true;
+        
+        stepInterval = setInterval(() => {
+            const stepSize = parseFloat(document.getElementById('stepSize').value);
+            const result = hillClimbingStep(currentX, stepSize);
+            
+            if (result.improved) {
+                currentX = result.newX;
+                iterations++;
+                updateUI();
+                addHistoryEntry(`📍 Passo ${iterations}: Movendo para ${result.direction} → x = ${currentX.toFixed(4)}, f(x) = ${result.newVal.toFixed(4)}`);
+            } else {
+                stopStepping();
+                addHistoryEntry(`🏁 Algoritmo convergiu! Máximo local em x = ${currentX.toFixed(4)}, f(x) = ${result.currentVal.toFixed(4)}`);
+            }
+        }, 500);
+    }
+    
+    function stopStepping() {
+        if (stepInterval) {
+            clearInterval(stepInterval);
+            stepInterval = null;
+        }
+        isStepping = false;
+    }
+    
+    function resetView() {
+        stopStepping();
+        currentX = parseFloat(document.getElementById('startX').value);
+        bestValue = -Infinity;
+        iterations = 0;
+        updateUI();
+        addHistoryEntry(`🔄 Visualização reiniciada para x = ${currentX}`);
+    }
+    
+    function setFunction(funcName) {
+        currentFunction = funcName;
+        resetView();
+        
+        document.querySelectorAll('.func-card').forEach(card => {
+            card.classList.remove('active');
+            if (card.dataset.func === funcName) card.classList.add('active');
+        });
+        
+        addHistoryEntry(`🔄 Função alterada para: ${functions[funcName].name}`);
+    }
+    
+    function renderCode() {
+        const code = [
+            { line: "def hill_climbing(f, x_inicial, passo, max_iter=100):", isComment: false },
+            { line: "    x = x_inicial", isComment: false },
+            { line: "    for _ in range(max_iter):", isComment: false, isKeyword: true },
+            { line: "        atual = f(x)", isComment: false },
+            { line: "        esquerda = f(x - passo)", isComment: false },
+            { line: "        direita = f(x + passo)", isComment: false },
+            { line: "        ", isComment: false },
+            { line: "        if esquerda > atual:", isComment: false, isKeyword: true },
+            { line: "            x = x - passo", isComment: false },
+            { line: "        elif direita > atual:", isComment: false, isKeyword: true },
+            { line: "            x = x + passo", isComment: false },
+            { line: "        else:", isComment: false, isKeyword: true },
+            { line: "            break  # Máximo local encontrado", isComment: true },
+            { line: "    return x, f(x)", isComment: false },
+            { line: "", isComment: false },
+            { line: "# Características:", isComment: true },
+            { line: "# - Algoritmo de otimização local", isComment: true },
+            { line: "# - Pode ficar preso em máximos locais", isComment: true },
+            { line: "# - Depende do ponto inicial e do passo", isComment: true },
+            { line: "# - Não garante encontrar o máximo global", isComment: true }
+        ];
+        
+        let html = '';
+        for (const line of code) {
+            let formatted = line.line;
+            if (line.isComment) formatted = `<span class="comment"># ${escapeHtml(formatted)}</span>`;
+            else if (line.isKeyword) formatted = `<span class="keyword">${escapeHtml(formatted)}</span>`;
+            else formatted = escapeHtml(formatted);
+            html += `<div>${formatted}</div>`;
+        }
+        document.getElementById('codeContent').innerHTML = html;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT');
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 20) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    // ============================================================
+    // CONTEÚDO DO MODAL
+    // ============================================================
+    
+    function showInfoModal() {
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>⛰️ O que é o Hill Climbing (Subida da Montanha)?</h4>
+            <p>É um algoritmo de <strong>otimização local</strong> que busca encontrar o máximo (ou mínimo) de uma função. O nome vem da analogia de subir uma montanha: em cada passo, você se move na direção que aumenta a altura.</p>
+            
+            <h4>📐 Como funciona?</h4>
+            <p>1. Começa com um ponto inicial (x₀)<br>
+            2. Avalia a função em pontos vizinhos (x ± passo)<br>
+            3. Move-se para o vizinho com maior valor<br>
+            4. Repete até não encontrar melhores vizinhos</p>
+            
+            <h4>🎯 Características</h4>
+            <ul>
+                <li><strong>Algoritmo ganancioso:</strong> Sempre escolhe a melhor opção local</li>
+                <li><strong>Pode ficar preso:</strong> Em máximos locais, não necessariamente globais</li>
+                <li><strong>Depende do ponto inicial:</strong> Resultados variam conforme a partida</li>
+                <li><strong>Depende do passo:</strong> Passos muito grandes podem pular o máximo</li>
+            </ul>
+            
+            <h4>📊 Funções Disponíveis</h4>
+            <table style="width:100%; margin:1rem 0; border-collapse:collapse;">
+                <tr><td style="background:#3498db; color:white; padding:0.3rem;">Quadrática</td>
+                    <td style="padding:0.3rem;">f(x) = -(x-3)² + 10</td>
+                    <td style="padding:0.3rem;">Máximo global único</td>
+                </tr>
+                <tr><td style="background:#f39c12; color:white; padding:0.3rem;">Seno</td>
+                    <td style="padding:0.3rem;">f(x) = 5·sin(x) + 3·cos(2x)</td>
+                    <td style="padding:0.3rem;">Múltiplos máximos locais</td>
+                </tr>
+                <tr><td style="background:#2ecc71; color:white; padding:0.3rem;">Multi-modal</td>
+                    <td style="padding:0.3rem;">f(x) = 4·sin(x) + 2·sin(3x) + sin(5x)</td>
+                    <td style="padding:0.3rem;">Vários picos</td>
+                </tr>
+            </table>
+            
+            <h4>💡 Limitações</h4>
+            <p>• Pode convergir para um <strong>máximo local</strong> em vez do global<br>
+            • Sensível ao <strong>ponto inicial</strong> escolhido<br>
+            • Sensível ao <strong>tamanho do passo</strong></p>
+            
+            <h4>🎮 Como usar</h4>
+            <p>1. Escolha uma função<br>
+            2. Defina o ponto inicial (x)<br>
+            3. Defina o tamanho do passo<br>
+            4. Clique em "Executar Subida" ou "Passo a Passo"</p>
+        `;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    function closeModal() {
+        document.getElementById('infoModal').classList.remove('active');
+    }
+    
+    // ============================================================
+    // EVENT LISTENERS
+    // ============================================================
+    
+    document.getElementById('runBtn').addEventListener('click', executeFull);
+    document.getElementById('stepBtn').addEventListener('click', startStepping);
+    document.getElementById('resetBtn').addEventListener('click', resetView);
+    document.getElementById('infoBtn').addEventListener('click', showInfoModal);
+    document.getElementById('infoHeaderBtn').addEventListener('click', showInfoModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) closeModal(); });
+    
+    document.querySelectorAll('.func-card').forEach(card => {
+        card.addEventListener('click', () => setFunction(card.dataset.func));
+    });
+    
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+    
+    setCanvasSize();
+    renderCode();
+    currentX = 0;
+    updateUI();
+    addHistoryEntry("⛰️ Hill Climbing - Algoritmo de Subida da Montanha");
+    addHistoryEntry("📈 O algoritmo busca o máximo local movendo-se na direção de maior valor");
+    addHistoryEntry("🎯 Experimente diferentes pontos iniciais e tamanhos de passo!");
+    addHistoryEntry("⚠️ Cuidado: O algoritmo pode ficar preso em máximos locais!");
+</script>
+</body>
+</html>

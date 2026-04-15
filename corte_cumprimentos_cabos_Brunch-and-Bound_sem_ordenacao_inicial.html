@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Problema de Corte de Cabos - Visualização Detalhada</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        header {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eaecef;
+        }
+
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            resize: vertical;
+        }
+
+        button {
+            background: #2575fc;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #1a60c9;
+        }
+
+        .result {
+            margin-top: 20px;
+        }
+
+        .bobine {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 5px solid #6a11cb;
+        }
+
+        .bobine-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .cables-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .cable {
+            background: #e3f2fd;
+            padding: 8px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 0.9rem;
+            position: relative;
+        }
+
+        .cable-value {
+            font-weight: bold;
+            color: #1565c0;
+        }
+
+        .waste {
+            background: #ffebee;
+            color: #c62828;
+            font-weight: bold;
+        }
+
+        .cable-details {
+            margin-top: 10px;
+            padding: 10px;
+            background: #edf4fc;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        .cable-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 5px;
+        }
+
+        .cable-item {
+            background: #bbdefb;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2575fc;
+        }
+
+        .state-info {
+            background: #f0f4f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-family: monospace;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .state-item {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #ccc;
+        }
+
+        .state-item:last-child {
+            border-bottom: none;
+        }
+
+        .heuristic-value {
+            font-weight: bold;
+            color: #6a11cb;
+        }
+
+        .optimal-solution {
+            background: #e8f5e9;
+            border-left: 5px solid #4caf50;
+        }
+
+        .warning {
+            color: #f44336;
+            font-weight: bold;
+            padding: 10px;
+            background: #ffebee;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        .summary {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e3f2fd;
+            border-radius: 8px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #bbdefb;
+        }
+
+        .summary-total {
+            font-weight: bold;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid #64b5f6;
+        }
+
+        .states-container {
+            grid-column: 1 / -1;
+        }
+
+        .state-bins {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .state-bin {
+            background: #d1c4e9;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            color: #333;
+        }
+
+        .state-unassigned {
+            background: #ffccbc;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            color: #333;
+        }
+
+        .state-details {
+            margin-top: 10px;
+            padding: 10px;
+            background: #edf4fc;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Problema de Corte de Cabos</h1>
+            <p class="description">
+                Esta aplicação resolve o problema de minimização de bobines de cabos usando o algoritmo Branch-and-Bound
+                com uma heurística de limite inferior.
+                Insira os comprimentos das ligações necessárias e visualize a solução ótima.
+            </p>
+        </header>
+
+        <div class="card">
+            <h2>Entrada de Dados</h2>
+            <div class="input-section">
+                <label for="cable-lengths">Comprimentos das ligações (separados por espaços):</label>
+                <textarea id="cable-lengths">780 460 450 440 300 260 180</textarea>
+                <button id="calculate-btn">Calcular Solução Ótima</button>
+                <div id="input-warning"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Solução</h2>
+            <div id="solution" class="result">
+                <p>Clique em "Calcular Solução Ótima" para ver os resultados.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Resumo de Utilização</h2>
+            <div id="summary" class="summary">
+                <p>O resumo de utilização será exibido aqui após o cálculo.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Estatísticas</h2>
+            <div id="stats" class="stats">
+                <div class="stat-box">
+                    <div class="stat-label">Bobines Utilizadas</div>
+                    <div class="stat-value" id="bobines-count">-</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Total de Cabos</div>
+                    <div class="stat-value" id="cables-count">-</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Comprimento Total</div>
+                    <div class="stat-value" id="total-length">-</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Sobra Total</div>
+                    <div class="stat-value" id="waste-length">-</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card states-container">
+            <h2>Estados da Procura (Máx. 500)</h2>
+            <div id="states-info" class="state-info">
+                <p>Os estados explorados pelo algoritmo serão exibidos aqui.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const calculateBtn = document.getElementById('calculate-btn');
+            const cableLengthsInput = document.getElementById('cable-lengths');
+            const inputWarningDiv = document.getElementById('input-warning');
+            const solutionDiv = document.getElementById('solution');
+            const summaryDiv = document.getElementById('summary');
+            const statesInfoDiv = document.getElementById('states-info');
+            const bobinesCountSpan = document.getElementById('bobines-count');
+            const cablesCountSpan = document.getElementById('cables-count');
+            const totalLengthSpan = document.getElementById('total-length');
+            const wasteLengthSpan = document.getElementById('waste-length');
+
+            let bestSolution = null;
+            let exploredStates = [];
+            const MAX_STATES = 500;
+            const BIN_CAPACITY = 1000;
+
+            calculateBtn.addEventListener('click', calculateSolution);
+            cableLengthsInput.addEventListener('input', validateInput);
+
+            function validateInput() {
+                const inputText = cableLengthsInput.value;
+                const cables = inputText.split(' ')
+                    .map(str => parseInt(str.trim()))
+                    .filter(num => !isNaN(num) && num > 0);
+
+                inputWarningDiv.innerHTML = '';
+                const invalidCables = cables.filter(cable => cable > BIN_CAPACITY);
+
+                if (invalidCables.length > 0) {
+                    inputWarningDiv.innerHTML = `
+                        <div class="warning">
+                            Aviso: Os seguintes comprimentos excedem ${BIN_CAPACITY}m: ${invalidCables.join(', ')}m.
+                            Estes cabos não podem ser cortados de uma única bobine.
+                        </div>
+                    `;
+                }
+            }
+
+            function calculateSolution() {
+                const inputText = cableLengthsInput.value;
+                const cables = inputText.split(' ')
+                    .map(str => parseInt(str.trim()))
+                    .filter(num => !isNaN(num) && num > 0);
+
+                if (cables.length === 0) {
+                    solutionDiv.innerHTML = '<p class="warning">Por favor, insira comprimentos válidos para os cabos.</p>';
+                    return;
+                }
+
+                const invalidCables = cables.filter(cable => cable > BIN_CAPACITY);
+                if (invalidCables.length > 0) {
+                    solutionDiv.innerHTML = `
+                        <p class="warning">
+                            Erro: Os seguintes comprimentos excedem ${BIN_CAPACITY}m: ${invalidCables.join(', ')}m.
+                            Estes cabos não podem ser cortados de uma única bobine. Por favor, corrija os dados.
+                        </p>
+                    `;
+                    return;
+                }
+
+                const items = [...cables];
+                bestSolution = null;
+                exploredStates = [];
+
+                const startTime = performance.now();
+                solveBranchAndBound(items, [], 0);
+                const endTime = performance.now();
+
+                const timeTaken = (endTime - startTime).toFixed(2);
+
+                if (bestSolution) {
+                    displaySolution(bestSolution, cables, timeTaken);
+                } else {
+                    solutionDiv.innerHTML = '<p class="warning">A solução não pôde ser encontrada. Tente com menos cabos ou comprimentos diferentes.</p>';
+                }
+            }
+
+            function getLowerBound(items) {
+                if (items.length === 0) return 0;
+                const totalLength = items.reduce((sum, item) => sum + item, 0);
+                return Math.ceil(totalLength / BIN_CAPACITY);
+            }
+
+            function solveBranchAndBound(unassignedItems, currentAssignment, depth) {
+                if (bestSolution && currentAssignment.length >= bestSolution.assignments.length) {
+                    return;
+                }
+
+                const lowerBound = getLowerBound(unassignedItems);
+                if (bestSolution && (currentAssignment.length + lowerBound) >= bestSolution.assignments.length) {
+                    return;
+                }
+                
+                if (exploredStates.length < MAX_STATES) {
+                    exploredStates.push({
+                        action: `Explorando o estado com ${unassignedItems.length} cabos por atribuir.`,
+                        assignments: currentAssignment.map(bin => [...bin.items]),
+                        unassigned: [...unassignedItems],
+                        heuristic: currentAssignment.length + lowerBound
+                    });
+                }
+                
+                if (unassignedItems.length === 0) {
+                    if (!bestSolution || currentAssignment.length < bestSolution.assignments.length) {
+                        bestSolution = {
+                            assignments: currentAssignment.map(bin => [...bin.items]),
+                            bins: currentAssignment.map(bin => bin.currentSize)
+                        };
+                    }
+                    return;
+                }
+
+                const itemToPlace = unassignedItems[0];
+                const remainingItems = unassignedItems.slice(1);
+
+                for (let i = 0; i < currentAssignment.length; i++) {
+                    if (currentAssignment[i].currentSize + itemToPlace <= BIN_CAPACITY) {
+                        const newAssignment = JSON.parse(JSON.stringify(currentAssignment));
+                        newAssignment[i].items.push(itemToPlace);
+                        newAssignment[i].currentSize += itemToPlace;
+                        solveBranchAndBound(remainingItems, newAssignment, depth + 1);
+                    }
+                }
+
+                const newBin = {
+                    currentSize: itemToPlace,
+                    items: [itemToPlace]
+                };
+                const newAssignment = [...currentAssignment, newBin];
+                solveBranchAndBound(remainingItems, newAssignment, depth + 1);
+            }
+
+            function displaySolution(result, originalCables, timeTaken) {
+                const bins = result.bins;
+                const assignments = result.assignments;
+
+                const totalLength = originalCables.reduce((sum, cable) => sum + cable, 0);
+                const totalWaste = bins.reduce((sum, bin) => sum + (1000 - bin), 0);
+
+                bobinesCountSpan.textContent = bins.length;
+                cablesCountSpan.textContent = originalCables.length;
+                totalLengthSpan.textContent = `${totalLength}m`;
+                wasteLengthSpan.textContent = `${totalWaste}m`;
+
+                let solutionHTML = `
+                    <div class="optimal-solution">
+                        <h3>Solução Ótima Encontrada</h3>
+                        <p>Número de bobines utilizadas: <strong>${bins.length}</strong></p>
+                        <p>Tempo de execução: <strong>${timeTaken}ms</strong></p>
+                    </div>
+                `;
+
+                bins.forEach((bin, index) => {
+                    const waste = 1000 - bin;
+                    const cableList = assignments[index].join('m, ') + 'm';
+
+                    solutionHTML += `
+                        <div class="bobine">
+                            <div class="bobine-header">
+                                <span>Bobine ${index + 1}</span>
+                                <span>Utilizado: ${bin}m | Sobra: ${waste}m</span>
+                            </div>
+                            <div class="cables-container">
+                                <div class="cable">
+                                    <span class="cable-value">${bin}m</span> de cabos utilizados
+                                </div>
+                                <div class="cable waste">
+                                    <span class="cable-value">${waste}m</span> de sobra
+                                </div>
+                            </div>
+                            <div class="cable-details">
+                                <div><strong>Comprimentos utilizados nesta bobine:</strong></div>
+                                <div class="cable-list">
+                                    ${assignments[index].map(cable =>
+                                        `<div class="cable-item">${cable}m</div>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                solutionDiv.innerHTML = solutionHTML;
+
+                let summaryHTML = `
+                    <h3>Resumo de Utilização de Cabos</h3>
+                    <p>Total de <strong>${originalCables.length}</strong> cabos utilizando <strong>${bins.length}</strong> bobines:</p>
+                `;
+
+                const assignmentsCopy = assignments.map(bin => [...bin]);
+                originalCables.forEach(cable => {
+                    let foundInBin = -1;
+                    for (let i = 0; i < assignmentsCopy.length; i++) {
+                        const cableIndex = assignmentsCopy[i].indexOf(cable);
+                        if (cableIndex !== -1) {
+                            assignmentsCopy[i].splice(cableIndex, 1);
+                            foundInBin = i;
+                            break;
+                        }
+                    }
+                    summaryHTML += `
+                        <div class="summary-item">
+                            <span>Cabo de ${cable}m</span>
+                            <span>→ Bobine ${foundInBin + 1}</span>
+                        </div>
+                    `;
+                });
+
+                summaryHTML += `
+                    <div class="summary-total">
+                        <div class="summary-item">
+                            <span>Comprimento total utilizado:</span>
+                            <span>${totalLength}m</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Comprimento total desperdiçado:</span>
+                            <span>${totalWaste}m</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Eficiência de utilização:</span>
+                            <span>${((totalLength / (bins.length * 1000)) * 100).toFixed(2)}%</span>
+                        </div>
+                    </div>
+                `;
+                summaryDiv.innerHTML = summaryHTML;
+
+                let statesHTML = `<h3>Estados da Procura (${exploredStates.length} estados)</h3>`;
+                if (exploredStates.length > 0) {
+                    statesHTML += '<p><strong>Aviso:</strong> A busca pode ser muito longa para um grande número de cabos.</p>';
+                    exploredStates.forEach((state, index) => {
+                        statesHTML += `
+                            <div class="state-item">
+                                <div><strong>Estado ${index + 1}:</strong> ${state.action}</div>
+                                <div class="state-details">
+                                    <div><strong>Cabos por atribuir:</strong> 
+                                        <div class="state-bins">
+                                            ${state.unassigned.length > 0 ? state.unassigned.map(item => `<div class="state-unassigned">${item}m</div>`).join('') : 'Nenhum'}
+                                        </div>
+                                    </div>
+                                    <div style="margin-top: 10px;"><strong>Bobines atuais:</strong>
+                                        <div class="state-bins">
+                                            ${state.assignments.map((bin, binIndex) => 
+                                                `<div class="state-bin">Bobine ${binIndex + 1}: ${bin.join(', ')}m</div>`
+                                            ).join('')}
+                                        </div>
+                                    </div>
+                                    <div style="margin-top: 10px;"><strong>Heurística (limite inferior):</strong> <span class="heuristic-value">${state.heuristic}</span></div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    statesHTML += `<p>Nenhum estado foi registrado durante a procura.</p>`;
+                }
+                statesInfoDiv.innerHTML = statesHTML;
+            }
+        });
+    </script>
+</body>
+
+</html>

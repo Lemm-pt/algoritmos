@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Greedy Best-First Search - Busca Gulosa pela Melhor Escolha</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .dev-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 1rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .dev-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .dev-header p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .info-header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .main-header p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .formula {
+            background: rgba(0,0,0,0.3);
+            padding: 0.5rem;
+            border-radius: 1rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            font-family: monospace;
+            font-size: 1rem;
+            color: #f39c12;
+        }
+
+        .warning {
+            background: rgba(231,76,60,0.3);
+            padding: 0.5rem;
+            border-radius: 1rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            font-size: 0.8rem;
+            color: #e74c3c;
+        }
+
+        .grid-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+            display: flex;
+            justify-content: center;
+        }
+
+        .grid {
+            display: inline-grid;
+            gap: 2px;
+            background: #1e2a36;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+        }
+
+        .grid-cell {
+            width: 55px;
+            height: 55px;
+            background: #2a3a4a;
+            border-radius: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+            position: relative;
+        }
+
+        .grid-cell .h-value {
+            font-size: 0.65rem;
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+
+        .grid-cell.obstacle {
+            background: #e74c3c;
+            background-image: repeating-linear-gradient(45deg, rgba(0,0,0,0.2) 0px, rgba(0,0,0,0.2) 10px, transparent 10px, transparent 20px);
+        }
+
+        .grid-cell.start {
+            background: #2ecc71;
+            box-shadow: 0 0 0 3px #2ecc71;
+        }
+
+        .grid-cell.end {
+            background: #f39c12;
+            box-shadow: 0 0 0 3px #f39c12;
+        }
+
+        .grid-cell.open {
+            background: #3498db;
+            animation: pulseOpen 0.3s ease;
+        }
+
+        .grid-cell.closed {
+            background: #1a5276;
+        }
+
+        .grid-cell.path {
+            background: #9b59b6;
+            animation: pulsePath 0.3s ease;
+        }
+
+        .grid-cell.current {
+            background: #e67e22;
+            box-shadow: 0 0 0 3px #e67e22;
+            animation: pulseCurrent 0.3s ease;
+        }
+
+        @keyframes pulseOpen {
+            0%, 100% { transform: scale(1); background: #3498db; }
+            50% { transform: scale(0.95); background: #2980b9; }
+        }
+
+        @keyframes pulsePath {
+            0%, 100% { transform: scale(1); background: #9b59b6; }
+            50% { transform: scale(0.95); background: #8e44ad; }
+        }
+
+        @keyframes pulseCurrent {
+            0%, 100% { transform: scale(1); background: #e67e22; }
+            50% { transform: scale(1.05); background: #d35400; }
+        }
+
+        .legend {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+            padding: 0.8rem;
+            background: rgba(255,255,255,0.9);
+            border-radius: 1rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 0.3rem;
+        }
+
+        .info-panel {
+            background: linear-gradient(135deg, #1e2a36, #2a3a4a);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: space-around;
+        }
+
+        .info-card {
+            text-align: center;
+            color: white;
+        }
+
+        .info-card label {
+            font-size: 0.7rem;
+            opacity: 0.7;
+        }
+
+        .info-card .value {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #f39c12;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        button {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-step {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-reset {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-clear {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-info {
+            background: #667eea;
+            color: white;
+        }
+
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-header span {
+            color: #a0a0c0;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+            color: #c0c0e0;
+        }
+
+        .comment { color: #6a9955; }
+        .keyword { color: #569cd6; }
+
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .footer p {
+            margin: 0.25rem 0;
+            font-size: 0.7rem;
+            color: #ffffff;
+            opacity: 0.8;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #f39c12;
+            padding-bottom: 0.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 700px) {
+            .grid-cell { width: 45px; height: 45px; font-size: 0.6rem; }
+            .grid-cell .h-value { font-size: 0.55rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dev-header">
+    <div>
+        <h3>🚀 Desenvolvido por Luciano Marafona | LEMM.pt</h3>
+        <p>Plataforma de Ensino de Estruturas de Dados e Algoritmos</p>
+    </div>
+    <button class="info-header-btn" id="infoHeaderBtn">ℹ️ Sobre Greedy Best-First</button>
+</div>
+
+<div class="app-container">
+    <div class="main-header">
+        <h1>🎯 Greedy Best-First Search - Busca Gulosa pela Melhor Escolha</h1>
+        <p>h(n) = Distância Manhattan | Sempre expande o nó com menor heurística</p>
+    </div>
+
+    <div class="formula">
+        📐 h(n) = |x₁ - x₂| + |y₁ - y₂| &nbsp;&nbsp;|&nbsp;&nbsp; Algoritmo segue apenas a heurística (ignora o custo real)
+    </div>
+
+    <div class="warning">
+        ⚠️ O Greedy Best-First NÃO garante o caminho mais curto! Pode encontrar um caminho mais longo que o ótimo.
+    </div>
+
+    <div class="grid-container">
+        <div id="grid" class="grid"></div>
+    </div>
+
+    <div class="legend">
+        <div class="legend-item"><div class="legend-color" style="background: #2ecc71;"></div><span>Início</span></div>
+        <div class="legend-item"><div class="legend-color" style="background: #f39c12;"></div><span>Destino</span></div>
+        <div class="legend-item"><div class="legend-color" style="background: #3498db;"></div><span>Explorado (Open Set)</span></div>
+        <div class="legend-item"><div class="legend-color" style="background: #1a5276;"></div><span>Visitado (Closed Set)</span></div>
+        <div class="legend-item"><div class="legend-color" style="background: #e67e22;"></div><span>Nó Atual</span></div>
+        <div class="legend-item"><div class="legend-color" style="background: #9b59b6;"></div><span>Caminho Encontrado</span></div>
+        <div class="legend-item"><div class="legend-color" style="background: #e74c3c;"></div><span>Obstáculo</span></div>
+        <div class="legend-item"><div class="legend-color" style="background: #2a3a4a;"></div><span>Não Visitado</span></div>
+    </div>
+
+    <div class="info-panel">
+        <div class="info-card">
+            <label>🎯 Início</label>
+            <div class="value" id="startPos">(0,0)</div>
+        </div>
+        <div class="info-card">
+            <label>🏁 Destino</label>
+            <div class="value" id="endPos">(7,7)</div>
+        </div>
+        <div class="info-card">
+            <label>📊 Nós Explorados</label>
+            <div class="value" id="expandedCount">0</div>
+        </div>
+        <div class="info-card">
+            <label>📏 Comprimento do Caminho</label>
+            <div class="value" id="pathLength">0</div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-primary" id="runBtn">▶ Executar Greedy Best-First</button>
+        <button class="btn-step" id="stepBtn">⏯️ Passo a Passo</button>
+        <button class="btn-clear" id="clearObstaclesBtn">🗑️ Limpar Obstáculos</button>
+        <button class="btn-reset" id="resetBtn">🔄 Reset Grade</button>
+        <button class="btn-info" id="infoBtn">ℹ️ Como Funciona</button>
+    </div>
+
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Algoritmo Greedy Best-First Search</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <div class="history-area">
+        <div class="history-log" id="historyLog"></div>
+    </div>
+</div>
+
+<div class="footer">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional - Greedy Best-First Search</p>
+</div>
+
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>🎯 Greedy Best-First Search</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // GREEDY BEST-FIRST SEARCH - BUSCA GULOSA PELA MELHOR ESCOLHA
+    // Desenvolvido por Luciano Marafona | LEMM.pt
+    // ============================================================
+    
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    
+    // Configuração da grade
+    let rows = 10;
+    let cols = 10;
+    let start = { row: 0, col: 0 };
+    let end = { row: 7, col: 7 };
+    let obstacles = new Set();
+    let historyEntries = [];
+    
+    // Estado do Greedy Best-First
+    let openSet = [];
+    let closedSet = [];
+    let cameFrom = new Map();
+    let steps = [];
+    let currentStep = -1;
+    let isStepping = false;
+    let stepInterval = null;
+    
+    // ============================================================
+    // HEURÍSTICA: DISTÂNCIA DE MANHATTAN
+    // ============================================================
+    
+    function heuristic(a, b) {
+        return Math.abs(a.row - b.row) + Math.abs(a.col - b.col);
+    }
+    
+    // ============================================================
+    // VIZINHOS (4 DIREÇÕES)
+    // ============================================================
+    
+    function getNeighbors(row, col) {
+        const neighbors = [];
+        const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        
+        for (const [dr, dc] of dirs) {
+            const newRow = row + dr;
+            const newCol = col + dc;
+            if (newRow >= 0 && newRow < rows && newCol >= 0 && newCol < cols) {
+                if (!isObstacle(newRow, newCol)) {
+                    neighbors.push({ row: newRow, col: newCol });
+                }
+            }
+        }
+        return neighbors;
+    }
+    
+    function isObstacle(row, col) {
+        return obstacles.has(`${row},${col}`);
+    }
+    
+    // ============================================================
+    // ALGORITMO GREEDY BEST-FIRST
+    // ============================================================
+    
+    function greedyBestFirst() {
+        // Inicialização
+        openSet = [{ row: start.row, col: start.col }];
+        closedSet = [];
+        cameFrom.clear();
+        
+        const stepsList = [];
+        stepsList.push({ type: 'init', openSet: [...openSet], closedSet: [...closedSet], current: null });
+        
+        while (openSet.length > 0) {
+            // Encontra o nó com menor heurística (mais próximo do destino)
+            let current = openSet.reduce((min, node) => {
+                const currentH = heuristic(node, end);
+                const minH = heuristic(min, end);
+                return currentH < minH ? node : min;
+            }, openSet[0]);
+            
+            const currentH = heuristic(current, end);
+            stepsList.push({ type: 'select', current, hValue: currentH, openSet: [...openSet], closedSet: [...closedSet] });
+            
+            if (current.row === end.row && current.col === end.col) {
+                stepsList.push({ type: 'complete', found: true, current, openSet: [...openSet], closedSet: [...closedSet] });
+                return { steps: stepsList, found: true, current };
+            }
+            
+            // Remove current do openSet e adiciona ao closedSet
+            openSet = openSet.filter(n => !(n.row === current.row && n.col === current.col));
+            closedSet.push(current);
+            
+            stepsList.push({ type: 'move', current, openSet: [...openSet], closedSet: [...closedSet] });
+            
+            const neighbors = getNeighbors(current.row, current.col);
+            
+            for (const neighbor of neighbors) {
+                // Verifica se já está no closedSet
+                if (closedSet.some(n => n.row === neighbor.row && n.col === neighbor.col)) {
+                    continue;
+                }
+                
+                // Verifica se já está no openSet
+                if (!openSet.some(n => n.row === neighbor.row && n.col === neighbor.col)) {
+                    openSet.push(neighbor);
+                    cameFrom.set(`${neighbor.row},${neighbor.col}`, current);
+                    const neighborH = heuristic(neighbor, end);
+                    stepsList.push({ type: 'addOpen', neighbor, hValue: neighborH, openSet: [...openSet], closedSet: [...closedSet] });
+                }
+            }
+        }
+        
+        stepsList.push({ type: 'complete', found: false });
+        return { steps: stepsList, found: false, current: null };
+    }
+    
+    function reconstructPath(current) {
+        const path = [current];
+        let key = `${current.row},${current.col}`;
+        while (cameFrom.has(key)) {
+            const prev = cameFrom.get(key);
+            path.unshift(prev);
+            key = `${prev.row},${prev.col}`;
+        }
+        return path;
+    }
+    
+    // ============================================================
+    // RENDERIZAÇÃO DA GRADE
+    // ============================================================
+    
+    function renderGrid(openSet = [], closedSet = [], path = [], current = null) {
+        const gridContainer = document.getElementById('grid');
+        
+        let html = `<div class="grid" style="grid-template-columns: repeat(${cols}, 1fr);">`;
+        
+        for (let i = 0; i < rows; i++) {
+            for (let j = 0; j < cols; j++) {
+                let cellClass = 'grid-cell';
+                let content = '';
+                let hVal = '';
+                
+                const isStart = start.row === i && start.col === j;
+                const isEnd = end.row === i && end.col === j;
+                const isObst = isObstacle(i, j);
+                const isOpen = openSet.some(n => n.row === i && n.col === j);
+                const isClosed = closedSet.some(n => n.row === i && n.col === j);
+                const isPath = path.some(p => p.row === i && p.col === j);
+                const isCurrent = current && current.row === i && current.col === j;
+                
+                if (isStart) {
+                    cellClass += ' start';
+                    content = '🚀';
+                } else if (isEnd) {
+                    cellClass += ' end';
+                    content = '🏁';
+                } else if (isObst) {
+                    cellClass += ' obstacle';
+                    content = '🚫';
+                } else if (isPath && !isStart && !isEnd) {
+                    cellClass += ' path';
+                    content = '●';
+                } else if (isCurrent) {
+                    cellClass += ' current';
+                    const h = heuristic({ row: i, col: j }, end);
+                    content = `h=${h}`;
+                } else if (isOpen) {
+                    cellClass += ' open';
+                    const h = heuristic({ row: i, col: j }, end);
+                    content = `${h}`;
+                    hVal = '';
+                } else if (isClosed) {
+                    cellClass += ' closed';
+                    content = '✓';
+                } else {
+                    const h = heuristic({ row: i, col: j }, end);
+                    content = `${h}`;
+                }
+                
+                html += `<div class="${cellClass}" onclick="toggleObstacle(${i}, ${j})">${content}</div>`;
+            }
+        }
+        
+        html += `</div>`;
+        gridContainer.innerHTML = html;
+    }
+    
+    window.toggleObstacle = function(row, col) {
+        if ((start.row === row && start.col === col) || (end.row === row && end.col === col)) {
+            addHistoryEntry(`⚠️ Não é possível colocar obstáculo no início ou destino`);
+            return;
+        }
+        
+        const key = `${row},${col}`;
+        if (obstacles.has(key)) {
+            obstacles.delete(key);
+            addHistoryEntry(`🗑️ Obstáculo removido em (${row}, ${col})`);
+        } else {
+            obstacles.add(key);
+            addHistoryEntry(`🧱 Obstáculo adicionado em (${row}, ${col})`);
+        }
+        
+        renderGrid();
+        document.getElementById('expandedCount').innerHTML = '0';
+        document.getElementById('pathLength').innerHTML = '0';
+    };
+    
+    // ============================================================
+    // EXECUÇÃO
+    // ============================================================
+    
+    function executeGreedy() {
+        stopStepping();
+        
+        const result = greedyBestFirst();
+        steps = result.steps;
+        
+        if (result.found) {
+            const path = reconstructPath(result.current);
+            const finalStep = steps[steps.length - 1];
+            renderGrid(finalStep.openSet, finalStep.closedSet, path);
+            document.getElementById('expandedCount').innerHTML = closedSet.length;
+            document.getElementById('pathLength').innerHTML = path.length;
+            addHistoryEntry(`✅ Greedy Best-First encontrou caminho! Tamanho: ${path.length} passos, ${closedSet.length} nós explorados`);
+            addHistoryEntry(`⚠️ Lembre-se: Este caminho pode NÃO ser o mais curto!`);
+        } else {
+            renderGrid();
+            addHistoryEntry(`❌ Não foi possível encontrar um caminho até o destino`);
+        }
+    }
+    
+    function startStepping() {
+        if (isStepping) return;
+        
+        const result = greedyBestFirst();
+        steps = result.steps;
+        currentStep = -1;
+        isStepping = true;
+        
+        addHistoryEntry(`⏯️ Iniciando Greedy Best-First passo a passo`);
+        
+        stepInterval = setInterval(() => {
+            if (currentStep + 1 < steps.length) {
+                currentStep++;
+                const step = steps[currentStep];
+                
+                if (step.type === 'complete') {
+                    if (step.found) {
+                        const path = reconstructPath(step.current);
+                        renderGrid(step.openSet, step.closedSet, path);
+                        document.getElementById('expandedCount').innerHTML = step.closedSet.length;
+                        document.getElementById('pathLength').innerHTML = path.length;
+                        addHistoryEntry(`✅ Greedy Best-First encontrou caminho! Tamanho: ${path.length} passos`);
+                    } else {
+                        renderGrid();
+                        addHistoryEntry(`❌ Não foi possível encontrar um caminho`);
+                    }
+                    stopStepping();
+                } else {
+                    renderGrid(step.openSet, step.closedSet, [], step.current);
+                    if (step.type === 'select' && step.current) {
+                        addHistoryEntry(`📍 Selecionando nó (${step.current.row},${step.current.col}) - h=${step.hValue}`);
+                    } else if (step.type === 'addOpen' && step.neighbor) {
+                        addHistoryEntry(`➕ Adicionando (${step.neighbor.row},${step.neighbor.col}) à lista aberta - h=${step.hValue}`);
+                    }
+                }
+            } else {
+                stopStepping();
+            }
+        }, 500);
+    }
+    
+    function stopStepping() {
+        if (stepInterval) {
+            clearInterval(stepInterval);
+            stepInterval = null;
+        }
+        isStepping = false;
+    }
+    
+    function clearObstacles() {
+        stopStepping();
+        obstacles.clear();
+        renderGrid();
+        document.getElementById('expandedCount').innerHTML = '0';
+        document.getElementById('pathLength').innerHTML = '0';
+        addHistoryEntry(`🧹 Todos os obstáculos foram removidos`);
+    }
+    
+    function resetGrid() {
+        stopStepping();
+        obstacles.clear();
+        start = { row: 0, col: 0 };
+        end = { row: rows - 1, col: cols - 1 };
+        renderGrid();
+        document.getElementById('startPos').innerHTML = `(${start.row},${start.col})`;
+        document.getElementById('endPos').innerHTML = `(${end.row},${end.col})`;
+        document.getElementById('expandedCount').innerHTML = '0';
+        document.getElementById('pathLength').innerHTML = '0';
+        addHistoryEntry(`🔄 Grade reiniciada`);
+    }
+    
+    function renderCode() {
+        const code = [
+            { line: "def greedy_best_first(start, goal):", isComment: false },
+            { line: "    openSet = [start]", isComment: false },
+            { line: "    closedSet = []", isComment: false },
+            { line: "    cameFrom = {}", isComment: false },
+            { line: "    ", isComment: false },
+            { line: "    while openSet:", isComment: false, isKeyword: true },
+            { line: "        # Escolhe o nó com MENOR HEURÍSTICA", isComment: true },
+            { line: "        current = nó em openSet com menor h(n)", isComment: false },
+            { line: "        ", isComment: false },
+            { line: "        if current == goal:", isComment: false, isKeyword: true },
+            { line: "            return reconstruct_path(current)", isComment: false },
+            { line: "        ", isComment: false },
+            { line: "        openSet.remove(current)", isComment: false },
+            { line: "        closedSet.add(current)", isComment: false },
+            { line: "        ", isComment: false },
+            { line: "        for neighbor in current.vizinhos:", isComment: false, isKeyword: true },
+            { line: "            if neighbor in closedSet:", isComment: false, isKeyword: true },
+            { line: "                continue", isComment: false, isKeyword: true },
+            { line: "            ", isComment: false },
+            { line: "            if neighbor not in openSet:", isComment: false, isKeyword: true },
+            { line: "                openSet.add(neighbor)", isComment: false },
+            { line: "                cameFrom[neighbor] = current", isComment: false },
+            { line: "    return None", isComment: false },
+            { line: "}", isComment: false },
+            { line: "", isComment: false },
+            { line: "# DIFERENÇAS DO A*:", isComment: true },
+            { line: "# - NÃO usa g(n) (custo real)", isComment: true },
+            { line: "# - NÃO garante caminho mais curto", isComment: true },
+            { line: "# - Pode ficar preso em máximos locais", isComment: true }
+        ];
+        
+        let html = '';
+        for (const line of code) {
+            let formatted = line.line;
+            if (line.isComment) formatted = `<span class="comment"># ${escapeHtml(formatted)}</span>`;
+            else if (line.isKeyword) formatted = `<span class="keyword">${escapeHtml(formatted)}</span>`;
+            else formatted = escapeHtml(formatted);
+            html += `<div>${formatted}</div>`;
+        }
+        document.getElementById('codeContent').innerHTML = html;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT');
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 20) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    // ============================================================
+    // CONTEÚDO DO MODAL
+    // ============================================================
+    
+    function showInfoModal() {
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>🎯 O que é o Greedy Best-First Search?</h4>
+            <p>É um algoritmo de busca que expande sempre o nó com <strong>menor heurística</strong> (mais próximo do destino), <strong>ignorando o custo real</strong> do caminho percorrido.</p>
+            
+            <div class="formula" style="background:#f0f0f0; padding:0.5rem; border-radius:0.5rem; text-align:center; margin:1rem 0;">
+                <strong>📐 Fórmula:</strong><br>
+                Escolhe o nó com menor h(n) = |x₁ - x₂| + |y₁ - y₂|
+            </div>
+            
+            <h4>🔄 Diferença entre Greedy Best-First e A*</h4>
+            <table style="width:100%; margin:1rem 0; border-collapse:collapse;">
+                <tr><td style="background:#3498db; color:white; padding:0.5rem;">A* (A-Estrela)</td>
+                    <td style="padding:0.5rem;">f(n) = g(n) + h(n) → caminho mais curto</td>
+                </tr>
+                <tr><td style="background:#e67e22; color:white; padding:0.5rem;">Greedy Best-First</td>
+                    <td style="padding:0.5rem;">f(n) = h(n) → NÃO garante caminho mais curto</td>
+                </tr>
+            </table>
+            
+            <h4>⚡ Características</h4>
+            <ul>
+                <li><strong>Algoritmo Guloso (Greedy):</strong> Sempre escolhe o nó mais promissor</li>
+                <li><strong>Não considera o caminho percorrido:</strong> Ignora g(n)</li>
+                <li><strong>Pode encontrar caminho não ótimo:</strong> Não garante o caminho mais curto</li>
+                <li><strong>Pode falhar:</strong> Pode ficar preso em becos sem saída</li>
+            </ul>
+            
+            <h4>📊 Comparação com A*</h4>
+            <table style="width:100%; margin:1rem 0; border-collapse:collapse;">
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;">A*</td>
+                    <td style="padding:0.5rem; border-bottom:1px solid #eee;">Sempre ótimo (com heurística admissível)</td>
+                </tr>
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;">Greedy Best-First</td>
+                    <td style="padding:0.5rem; border-bottom:1px solid #eee;">NÃO garante otimalidade</td>
+                </tr>
+            </table>
+            
+            <h4>🎯 Aplicações</h4>
+            <ul>
+                <li>Jogos (pathfinding rápido, qualidade não prioritária)</li>
+                <li>Problemas onde velocidade > precisão</li>
+                <li>Casos onde o caminho mais curto não é essencial</li>
+            </ul>
+            
+            <h4>💡 Limitações</h4>
+            <p>• <strong>Não garante caminho mais curto</strong><br>
+            • Pode ser <strong>enganado por obstáculos</strong><br>
+            • <strong>Não é completo</strong> em algumas situações</p>
+        `;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    function closeModal() {
+        document.getElementById('infoModal').classList.remove('active');
+    }
+    
+    // ============================================================
+    // EVENT LISTENERS
+    // ============================================================
+    
+    document.getElementById('runBtn').addEventListener('click', executeGreedy);
+    document.getElementById('stepBtn').addEventListener('click', startStepping);
+    document.getElementById('clearObstaclesBtn').addEventListener('click', clearObstacles);
+    document.getElementById('resetBtn').addEventListener('click', resetGrid);
+    document.getElementById('infoBtn').addEventListener('click', showInfoModal);
+    document.getElementById('infoHeaderBtn').addEventListener('click', showInfoModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) closeModal(); });
+    
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+    
+    renderCode();
+    renderGrid();
+    addHistoryEntry("🎯 Greedy Best-First Search - Busca Gulosa pela Melhor Escolha");
+    addHistoryEntry("📐 Sempre expande o nó com MENOR heurística (mais próximo do destino)");
+    addHistoryEntry("⚠️ Atenção: Este algoritmo NÃO garante o caminho mais curto!");
+    addHistoryEntry("💡 Compare com o A* para ver a diferença na qualidade do caminho");
+</script>
+</body>
+</html>

@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Método de Newton-Raphson - Computação Numérica</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .dev-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 1rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .dev-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .dev-header p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .info-header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .main-header p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .formula {
+            background: rgba(0,0,0,0.3);
+            padding: 0.5rem;
+            border-radius: 1rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            font-family: monospace;
+            font-size: 1rem;
+            color: #f39c12;
+        }
+
+        .function-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .func-btn {
+            background: rgba(255,255,255,0.15);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .func-btn.active {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+        }
+
+        .graph-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        canvas {
+            display: block;
+            margin: 0 auto;
+            background: white;
+            border-radius: 0.5rem;
+            width: 100%;
+            height: auto;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .iterations-table {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .iterations-table table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        .iterations-table th, .iterations-table td {
+            padding: 0.5rem;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .iterations-table th {
+            background: #2c3e50;
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+
+        .info-panel {
+            background: linear-gradient(135deg, #1e2a36, #2a3a4a);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: space-around;
+        }
+
+        .info-card {
+            text-align: center;
+            color: white;
+        }
+
+        .info-card label {
+            font-size: 0.7rem;
+            opacity: 0.7;
+        }
+
+        .info-card .value {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #f39c12;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.2rem;
+            border-radius: 2rem;
+            align-items: center;
+        }
+
+        .input-group input {
+            border: 2px solid #e0e0e0;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            width: 120px;
+            text-align: center;
+            outline: none;
+        }
+
+        button {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-step {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-reset {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-info {
+            background: #667eea;
+            color: white;
+        }
+
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-header span {
+            color: #a0a0c0;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+            color: #c0c0e0;
+        }
+
+        .comment { color: #6a9955; }
+        .keyword { color: #569cd6; }
+
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .footer p {
+            margin: 0.25rem 0;
+            font-size: 0.7rem;
+            color: #ffffff;
+            opacity: 0.8;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #f39c12;
+            padding-bottom: 0.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 700px) {
+            .func-btn { font-size: 0.7rem; padding: 0.3rem 0.6rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dev-header">
+    <div>
+        <h3>🚀 Desenvolvido por Luciano Marafona | LEMM.pt</h3>
+        <p>Plataforma de Ensino de Estruturas de Dados e Algoritmos</p>
+    </div>
+    <button class="info-header-btn" id="infoHeaderBtn">ℹ️ Sobre Método de Newton</button>
+</div>
+
+<div class="app-container">
+    <div class="main-header">
+        <h1>📐 Método de Newton-Raphson - Computação Numérica</h1>
+        <p>Algoritmo iterativo para encontrar raízes de funções reais</p>
+    </div>
+
+    <div class="formula">
+        📐 xₙ₊₁ = xₙ - f(xₙ) / f'(xₙ) | Convergência quadrática | Até |f(xₙ)| < ε
+    </div>
+
+    <div class="function-selector">
+        <button class="func-btn" data-func="poly">x² - 4 (raízes: ±2)</button>
+        <button class="func-btn" data-func="sin">sin(x) (raízes: 0, π, 2π...)</button>
+        <button class="func-btn" data-func="exp">e^x - 5 (raiz: ln(5) ≈ 1.609)</button>
+        <button class="func-btn" data-func="cubic">x³ - 2x - 5 (raiz ≈ 2.094)</button>
+    </div>
+
+    <div class="graph-container">
+        <canvas id="functionCanvas" width="800" height="400" style="width:100%; height:auto; max-width:800px; aspect-ratio:800/400"></canvas>
+    </div>
+
+    <div class="info-panel">
+        <div class="info-card"><label>🎯 Chute Inicial</label><div class="value" id="x0Val">2.0</div></div>
+        <div class="info-card"><label>🔍 Raiz Encontrada</label><div class="value" id="rootVal">—</div></div>
+        <div class="info-card"><label>📊 Iterações</label><div class="value" id="iterCount">0</div></div>
+        <div class="info-card"><label>📉 Erro Final</label><div class="value" id="errorVal">—</div></div>
+    </div>
+
+    <div class="controls">
+        <div class="input-group">
+            <input type="number" id="initialX" value="2.0" step="0.1" placeholder="x₀">
+            <button class="btn-primary" id="runBtn">▶ Executar Newton</button>
+        </div>
+        <div class="input-group">
+            <input type="number" id="tolerance" value="1e-6" step="1e-7" placeholder="ε">
+            <button class="btn-step" id="stepBtn">⏯️ Passo a Passo</button>
+        </div>
+        <button class="btn-reset" id="resetBtn">🔄 Reiniciar</button>
+        <button class="btn-info" id="infoBtn">ℹ️ Como Funciona</button>
+    </div>
+
+    <div class="iterations-table">
+        <div style="font-weight: bold; margin-bottom: 0.5rem;">📋 Iterações do Método</div>
+        <table id="iterationsTable">
+            <thead>
+                <tr><th>Iteração</th><th>xₙ</th><th>f(xₙ)</th><th>f'(xₙ)</th><th>xₙ₊₁</th><th>|xₙ₊₁ - xₙ|</th></tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Algoritmo de Newton-Raphson</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <div class="history-area">
+        <div class="history-log" id="historyLog"></div>
+    </div>
+</div>
+
+<div class="footer">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional - Método de Newton-Raphson (Computação Numérica)</p>
+</div>
+
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>📐 Método de Newton-Raphson</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // MÉTODO DE NEWTON-RAPHSON - COMPUTAÇÃO NUMÉRICA
+    // Desenvolvido por Luciano Marafona | LEMM.pt
+    // ============================================================
+    
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    
+    // ============================================================
+    // FUNÇÕES E DERIVADAS
+    // ============================================================
+    
+    let currentFunc = 'poly';
+    
+    const functions = {
+        poly: {
+            name: "x² - 4",
+            f: (x) => x * x - 4,
+            df: (x) => 2 * x,
+            roots: [-2, 2],
+            range: { min: -3, max: 3 }
+        },
+        sin: {
+            name: "sin(x)",
+            f: (x) => Math.sin(x),
+            df: (x) => Math.cos(x),
+            roots: [0, Math.PI, 2 * Math.PI],
+            range: { min: -1, max: 7 }
+        },
+        exp: {
+            name: "e^x - 5",
+            f: (x) => Math.exp(x) - 5,
+            df: (x) => Math.exp(x),
+            roots: [Math.log(5)],
+            range: { min: 0, max: 3 }
+        },
+        cubic: {
+            name: "x³ - 2x - 5",
+            f: (x) => x * x * x - 2 * x - 5,
+            df: (x) => 3 * x * x - 2,
+            roots: [2.0945514815423265],
+            range: { min: -2, max: 4 }
+        }
+    };
+    
+    let iterations = [];
+    let currentX = 2.0;
+    let tolerance = 1e-6;
+    let isPlaying = false;
+    let playInterval = null;
+    let historyEntries = [];
+    
+    // Canvas
+    const canvas = document.getElementById('functionCanvas');
+    const ctx = canvas.getContext('2d');
+    let canvasWidth = 800;
+    let canvasHeight = 400;
+    
+    function setCanvasSize() {
+        const rect = canvas.getBoundingClientRect();
+        canvasWidth = rect.width || 800;
+        canvasHeight = rect.height || 400;
+        canvas.width = canvasWidth;
+        canvas.height = canvasHeight;
+    }
+    
+    window.addEventListener('resize', () => {
+        setCanvasSize();
+        drawFunction();
+        drawIterations();
+    });
+    
+    // ============================================================
+    // RENDERIZAÇÃO DO GRÁFICO
+    // ============================================================
+    
+    function getFunction() {
+        return functions[currentFunc];
+    }
+    
+    function xToPixel(x) {
+        const func = getFunction();
+        const range = func.range;
+        return ((x - range.min) / (range.max - range.min)) * canvasWidth;
+    }
+    
+    function pixelToX(px) {
+        const func = getFunction();
+        const range = func.range;
+        return range.min + (px / canvasWidth) * (range.max - range.min);
+    }
+    
+    function yToPixel(y) {
+        const func = getFunction();
+        const maxY = 8;
+        const minY = -8;
+        return canvasHeight - ((y - minY) / (maxY - minY)) * canvasHeight;
+    }
+    
+    function drawFunction() {
+        if (!ctx) return;
+        ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+        
+        const func = getFunction();
+        const range = func.range;
+        
+        // Fundo branco
+        ctx.fillStyle = 'white';
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+        
+        // Desenha eixos
+        ctx.beginPath();
+        ctx.strokeStyle = '#a0a0c0';
+        ctx.lineWidth = 1;
+        
+        const yZero = yToPixel(0);
+        ctx.moveTo(0, yZero);
+        ctx.lineTo(canvasWidth, yZero);
+        ctx.stroke();
+        
+        const xZero = xToPixel(0);
+        ctx.moveTo(xZero, 0);
+        ctx.lineTo(xZero, canvasHeight);
+        ctx.stroke();
+        
+        // Desenha a função
+        ctx.beginPath();
+        ctx.strokeStyle = '#3498db';
+        ctx.lineWidth = 2;
+        
+        let first = true;
+        for (let px = 0; px <= canvasWidth; px++) {
+            const x = pixelToX(px);
+            const y = func.f(x);
+            const py = yToPixel(y);
+            
+            if (py >= 0 && py <= canvasHeight) {
+                if (first) {
+                    ctx.moveTo(px, py);
+                    first = false;
+                } else {
+                    ctx.lineTo(px, py);
+                }
+            } else {
+                first = true;
+            }
+        }
+        ctx.stroke();
+        
+        // Marca as raízes teóricas
+        for (const root of func.roots) {
+            const rx = xToPixel(root);
+            const ry = yToPixel(0);
+            ctx.beginPath();
+            ctx.fillStyle = '#2ecc71';
+            ctx.arc(rx, ry, 5, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.fillStyle = '#2ecc71';
+            ctx.font = '10px monospace';
+            ctx.fillText(`raiz ≈ ${root.toFixed(3)}`, rx + 5, ry - 5);
+        }
+    }
+    
+    function drawIterations() {
+        if (!ctx) return;
+        
+        const func = getFunction();
+        
+        for (let i = 0; i < iterations.length; i++) {
+            const iter = iterations[i];
+            const x = iter.x;
+            const y = func.f(x);
+            const px = xToPixel(x);
+            const py = yToPixel(y);
+            
+            // Ponto da iteração
+            ctx.beginPath();
+            ctx.fillStyle = i === iterations.length - 1 ? '#e74c3c' : '#f39c12';
+            ctx.arc(px, py, 6, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 10px monospace';
+            ctx.fillText(`${i}`, px - 3, py + 4);
+            
+            // Linha tangente (opcional, apenas para a última iteração)
+            if (i === iterations.length - 1 && iter.xNext) {
+                const df = func.df(x);
+                const x1 = iter.x;
+                const x2 = iter.xNext;
+                const y1 = y;
+                const y2 = 0;
+                
+                ctx.beginPath();
+                ctx.strokeStyle = '#e74c3c';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([5, 5]);
+                ctx.moveTo(px, py);
+                ctx.lineTo(xToPixel(x2), yToPixel(0));
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+        }
+    }
+    
+    // ============================================================
+    // MÉTODO DE NEWTON-RAPHSON
+    // ============================================================
+    
+    function newtonStep(x, func) {
+        const fx = func.f(x);
+        const dfx = func.df(x);
+        
+        if (Math.abs(dfx) < 1e-12) {
+            return { xNext: x, error: Infinity, fx, dfx };
+        }
+        
+        const xNext = x - fx / dfx;
+        return { xNext, error: Math.abs(xNext - x), fx, dfx };
+    }
+    
+    function runNewton(startX, tol, maxIter = 50) {
+        const func = getFunction();
+        let x = startX;
+        const iterList = [];
+        
+        for (let i = 0; i < maxIter; i++) {
+            const step = newtonStep(x, func);
+            iterList.push({
+                n: i,
+                x: x,
+                fx: step.fx,
+                dfx: step.dfx,
+                xNext: step.xNext,
+                error: step.error
+            });
+            
+            if (Math.abs(step.fx) < tol || step.error < tol) {
+                break;
+            }
+            x = step.xNext;
+        }
+        
+        return iterList;
+    }
+    
+    function renderTable(iterList) {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+        
+        for (const iter of iterList) {
+            const row = tbody.insertRow();
+            row.insertCell(0).textContent = iter.n;
+            row.insertCell(1).textContent = iter.x.toFixed(8);
+            row.insertCell(2).textContent = iter.fx.toExponential(4);
+            row.insertCell(3).textContent = iter.dfx.toExponential(4);
+            row.insertCell(4).textContent = iter.xNext.toFixed(8);
+            row.insertCell(5).textContent = iter.error.toExponential(4);
+        }
+    }
+    
+    function updateUI(iterList) {
+        drawFunction();
+        drawIterations();
+        renderTable(iterList);
+        
+        if (iterList.length > 0) {
+            const last = iterList[iterList.length - 1];
+            document.getElementById('rootVal').innerHTML = last.xNext.toFixed(8);
+            document.getElementById('iterCount').innerHTML = iterList.length;
+            document.getElementById('errorVal').innerHTML = Math.abs(last.fx).toExponential(4);
+        }
+    }
+    
+    // ============================================================
+    // EXECUÇÃO
+    // ============================================================
+    
+    function executeFull() {
+        if (isPlaying) stopAuto();
+        
+        const startX = parseFloat(document.getElementById('initialX').value);
+        const tol = parseFloat(document.getElementById('tolerance').value);
+        
+        if (isNaN(startX)) {
+            addHistoryEntry("⚠️ Insira um valor inicial válido");
+            return;
+        }
+        
+        currentX = startX;
+        tolerance = tol;
+        
+        iterations = runNewton(currentX, tolerance);
+        updateUI(iterations);
+        
+        const last = iterations[iterations.length - 1];
+        addHistoryEntry(`✅ Método de Newton concluído! Raiz ≈ ${last.xNext.toFixed(8)} após ${iterations.length} iterações`);
+    }
+    
+    function stepNewton() {
+        if (isPlaying) stopAuto();
+        
+        const startX = parseFloat(document.getElementById('initialX').value);
+        const tol = parseFloat(document.getElementById('tolerance').value);
+        
+        if (isNaN(startX)) {
+            addHistoryEntry("⚠️ Insira um valor inicial válido");
+            return;
+        }
+        
+        currentX = startX;
+        tolerance = tol;
+        
+        iterations = runNewton(currentX, tolerance, 1);
+        updateUI(iterations);
+        
+        addHistoryEntry(`📍 Iteração 0: x = ${iterations[0].x.toFixed(8)}, f(x) = ${iterations[0].fx.toExponential(4)}`);
+    }
+    
+    function resetView() {
+        if (isPlaying) stopAuto();
+        iterations = [];
+        drawFunction();
+        document.getElementById('tableBody').innerHTML = '';
+        document.getElementById('rootVal').innerHTML = '—';
+        document.getElementById('iterCount').innerHTML = '0';
+        document.getElementById('errorVal').innerHTML = '—';
+        addHistoryEntry(`🔄 Visualização reiniciada`);
+    }
+    
+    function setFunction(funcName) {
+        currentFunc = funcName;
+        resetView();
+        
+        document.querySelectorAll('.func-btn').forEach(btn => {
+            btn.classList.remove('active');
+            if (btn.dataset.func === funcName) btn.classList.add('active');
+        });
+        
+        addHistoryEntry(`🔄 Função alterada para: ${functions[funcName].name}`);
+    }
+    
+    function renderCode() {
+        const code = [
+            { line: "def newton_raphson(f, df, x0, tol=1e-6, max_iter=50):", isComment: false },
+            { line: "    x = x0", isComment: false },
+            { line: "    for i in range(max_iter):", isComment: false, isKeyword: true },
+            { line: "        fx = f(x)", isComment: false },
+            { line: "        if abs(fx) < tol:", isComment: false, isKeyword: true },
+            { line: "            return x, i", isComment: false },
+            { line: "        dfx = df(x)", isComment: false },
+            { line: "        if dfx == 0:", isComment: false, isKeyword: true },
+            { line: "            raise ValueError('Derivada zero')", isComment: false },
+            { line: "        x = x - fx / dfx  # Fórmula de Newton", isComment: true },
+            { line: "    return x, max_iter", isComment: false },
+            { line: "", isComment: false },
+            { line: "# Características:", isComment: true },
+            { line: "# - Convergência quadrática (próximo à raiz)", isComment: true },
+            { line: "# - Requer o cálculo da derivada", isComment: true },
+            { line: "# - Sensível ao chute inicial", isComment: true }
+        ];
+        
+        let html = '';
+        for (const line of code) {
+            let formatted = line.line;
+            if (line.isComment) formatted = `<span class="comment"># ${escapeHtml(formatted)}</span>`;
+            else if (line.isKeyword) formatted = `<span class="keyword">${escapeHtml(formatted)}</span>`;
+            else formatted = escapeHtml(formatted);
+            html += `<div>${formatted}</div>`;
+        }
+        document.getElementById('codeContent').innerHTML = html;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT');
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 20) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    function startAuto() {
+        if (isPlaying) return;
+        
+        const startX = parseFloat(document.getElementById('initialX').value);
+        const tol = parseFloat(document.getElementById('tolerance').value);
+        
+        if (isNaN(startX)) {
+            addHistoryEntry("⚠️ Insira um valor inicial válido");
+            return;
+        }
+        
+        currentX = startX;
+        tolerance = tol;
+        
+        const fullIterations = runNewton(currentX, tolerance);
+        let stepIndex = 0;
+        
+        isPlaying = true;
+        const stepBtn = document.getElementById('stepBtn');
+        const runBtn = document.getElementById('runBtn');
+        stepBtn.disabled = true;
+        runBtn.disabled = true;
+        
+        playInterval = setInterval(() => {
+            if (stepIndex < fullIterations.length) {
+                iterations = fullIterations.slice(0, stepIndex + 1);
+                updateUI(iterations);
+                
+                const iter = fullIterations[stepIndex];
+                addHistoryEntry(`📍 Iteração ${stepIndex}: x = ${iter.x.toFixed(8)}, f(x) = ${iter.fx.toExponential(4)}`);
+                stepIndex++;
+            } else {
+                stopAuto();
+                addHistoryEntry(`✨ Método de Newton concluído! Raiz ≈ ${fullIterations[fullIterations.length-1].xNext.toFixed(8)}`);
+            }
+        }, 800);
+    }
+    
+    function stopAuto() {
+        if (playInterval) {
+            clearInterval(playInterval);
+            playInterval = null;
+        }
+        isPlaying = false;
+        const stepBtn = document.getElementById('stepBtn');
+        const runBtn = document.getElementById('runBtn');
+        stepBtn.disabled = false;
+        runBtn.disabled = false;
+    }
+    
+    // ============================================================
+    // MODAL
+    // ============================================================
+    
+    function showInfoModal() {
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>📐 Método de Newton-Raphson</h4>
+            <p>O <strong>Método de Newton</strong> (ou Newton-Raphson) é um algoritmo iterativo para encontrar <strong>raízes de funções reais</strong>. É um dos métodos mais importantes da <strong>Computação Numérica</strong>.</p>
+            
+            <div class="formula" style="background:#f0f0f0; padding:0.5rem; border-radius:0.5rem; margin:1rem 0;">
+                <strong>📐 Fórmula de Newton:</strong><br>
+                xₙ₊₁ = xₙ - f(xₙ) / f'(xₙ)
+            </div>
+            
+            <h4>⚡ Características</h4>
+            <ul>
+                <li><strong>Convergência quadrática:</strong> O número de dígitos corretos dobra a cada iteração</li>
+                <li><strong>Requer derivada:</strong> É necessário conhecer f'(x)</li>
+                <li><strong>Sensível ao chute inicial:</strong> Pode divergir se x₀ estiver longe da raiz</li>
+                <li><strong>Derivada zero:</strong> O método falha se f'(x) = 0</li>
+            </ul>
+            
+            <h4>📊 Interpretação Geométrica</h4>
+            <p>O método de Newton aproxima a função pela <strong>reta tangente</strong> no ponto atual e encontra onde essa reta cruza o eixo x.</p>
+            
+            <h4>📈 Exemplo</h4>
+            <p>Para f(x) = x² - 4 (raízes ±2):<br>
+            - Chute inicial x₀ = 3 → x₁ = 3 - (9-4)/6 = 3 - 5/6 = 2.1667<br>
+            - x₂ = 2.1667 - (4.694-4)/4.333 = 2.1667 - 0.694/4.333 = 2.0064<br>
+            - x₃ ≈ 2.0000 (convergência muito rápida)</p>
+            
+            <h4>🎯 Aplicações</h4>
+            <ul>
+                <li>Encontrar raízes de equações não lineares</li>
+                <li>Otimização (encontrar máximos/mínimos)</li>
+                <li>Engenharia (sistemas de equações)</li>
+                <li>Física (equações de movimento)</li>
+                <li>Finanças (cálculo de taxas de juros)</li>
+            </ul>
+            
+            <h4>🎮 Como usar</h4>
+            <p>1. <strong>Selecione uma função</strong> ou use a padrão<br>
+            2. <strong>Defina o chute inicial</strong> (x₀)<br>
+            3. <strong>Defina a tolerância</strong> (ε)<br>
+            4. <strong>Clique em "Executar Newton"</strong> ou "Passo a Passo"</p>
+        `;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    function closeModal() {
+        document.getElementById('infoModal').classList.remove('active');
+    }
+    
+    // ============================================================
+    // EVENT LISTENERS
+    // ============================================================
+    
+    document.getElementById('runBtn').addEventListener('click', executeFull);
+    document.getElementById('stepBtn').addEventListener('click', stepNewton);
+    document.getElementById('resetBtn').addEventListener('click', resetView);
+    document.getElementById('infoBtn').addEventListener('click', showInfoModal);
+    document.getElementById('infoHeaderBtn').addEventListener('click', showInfoModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) closeModal(); });
+    
+    document.querySelectorAll('.func-btn').forEach(btn => {
+        btn.addEventListener('click', () => setFunction(btn.dataset.func));
+    });
+    
+    document.getElementById('initialX').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') executeFull();
+    });
+    
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+    
+    setCanvasSize();
+    renderCode();
+    drawFunction();
+    addHistoryEntry("📐 Método de Newton-Raphson - Computação Numérica");
+    addHistoryEntry("⚡ Algoritmo iterativo para encontrar raízes de funções");
+    addHistoryEntry("🎯 Experimente diferentes funções e chutes iniciais!");
+    addHistoryEntry("📈 A convergência é quadrática (muito rápida perto da raiz)");
+</script>
+</body>
+</html>

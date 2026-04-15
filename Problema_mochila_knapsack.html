@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Problema da Mochila (Knapsack) - Programação Dinâmica</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Cabeçalho */
+        .dev-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 1rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .dev-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .dev-header p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .info-header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .main-header p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        /* Cards de presets */
+        .preset-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .preset-card {
+            flex: 1;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .preset-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .preset-card.active {
+            border-color: #f39c12;
+            background: linear-gradient(135deg, rgba(243,156,18,0.2), rgba(230,126,34,0.2));
+        }
+
+        .preset-card .emoji { font-size: 2rem; display: block; margin-bottom: 0.5rem; }
+        .preset-card .title { font-weight: bold; color: white; font-size: 1rem; }
+        .preset-card .capacity { font-size: 0.7rem; color: rgba(255,255,255,0.7); margin-top: 0.3rem; }
+
+        /* Conteúdo principal */
+        .content-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Tabela de itens */
+        .items-container {
+            background: #1e2a36;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .items-title {
+            color: #a0a0c0;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1rem;
+        }
+
+        .items-table th, .items-table td {
+            padding: 0.8rem;
+            text-align: center;
+            border-bottom: 1px solid #3d4a5a;
+            color: white;
+        }
+
+        .items-table th {
+            background: #2a3a4a;
+            color: #f39c12;
+        }
+
+        .items-table input {
+            width: 80px;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .delete-item {
+            background: #e74c3c;
+            border: none;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 1rem;
+            cursor: pointer;
+            font-size: 0.7rem;
+        }
+
+        .add-item-area {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .add-item-area input {
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            border: 1px solid #ddd;
+            text-align: center;
+            width: 100px;
+        }
+
+        .add-item-btn {
+            background: #2ecc71;
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            cursor: pointer;
+        }
+
+        /* Tabela DP */
+        .dp-container {
+            background: #1e2a36;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            overflow-x: auto;
+            margin-bottom: 1rem;
+        }
+
+        .dp-table {
+            margin: 0 auto;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        .dp-table th, .dp-table td {
+            border: 1px solid #3d4a5a;
+            padding: 0.5rem;
+            text-align: center;
+            min-width: 55px;
+            color: white;
+        }
+
+        .dp-table th {
+            background: #2a3a4a;
+            color: #f39c12;
+        }
+
+        .dp-table td.selected {
+            background: #2ecc71;
+            animation: pulse 0.3s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); background: #27ae60; }
+        }
+
+        /* Resultado */
+        .result-area {
+            background: linear-gradient(135deg, #1e2a36, #2a3a4a);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .result-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #f39c12;
+        }
+
+        .selected-items {
+            display: flex;
+            gap: 0.8rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .selected-item {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            font-weight: bold;
+            animation: bounce 0.3s ease;
+        }
+
+        @keyframes bounce {
+            0% { transform: scale(0.8); opacity: 0; }
+            80% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Controles */
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .capacity-control {
+            display: flex;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.2rem;
+            border-radius: 2rem;
+            align-items: center;
+        }
+
+        .capacity-control input {
+            border: 2px solid #e0e0e0;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            width: 100px;
+            text-align: center;
+        }
+
+        button {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-reset {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-info {
+            background: #3498db;
+            color: white;
+        }
+
+        /* Código */
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+            color: #c0c0e0;
+        }
+
+        .comment { color: #6a9955; }
+        .keyword { color: #569cd6; }
+
+        /* Histórico */
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .footer p {
+            margin: 0.25rem 0;
+            font-size: 0.7rem;
+            color: #ffffff;
+            opacity: 0.8;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #f39c12;
+            padding-bottom: 0.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 700px) {
+            .items-table th, .items-table td { padding: 0.4rem; font-size: 0.8rem; }
+            .dp-table th, .dp-table td { padding: 0.3rem; min-width: 40px; font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dev-header">
+    <div>
+        <h3>🚀 Desenvolvido por Luciano Marafona | LEMM.pt</h3>
+        <p>Plataforma de Ensino de Estruturas de Dados e Algoritmos</p>
+    </div>
+    <button class="info-header-btn" id="infoHeaderBtn">ℹ️ Sobre o Problema da Mochila</button>
+</div>
+
+<div class="app-container">
+    <div class="main-header">
+        <h1>🎒 Problema da Mochila (Knapsack) - Programação Dinâmica</h1>
+        <p>Maximize o valor dos itens dentro da capacidade limite da mochila</p>
+    </div>
+
+    <div class="preset-selector">
+        <div class="preset-card" data-preset="classic">
+            <span class="emoji">📦</span>
+            <div class="title">Clássico</div>
+            <div class="capacity">Capacidade: 15</div>
+        </div>
+        <div class="preset-card" data-preset="small">
+            <span class="emoji">🪶</span>
+            <div class="title">Itens Leves</div>
+            <div class="capacity">Capacidade: 10</div>
+        </div>
+        <div class="preset-card" data-preset="valuable">
+            <span class="emoji">💎</span>
+            <div class="title">Itens Valiosos</div>
+            <div class="capacity">Capacidade: 20</div>
+        </div>
+    </div>
+
+    <div class="content-area">
+        <!-- Tabela de Itens -->
+        <div class="items-container">
+            <div class="items-title">📋 Itens Disponíveis</div>
+            <table class="items-table" id="itemsTable">
+                <thead>
+                    <tr><th>Item</th><th>Peso (kg)</th><th>Valor (€)</th><th>Ação</th></tr>
+                </thead>
+                <tbody id="itemsBody"></tbody>
+            </table>
+            <div class="add-item-area">
+                <input type="text" id="itemName" placeholder="Nome">
+                <input type="number" id="itemWeight" placeholder="Peso">
+                <input type="number" id="itemValue" placeholder="Valor">
+                <button class="add-item-btn" id="addItemBtn">+ Adicionar Item</button>
+            </div>
+        </div>
+
+        <!-- Capacidade e Controles -->
+        <div class="controls">
+            <div class="capacity-control">
+                <span style="font-weight: bold;">🎒 Capacidade Máxima:</span>
+                <input type="number" id="capacityInput" min="1" max="100" value="15">
+            </div>
+            <button class="btn-primary" id="calculateBtn">🔍 Resolver Mochila</button>
+            <button class="btn-reset" id="resetBtn">🔄 Reset</button>
+            <button class="btn-info" id="infoBtn">ℹ️ Como Funciona</button>
+        </div>
+
+        <!-- Tabela DP -->
+        <div class="dp-container" id="dpContainer" style="display: none;">
+            <div class="items-title">📊 Tabela de Programação Dinâmica (DP)</div>
+            <div style="overflow-x: auto;">
+                <table class="dp-table" id="dpTable"></table>
+            </div>
+        </div>
+
+        <!-- Resultado -->
+        <div class="result-area">
+            <div class="result-value" id="resultValue">—</div>
+            <div class="selected-items" id="selectedItems"></div>
+        </div>
+    </div>
+
+    <!-- Código do algoritmo -->
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Algoritmo da Mochila (Knapsack) - Programação Dinâmica</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <!-- Histórico -->
+    <div class="history-area">
+        <div class="history-log" id="historyLog"></div>
+    </div>
+</div>
+
+<div class="footer">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional - Programação Dinâmica: Problema da Mochila (Knapsack)</p>
+</div>
+
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>🎒 Problema da Mochila (Knapsack)</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // PROBLEMA DA MOCHILA (KNAPSACK) - PROGRAMAÇÃO DINÂMICA
+    // Desenvolvido por Luciano Marafona | LEMM.pt
+    // ============================================================
+    
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    
+    // Estado global
+    let items = [
+        { id: 1, name: "Notebook", weight: 4, value: 3000 },
+        { id: 2, name: "Celular", weight: 1, value: 2000 },
+        { id: 3, name: "Tablet", weight: 2, value: 1500 },
+        { id: 4, name: "Câmera", weight: 3, value: 1800 },
+        { id: 5, name: "Fone", weight: 1, value: 500 }
+    ];
+    let capacity = 15;
+    let nextId = 6;
+    let historyEntries = [];
+    
+    // Presets
+    const presets = {
+        classic: {
+            items: [
+                { id: 1, name: "Notebook", weight: 4, value: 3000 },
+                { id: 2, name: "Celular", weight: 1, value: 2000 },
+                { id: 3, name: "Tablet", weight: 2, value: 1500 },
+                { id: 4, name: "Câmera", weight: 3, value: 1800 },
+                { id: 5, name: "Fone", weight: 1, value: 500 }
+            ],
+            capacity: 15,
+            name: "Clássico"
+        },
+        small: {
+            items: [
+                { id: 1, name: "Livro", weight: 2, value: 30 },
+                { id: 2, name: "Caneta", weight: 1, value: 10 },
+                { id: 3, name: "Caderno", weight: 3, value: 25 },
+                { id: 4, name: "Mochila", weight: 4, value: 50 },
+                { id: 5, name: "Garrafa", weight: 2, value: 20 }
+            ],
+            capacity: 10,
+            name: "Itens Leves"
+        },
+        valuable: {
+            items: [
+                { id: 1, name: "Diamante", weight: 5, value: 10000 },
+                { id: 2, name: "Ouro", weight: 8, value: 8000 },
+                { id: 3, name: "Prata", weight: 6, value: 4000 },
+                { id: 4, name: "Bronze", weight: 4, value: 2000 },
+                { id: 5, name: "Cobre", weight: 3, value: 1000 }
+            ],
+            capacity: 20,
+            name: "Itens Valiosos"
+        }
+    };
+    
+    // ============================================================
+    // CONTEÚDO DO MODAL
+    // ============================================================
+    
+    function showInfoModal() {
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>🎒 O que é o Problema da Mochila?</h4>
+            <p>O <strong>Problema da Mochila (Knapsack)</strong> é um problema clássico de otimização combinatória. Dado um conjunto de itens, cada um com um <strong>peso</strong> e um <strong>valor</strong>, e uma mochila com <strong>capacidade máxima</strong>, queremos selecionar os itens que <strong>maximizam o valor total</strong> sem exceder a capacidade.</p>
+            
+            <div class="formula" style="background:#f0f0f0; padding:0.5rem; border-radius:0.5rem; text-align:center;">
+                <strong>📐 Relação de Recorrência:</strong><br>
+                dp[i][w] = max(dp[i-1][w], valor[i] + dp[i-1][w - peso[i]])<br>
+                onde i = índice do item, w = capacidade atual
+            </div>
+            
+            <h4>📊 Como funciona a Programação Dinâmica?</h4>
+            <p>1. Criamos uma tabela DP com dimensões (n+1) × (capacidade+1)<br>
+            2. Preenchemos linha por linha, decidindo para cada item se vale a pena incluí-lo<br>
+            3. A célula dp[i][w] representa o <strong>valor máximo</strong> possível com os primeiros i itens e capacidade w<br>
+            4. O resultado final está em dp[n][capacidade]</p>
+            
+            <h4>🔄 Reconstrução da Solução</h4>
+            <p>Após preencher a tabela, podemos <strong>voltar atrás</strong> para descobrir quais itens foram selecionados:<br>
+            - Se dp[i][w] == dp[i-1][w], o item i NÃO foi escolhido<br>
+            - Caso contrário, o item i FOI escolhido e subtraímos seu peso</p>
+            
+            <h4>⏱️ Complexidades</h4>
+            <table class="comparison-table" style="width:100%; margin:1rem 0; border-collapse:collapse;">
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;"><strong>Tempo:</strong></td><td style="padding:0.5rem; border-bottom:1px solid #eee;">O(n × W) onde n = número de itens, W = capacidade</td></tr>
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;"><strong>Espaço:</strong></td><td style="padding:0.5rem; border-bottom:1px solid #eee;">O(n × W) (pode ser otimizado para O(W))</td></tr>
+            </table>
+            
+            <h4>🎯 Aplicações Reais</h4>
+            <ul>
+                <li>Logística e transporte (caminhões, aviões)</li>
+                <li>Corte de estoque (otimização de materiais)</li>
+                <li>Alocação de recursos computacionais</li>
+                <li>Investimentos financeiros (carteira de ações)</li>
+                <li>Carregamento de contêineres</li>
+            </ul>
+            
+            <h4>🎨 Como usar esta ferramenta</h4>
+            <p>1. <strong>Escolha um preset</strong> ou crie seus próprios itens<br>
+            2. <strong>Defina a capacidade</strong> da mochila<br>
+            3. <strong>Clique em "Resolver Mochila"</strong> para ver a tabela DP<br>
+            4. <strong>Veja os itens selecionados</strong> e o valor total</p>
+            
+            <h4>💡 Dica</h4>
+            <p>Experimente diferentes combinações! A Programação Dinâmica sempre encontra a <strong>solução ótima</strong>, diferente da abordagem gananciosa que nem sempre funciona para este problema.</p>
+        `;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    function closeModal() {
+        document.getElementById('infoModal').classList.remove('active');
+    }
+    
+    document.getElementById('infoHeaderBtn').addEventListener('click', showInfoModal);
+    document.getElementById('infoBtn').addEventListener('click', showInfoModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) closeModal(); });
+    
+    // ============================================================
+    // ALGORITMO DA MOCHILA (DP)
+    // ============================================================
+    
+    function solveKnapsack(itemsList, capacityLimit) {
+        const n = itemsList.length;
+        const dp = Array(n + 1).fill().map(() => Array(capacityLimit + 1).fill(0));
+        
+        // Preenche a tabela DP
+        for (let i = 1; i <= n; i++) {
+            const item = itemsList[i - 1];
+            for (let w = 0; w <= capacityLimit; w++) {
+                if (item.weight <= w) {
+                    dp[i][w] = Math.max(dp[i - 1][w], dp[i - 1][w - item.weight] + item.value);
+                } else {
+                    dp[i][w] = dp[i - 1][w];
+                }
+            }
+        }
+        
+        // Reconstrói os itens selecionados
+        const selected = [];
+        let w = capacityLimit;
+        for (let i = n; i > 0; i--) {
+            if (dp[i][w] !== dp[i - 1][w]) {
+                selected.unshift(itemsList[i - 1]);
+                w -= itemsList[i - 1].weight;
+            }
+        }
+        
+        return { dp, selected, totalValue: dp[n][capacityLimit] };
+    }
+    
+    // ============================================================
+    // FUNÇÕES DE RENDERIZAÇÃO
+    // ============================================================
+    
+    function renderItemsTable() {
+        const tbody = document.getElementById('itemsBody');
+        tbody.innerHTML = items.map((item, idx) => `
+            <tr>
+                <td>${item.name}</td>
+                <td><input type="number" value="${item.weight}" min="1" class="weight-${idx}" style="width:70px"></td>
+                <td><input type="number" value="${item.value}" min="1" class="value-${idx}" style="width:70px"></td>
+                <td><button class="delete-item" onclick="deleteItem(${idx})">🗑️ Remover</button></td>
+            </tr>
+        `).join('');
+        
+        // Atualiza listeners para edição inline
+        items.forEach((_, idx) => {
+            const weightInput = document.querySelector(`.weight-${idx}`);
+            const valueInput = document.querySelector(`.value-${idx}`);
+            if (weightInput) {
+                weightInput.addEventListener('change', (e) => {
+                    items[idx].weight = parseInt(e.target.value) || 1;
+                });
+            }
+            if (valueInput) {
+                valueInput.addEventListener('change', (e) => {
+                    items[idx].value = parseInt(e.target.value) || 0;
+                });
+            }
+        });
+    }
+    
+    window.deleteItem = function(idx) {
+        items.splice(idx, 1);
+        renderItemsTable();
+        addHistoryEntry(`🗑️ Item removido`);
+    };
+    
+    function addItem() {
+        const nameInput = document.getElementById('itemName');
+        const weightInput = document.getElementById('itemWeight');
+        const valueInput = document.getElementById('itemValue');
+        
+        const name = nameInput.value.trim();
+        const weight = parseInt(weightInput.value, 10);
+        const value = parseInt(valueInput.value, 10);
+        
+        if (!name || isNaN(weight) || weight <= 0 || isNaN(value) || value <= 0) {
+            addHistoryEntry("⚠️ Preencha todos os campos corretamente");
+            return;
+        }
+        
+        items.push({ id: nextId++, name, weight, value });
+        renderItemsTable();
+        nameInput.value = '';
+        weightInput.value = '';
+        valueInput.value = '';
+        addHistoryEntry(`➕ Item adicionado: ${name} (${weight}kg, ${value}€)`);
+    }
+    
+    function renderDPTable(dp, selectedIndices = []) {
+        const container = document.getElementById('dpContainer');
+        const dpContainerDiv = document.getElementById('dpTable');
+        
+        if (!dp || dp.length === 0) {
+            container.style.display = 'none';
+            return;
+        }
+        
+        container.style.display = 'block';
+        
+        const n = dp.length - 1;
+        const capacity = dp[0].length - 1;
+        
+        let html = '<thead><tr><th>Item\\Capacidade</th>';
+        for (let w = 0; w <= capacity; w++) {
+            html += `<th>${w}</th>`;
+        }
+        html += '</tr></thead><tbody>';
+        
+        for (let i = 0; i <= n; i++) {
+            const itemName = i === 0 ? '∅' : items[i - 1].name;
+            html += `<tr><td style="background:#2a3a4a; color:#f39c12;">${itemName}</td>`;
+            for (let w = 0; w <= capacity; w++) {
+                let cellClass = '';
+                if (selectedIndices.includes(i) && w === capacity) cellClass = 'selected';
+                html += `<td class="${cellClass}">${dp[i][w]}</td>`;
+            }
+            html += '</tr>';
+        }
+        html += '</tbody>';
+        
+        dpContainerDiv.innerHTML = html;
+    }
+    
+    function renderResult(selected, totalValue) {
+        const resultDiv = document.getElementById('resultValue');
+        const selectedDiv = document.getElementById('selectedItems');
+        
+        resultDiv.innerHTML = `💰 Valor Total: ${totalValue} €`;
+        
+        if (selected.length === 0) {
+            selectedDiv.innerHTML = '<span style="color: #a0a0c0;">Nenhum item selecionado</span>';
+        } else {
+            selectedDiv.innerHTML = selected.map(item => `
+                <div class="selected-item">
+                    🎒 ${item.name}<br>
+                    <span style="font-size:0.7rem;">${item.weight}kg | ${item.value}€</span>
+                </div>
+            `).join('');
+        }
+    }
+    
+    function renderCode() {
+        const code = [
+            { line: "function knapsack(items, capacity) {", isComment: false },
+            { line: "    const n = items.length;", isComment: false },
+            { line: "    const dp = Array(n + 1).fill().map(() => Array(capacity + 1).fill(0));", isComment: false },
+            { line: "    ", isComment: false },
+            { line: "    // Preenche a tabela DP", isComment: true },
+            { line: "    for (let i = 1; i <= n; i++) {", isComment: false, isKeyword: true },
+            { line: "        const item = items[i - 1];", isComment: false },
+            { line: "        for (let w = 0; w <= capacity; w++) {", isComment: false, isKeyword: true },
+            { line: "            if (item.weight <= w) {", isComment: false, isKeyword: true },
+            { line: "                dp[i][w] = Math.max(dp[i-1][w],", isComment: false },
+            { line: "                             dp[i-1][w - item.weight] + item.value);", isComment: false },
+            { line: "            } else {", isComment: false, isKeyword: true },
+            { line: "                dp[i][w] = dp[i-1][w];", isComment: false },
+            { line: "            }", isComment: false },
+            { line: "        }", isComment: false },
+            { line: "    }", isComment: false },
+            { line: "    ", isComment: false },
+            { line: "    // Reconstrói os itens selecionados", isComment: true },
+            { line: "    const selected = [];", isComment: false },
+            { line: "    let w = capacity;", isComment: false },
+            { line: "    for (let i = n; i > 0; i--) {", isComment: false, isKeyword: true },
+            { line: "        if (dp[i][w] !== dp[i-1][w]) {", isComment: false, isKeyword: true },
+            { line: "            selected.unshift(items[i-1]);", isComment: false },
+            { line: "            w -= items[i-1].weight;", isComment: false },
+            { line: "        }", isComment: false },
+            { line: "    }", isComment: false },
+            { line: "    ", isComment: false },
+            { line: "    return { dp, selected, totalValue: dp[n][capacity] };", isComment: false },
+            { line: "}" }
+        ];
+        
+        let html = '';
+        for (const line of code) {
+            let formatted = line.line;
+            if (line.isComment) formatted = `<span class="comment">// ${escapeHtml(formatted)}</span>`;
+            else if (line.isKeyword) formatted = `<span class="keyword">${escapeHtml(formatted)}</span>`;
+            else formatted = escapeHtml(formatted);
+            html += `<div>${formatted}</div>`;
+        }
+        document.getElementById('codeContent').innerHTML = html;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT');
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 20) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    // ============================================================
+    // FUNÇÃO PRINCIPAL
+    // ============================================================
+    
+    function calculate() {
+        const capacityInput = document.getElementById('capacityInput');
+        const newCapacity = parseInt(capacityInput.value, 10);
+        
+        if (isNaN(newCapacity) || newCapacity <= 0) {
+            addHistoryEntry("⚠️ Insira uma capacidade válida");
+            return;
+        }
+        
+        capacity = newCapacity;
+        
+        if (items.length === 0) {
+            addHistoryEntry("⚠️ Adicione pelo menos um item");
+            return;
+        }
+        
+        const startTime = performance.now();
+        const { dp, selected, totalValue } = solveKnapsack(items, capacity);
+        const endTime = performance.now();
+        const timeMs = (endTime - startTime).toFixed(2);
+        
+        renderDPTable(dp);
+        renderResult(selected, totalValue);
+        
+        addHistoryEntry(`📊 Mochila resolvida! Capacidade: ${capacity}kg | ${selected.length} itens selecionados | Valor: ${totalValue}€ (${timeMs}ms)`);
+    }
+    
+    function reset() {
+        items = [
+            { id: 1, name: "Notebook", weight: 4, value: 3000 },
+            { id: 2, name: "Celular", weight: 1, value: 2000 },
+            { id: 3, name: "Tablet", weight: 2, value: 1500 },
+            { id: 4, name: "Câmera", weight: 3, value: 1800 },
+            { id: 5, name: "Fone", weight: 1, value: 500 }
+        ];
+        nextId = 6;
+        capacity = 15;
+        document.getElementById('capacityInput').value = '15';
+        renderItemsTable();
+        calculate();
+        addHistoryEntry(`🔄 Valores reiniciados para o padrão`);
+    }
+    
+    function setPreset(presetName) {
+        const preset = presets[presetName];
+        if (preset) {
+            items = preset.items.map(item => ({ ...item }));
+            nextId = Math.max(...items.map(i => i.id)) + 1;
+            capacity = preset.capacity;
+            document.getElementById('capacityInput').value = capacity;
+            renderItemsTable();
+            calculate();
+            addHistoryEntry(`🎯 Preset carregado: ${preset.name} - ${items.length} itens, capacidade ${capacity}kg`);
+            
+            document.querySelectorAll('.preset-card').forEach(card => {
+                card.classList.remove('active');
+                if (card.dataset.preset === presetName) card.classList.add('active');
+            });
+        }
+    }
+    
+    // ============================================================
+    // EVENT LISTENERS
+    // ============================================================
+    
+    document.getElementById('calculateBtn').addEventListener('click', calculate);
+    document.getElementById('resetBtn').addEventListener('click', reset);
+    document.getElementById('addItemBtn').addEventListener('click', addItem);
+    document.getElementById('capacityInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') calculate(); });
+    
+    document.querySelectorAll('.preset-card').forEach(card => {
+        card.addEventListener('click', () => setPreset(card.dataset.preset));
+    });
+    
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+    
+    renderItemsTable();
+    renderCode();
+    calculate();
+    addHistoryEntry("🎒 Problema da Mochila (Knapsack) - Programação Dinâmica");
+    addHistoryEntry("📊 A tabela DP mostra o valor máximo possível para cada capacidade");
+    addHistoryEntry("💡 Experimente diferentes presets e capacidades!");
+</script>
+</body>
+</html>

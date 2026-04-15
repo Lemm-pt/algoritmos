@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>UCS - Busca de Custo Uniforme (Uniform Cost Search)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .dev-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 1rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .dev-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .dev-header p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .info-header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .main-header p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .formula {
+            background: rgba(0,0,0,0.3);
+            padding: 0.5rem;
+            border-radius: 1rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            font-family: monospace;
+            font-size: 1rem;
+            color: #f39c12;
+        }
+
+        .graph-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+            display: flex;
+            justify-content: center;
+        }
+
+        svg {
+            width: 100%;
+            height: auto;
+            min-height: 450px;
+            background: #1e2a36;
+            border-radius: 1rem;
+        }
+
+        .node {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .node circle {
+            stroke-width: 3px;
+            transition: all 0.3s;
+        }
+
+        .node text {
+            font-size: 14px;
+            font-weight: bold;
+            text-anchor: middle;
+            dominant-baseline: central;
+            fill: white;
+        }
+
+        .node.start circle { fill: #2ecc71; stroke: #27ae60; }
+        .node.goal circle { fill: #f39c12; stroke: #e67e22; }
+        .node.visited circle { fill: #1a5276; stroke: #2980b9; }
+        .node.frontier circle { fill: #3498db; stroke: #2980b9; animation: pulse 0.5s ease; }
+        .node.current circle { fill: #e67e22; stroke: #d35400; stroke-width: 4px; animation: pulse 0.3s ease; }
+        .node.path circle { fill: #9b59b6; stroke: #8e44ad; }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .edge {
+            stroke: #a0a0c0;
+            stroke-width: 2px;
+            transition: all 0.3s;
+        }
+
+        .edge-text {
+            font-size: 12px;
+            fill: #a0a0c0;
+            font-weight: bold;
+        }
+
+        .info-panel {
+            background: linear-gradient(135deg, #1e2a36, #2a3a4a);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: space-around;
+        }
+
+        .info-card {
+            text-align: center;
+            color: white;
+        }
+
+        .info-card label {
+            font-size: 0.7rem;
+            opacity: 0.7;
+        }
+
+        .info-card .value {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #f39c12;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        button {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-step {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-reset {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-info {
+            background: #667eea;
+            color: white;
+        }
+
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-header span {
+            color: #a0a0c0;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+            color: #c0c0e0;
+        }
+
+        .comment { color: #6a9955; }
+        .keyword { color: #569cd6; }
+
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .footer p {
+            margin: 0.25rem 0;
+            font-size: 0.7rem;
+            color: #ffffff;
+            opacity: 0.8;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 650px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #f39c12;
+            padding-bottom: 0.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 700px) {
+            .node text { font-size: 11px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dev-header">
+    <div>
+        <h3>🚀 Desenvolvido por Luciano Marafona | LEMM.pt</h3>
+        <p>Plataforma de Ensino de Estruturas de Dados e Algoritmos</p>
+    </div>
+    <button class="info-header-btn" id="infoHeaderBtn">ℹ️ Sobre UCS</button>
+</div>
+
+<div class="app-container">
+    <div class="main-header">
+        <h1>💰 Busca de Custo Uniforme (UCS - Uniform Cost Search)</h1>
+        <p>Generalização da BFS para grafos com pesos | Dijkstra sem heurística</p>
+    </div>
+
+    <div class="formula">
+        📐 UCS expande sempre o nó com MENOR CUSTO ACUMULADO g(n) | Fila de prioridade (min-heap)
+    </div>
+
+    <div class="graph-container">
+        <svg id="graphSvg" viewBox="0 0 900 500"></svg>
+    </div>
+
+    <div class="info-panel">
+        <div class="info-card">
+            <label>🎯 Origem</label>
+            <div class="value" id="startLabel">A</div>
+        </div>
+        <div class="info-card">
+            <label>🏁 Destino</label>
+            <div class="value" id="goalLabel">G</div>
+        </div>
+        <div class="info-card">
+            <label>📊 Custo Total</label>
+            <div class="value" id="totalCost">∞</div>
+        </div>
+        <div class="info-card">
+            <label>🔄 Nós Expandidos</label>
+            <div class="value" id="expandedCount">0</div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-primary" id="runBtn">▶ Executar UCS</button>
+        <button class="btn-step" id="stepBtn">⏯️ Passo a Passo</button>
+        <button class="btn-reset" id="resetBtn">🔄 Reiniciar</button>
+        <button class="btn-info" id="infoBtn">ℹ️ Como Funciona</button>
+    </div>
+
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Algoritmo UCS (Uniform Cost Search)</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <div class="history-area">
+        <div class="history-log" id="historyLog"></div>
+    </div>
+</div>
+
+<div class="footer">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional - UCS: Busca de Custo Uniforme</p>
+</div>
+
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>💰 UCS - Uniform Cost Search</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // BUSCA DE CUSTO UNIFORME (UCS) - UNIFORM COST SEARCH
+    // Desenvolvido por Luciano Marafona | LEMM.pt
+    // ============================================================
+    
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    
+    // ============================================================
+    // GRAFO DE EXEMPLO (RODOVIÁRIO / CIDADES)
+    // ============================================================
+    
+    const vertices = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+    const edges = [
+        { from: 'A', to: 'B', weight: 4 },
+        { from: 'A', to: 'C', weight: 2 },
+        { from: 'B', to: 'C', weight: 1 },
+        { from: 'B', to: 'D', weight: 5 },
+        { from: 'C', to: 'D', weight: 8 },
+        { from: 'C', to: 'E', weight: 10 },
+        { from: 'D', to: 'E', weight: 2 },
+        { from: 'D', to: 'F', weight: 6 },
+        { from: 'E', to: 'F', weight: 2 },
+        { from: 'E', to: 'G', weight: 5 },
+        { from: 'F', to: 'G', weight: 3 }
+    ];
+    
+    const positions = {
+        'A': { x: 150, y: 200 },
+        'B': { x: 300, y: 120 },
+        'C': { x: 350, y: 280 },
+        'D': { x: 500, y: 180 },
+        'E': { x: 550, y: 320 },
+        'F': { x: 700, y: 250 },
+        'G': { x: 750, y: 380 }
+    };
+    
+    let startVertex = 'A';
+    let goalVertex = 'G';
+    let steps = [];
+    let currentStep = -1;
+    let isStepping = false;
+    let stepInterval = null;
+    let historyEntries = [];
+    
+    // ============================================================
+    // CONSTRUÇÃO DO GRAFO
+    // ============================================================
+    
+    function buildAdjacencyList() {
+        const adj = {};
+        for (const v of vertices) {
+            adj[v] = [];
+        }
+        for (const edge of edges) {
+            adj[edge.from].push({ vertex: edge.to, weight: edge.weight });
+            adj[edge.to].push({ vertex: edge.from, weight: edge.weight });
+        }
+        return adj;
+    }
+    
+    // ============================================================
+    // ALGORITMO UCS (UNIFORM COST SEARCH)
+    // ============================================================
+    
+    function uniformCostSearch() {
+        const adj = buildAdjacencyList();
+        const stepsList = [];
+        
+        // Inicialização
+        const frontier = [{ vertex: startVertex, cost: 0, path: [startVertex] }];
+        const explored = new Set();
+        const cameFrom = new Map();
+        const costSoFar = new Map();
+        costSoFar.set(startVertex, 0);
+        
+        stepsList.push({
+            type: 'init',
+            frontier: [{ vertex: startVertex, cost: 0 }],
+            explored: [],
+            current: null,
+            message: `🎬 Iniciando UCS a partir de ${startVertex}`
+        });
+        
+        while (frontier.length > 0) {
+            // Ordena por custo (min-heap simulado)
+            frontier.sort((a, b) => a.cost - b.cost);
+            const { vertex: current, cost, path } = frontier.shift();
+            
+            stepsList.push({
+                type: 'select',
+                current: current,
+                cost: cost,
+                frontier: frontier.map(f => ({ vertex: f.vertex, cost: f.cost })),
+                explored: Array.from(explored),
+                message: `📍 Expandindo nó ${current} (custo: ${cost})`
+            });
+            
+            if (current === goalVertex) {
+                stepsList.push({
+                    type: 'complete',
+                    found: true,
+                    path: path,
+                    cost: cost,
+                    message: `✅ Caminho encontrado! ${path.join(' → ')} (custo total: ${cost})`
+                });
+                return { steps: stepsList, found: true, path: path, cost: cost };
+            }
+            
+            explored.add(current);
+            
+            for (const neighbor of adj[current]) {
+                const newCost = cost + neighbor.weight;
+                
+                if (!explored.has(neighbor.vertex)) {
+                    const existingIndex = frontier.findIndex(f => f.vertex === neighbor.vertex);
+                    
+                    if (existingIndex === -1) {
+                        frontier.push({
+                            vertex: neighbor.vertex,
+                            cost: newCost,
+                            path: [...path, neighbor.vertex]
+                        });
+                        cameFrom.set(neighbor.vertex, current);
+                        stepsList.push({
+                            type: 'add',
+                            vertex: neighbor.vertex,
+                            cost: newCost,
+                            from: current,
+                            frontier: frontier.map(f => ({ vertex: f.vertex, cost: f.cost })),
+                            explored: Array.from(explored),
+                            message: `➕ Adicionando ${neighbor.vertex} à fronteira (custo: ${newCost}) via ${current}`
+                        });
+                    } else if (newCost < frontier[existingIndex].cost) {
+                        frontier[existingIndex].cost = newCost;
+                        frontier[existingIndex].path = [...path, neighbor.vertex];
+                        cameFrom.set(neighbor.vertex, current);
+                        stepsList.push({
+                            type: 'update',
+                            vertex: neighbor.vertex,
+                            cost: newCost,
+                            from: current,
+                            frontier: frontier.map(f => ({ vertex: f.vertex, cost: f.cost })),
+                            explored: Array.from(explored),
+                            message: `🔄 Atualizando ${neighbor.vertex} (novo custo: ${newCost}) via ${current}`
+                        });
+                    }
+                }
+            }
+        }
+        
+        stepsList.push({
+            type: 'complete',
+            found: false,
+            message: `❌ Não foi possível encontrar um caminho de ${startVertex} até ${goalVertex}`
+        });
+        
+        return { steps: stepsList, found: false, path: null, cost: Infinity };
+    }
+    
+    // ============================================================
+    // RENDERIZAÇÃO DO GRAFO
+    // ============================================================
+    
+    function renderGraph(frontier = [], explored = [], current = null, path = null) {
+        const svg = document.getElementById('graphSvg');
+        svg.innerHTML = '';
+        
+        const pathSet = path ? new Set(path.map((_, i) => `${path[i]},${path[i+1]}`)) : new Set();
+        
+        // Desenha arestas
+        for (const edge of edges) {
+            const posFrom = positions[edge.from];
+            const posTo = positions[edge.to];
+            
+            const isOnPath = pathSet.has(`${edge.from},${edge.to}`) || pathSet.has(`${edge.to},${edge.from}`);
+            
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', posFrom.x);
+            line.setAttribute('y1', posFrom.y);
+            line.setAttribute('x2', posTo.x);
+            line.setAttribute('y2', posTo.y);
+            line.setAttribute('stroke', isOnPath ? '#f39c12' : '#a0a0c0');
+            line.setAttribute('stroke-width', isOnPath ? '3' : '2');
+            svg.appendChild(line);
+            
+            // Peso
+            const midX = (posFrom.x + posTo.x) / 2;
+            const midY = (posFrom.y + posTo.y) / 2;
+            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            text.setAttribute('x', midX);
+            text.setAttribute('y', midY - 5);
+            text.setAttribute('class', 'edge-text');
+            text.textContent = edge.weight;
+            svg.appendChild(text);
+        }
+        
+        // Desenha vértices
+        for (const v of vertices) {
+            const pos = positions[v];
+            let nodeClass = '';
+            let fill = '#2a3a4a';
+            
+            if (v === startVertex) {
+                nodeClass = 'start';
+                fill = '#2ecc71';
+            } else if (v === goalVertex) {
+                nodeClass = 'goal';
+                fill = '#f39c12';
+            } else if (path && path.includes(v) && v !== startVertex && v !== goalVertex) {
+                nodeClass = 'path';
+                fill = '#9b59b6';
+            } else if (current === v) {
+                nodeClass = 'current';
+                fill = '#e67e22';
+            } else if (explored.includes(v)) {
+                nodeClass = 'visited';
+                fill = '#1a5276';
+            } else if (frontier.some(f => f.vertex === v)) {
+                nodeClass = 'frontier';
+                fill = '#3498db';
+            }
+            
+            const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            group.setAttribute('class', `node ${nodeClass}`);
+            group.setAttribute('transform', `translate(${pos.x}, ${pos.y})`);
+            
+            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circle.setAttribute('r', '22');
+            circle.setAttribute('fill', fill);
+            circle.setAttribute('stroke', '#fff');
+            group.appendChild(circle);
+            
+            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            text.setAttribute('y', '5');
+            text.textContent = v;
+            group.appendChild(text);
+            
+            svg.appendChild(group);
+        }
+    }
+    
+    // ============================================================
+    // EXECUÇÃO
+    // ============================================================
+    
+    function executeUCS() {
+        stopStepping();
+        
+        const result = uniformCostSearch();
+        steps = result.steps;
+        
+        const finalStep = steps[steps.length - 1];
+        renderGraph([], [], null, result.path);
+        
+        document.getElementById('totalCost').innerHTML = result.found ? result.cost : '∞';
+        document.getElementById('expandedCount').innerHTML = steps.filter(s => s.type === 'select').length;
+        
+        if (result.found) {
+            addHistoryEntry(`✅ UCS concluído! Caminho: ${result.path.join(' → ')} (custo: ${result.cost})`);
+        } else {
+            addHistoryEntry(`❌ Não foi possível encontrar um caminho`);
+        }
+    }
+    
+    function startStepping() {
+        if (isStepping) return;
+        
+        const result = uniformCostSearch();
+        steps = result.steps;
+        currentStep = -1;
+        isStepping = true;
+        
+        addHistoryEntry(`⏯️ Iniciando UCS passo a passo`);
+        
+        stepInterval = setInterval(() => {
+            if (currentStep + 1 < steps.length) {
+                currentStep++;
+                const step = steps[currentStep];
+                
+                const frontier = step.frontier || [];
+                const explored = step.explored || [];
+                const current = step.current;
+                
+                renderGraph(frontier, explored, current);
+                
+                addHistoryEntry(step.message);
+                
+                if (step.type === 'complete') {
+                    if (step.found) {
+                        renderGraph([], [], null, step.path);
+                        document.getElementById('totalCost').innerHTML = step.cost;
+                        addHistoryEntry(`✅ Caminho encontrado: ${step.path.join(' → ')} (custo: ${step.cost})`);
+                    } else {
+                        addHistoryEntry(`❌ Caminho não encontrado`);
+                    }
+                    stopStepping();
+                }
+            } else {
+                stopStepping();
+            }
+        }, 800);
+    }
+    
+    function stopStepping() {
+        if (stepInterval) {
+            clearInterval(stepInterval);
+            stepInterval = null;
+        }
+        isStepping = false;
+    }
+    
+    function resetVisualization() {
+        stopStepping();
+        renderGraph();
+        document.getElementById('totalCost').innerHTML = '∞';
+        document.getElementById('expandedCount').innerHTML = '0';
+        addHistoryEntry(`🔄 Visualização reiniciada`);
+    }
+    
+    function renderCode() {
+        const code = [
+            { line: "def uniform_cost_search(grafo, inicio, objetivo):", isComment: false },
+            { line: "    fronteira = [(0, inicio, [inicio])]  # (custo, vértice, caminho)", isComment: true },
+            { line: "    explorados = set()", isComment: false },
+            { line: "    ", isComment: false },
+            { line: "    while fronteira:", isComment: false, isKeyword: true },
+            { line: "        fronteira.sort()  # Ordena por custo (min-heap)", isComment: true },
+            { line: "        custo, atual, caminho = fronteira.pop(0)", isComment: false },
+            { line: "        ", isComment: false },
+            { line: "        if atual == objetivo:", isComment: false, isKeyword: true },
+            { line: "            return caminho, custo", isComment: false },
+            { line: "        ", isComment: false },
+            { line: "        if atual in explorados:", isComment: false, isKeyword: true },
+            { line: "            continue", isComment: false, isKeyword: true },
+            { line: "        explorados.add(atual)", isComment: false },
+            { line: "        ", isComment: false },
+            { line: "        for vizinho, peso in grafo[atual]:", isComment: false, isKeyword: true },
+            { line: "            novo_custo = custo + peso", isComment: false },
+            { line: "            if vizinho not in explorados:", isComment: false, isKeyword: true },
+            { line: "                fronteira.append((novo_custo, vizinho, caminho + [vizinho]))", isComment: false },
+            { line: "    return None, float('inf')", isComment: false },
+            { line: "}", isComment: false },
+            { line: "", isComment: false },
+            { line: "# CARACTERÍSTICAS:", isComment: true },
+            { line: "# - Completo: sim (com custos não negativos)", isComment: true },
+            { line: "# - Ótimo: sim (sempre encontra o caminho de menor custo)", isComment: true },
+            { line: "# - Complexidade temporal: O(b^(1+⌊C*/ε⌋))", isComment: true },
+            { line: "# - Diferença do Dijkstra: UCS é para busca de um único destino", isComment: true }
+        ];
+        
+        let html = '';
+        for (const line of code) {
+            let formatted = line.line;
+            if (line.isComment) formatted = `<span class="comment"># ${escapeHtml(formatted)}</span>`;
+            else if (line.isKeyword) formatted = `<span class="keyword">${escapeHtml(formatted)}</span>`;
+            else formatted = escapeHtml(formatted);
+            html += `<div>${formatted}</div>`;
+        }
+        document.getElementById('codeContent').innerHTML = html;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT');
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 20) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    // ============================================================
+    // CONTEÚDO DO MODAL
+    // ============================================================
+    
+    function showInfoModal() {
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>💰 O que é a Busca de Custo Uniforme (UCS)?</h4>
+            <p>O <strong>Uniform Cost Search (UCS)</strong> é uma generalização da BFS para grafos com <strong>pesos (custos)</strong> nas arestas. Ele expande sempre o nó com <strong>menor custo acumulado</strong> g(n).</p>
+            
+            <div class="formula" style="background:#f0f0f0; padding:0.5rem; border-radius:0.5rem; text-align:center; margin:1rem 0;">
+                <strong>📐 Fórmula:</strong><br>
+                UCS expande o nó com menor g(n) = custo do início até n
+            </div>
+            
+            <h4>🔄 Como Funciona</h4>
+            <p>1. Inicializa a fronteira com o nó inicial (custo 0)<br>
+            2. Enquanto houver nós na fronteira:<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;a) Seleciona o nó com MENOR custo acumulado<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;b) Se é o destino, termina<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;c) Expande os vizinhos, calculando novos custos<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;d) Adiciona à fronteira (ou atualiza se já existir)</p>
+            
+            <h4>⚡ Propriedades</h4>
+            <table style="width:100%; margin:1rem 0; border-collapse:collapse;">
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;"><strong>Completude:</strong></td><td style="padding:0.5rem; border-bottom:1px solid #eee;">Sim (com custos não negativos)</p>
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;"><strong>Otimidade:</strong></td><td style="padding:0.5rem; border-bottom:1px solid #eee;">Sim (encontra caminho de menor custo)</p>
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;"><strong>Complexidade temporal:</strong></td><td style="padding:0.5rem; border-bottom:1px solid #eee;">O(b^(1+⌊C*/ε⌋))</p>
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;"><strong>Complexidade espacial:</strong></p><td style="padding:0.5rem; border-bottom:1px solid #eee;">O(b^(1+⌊C*/ε⌋))</p>
+            </table>
+            
+            <h4>🎯 Diferenças entre BFS, UCS e Dijkstra</h4>
+            <table style="width:100%; margin:1rem 0; border-collapse:collapse;">
+                <tr><td style="background:#3498db; color:white; padding:0.3rem;">BFS</td><td>Ignora custos, encontra caminho com menos arestas</td></tr>
+                <tr><td style="background:#2ecc71; color:white; padding:0.3rem;">UCS</td><td>Considera custos, encontra um destino específico</td></tr>
+                <tr><td style="background:#f39c12; color:white; padding:0.3rem;">Dijkstra</td><td>Encontra caminhos mais curtos para TODOS os vértices</td></tr>
+            </table>
+            
+            <h4>🎯 Aplicações</h4>
+            <ul>
+                <li>GPS e mapas (rota mais barata)</li>
+                <li>Redes de telecomunicações (custo mínimo)</li>
+                <li>Planejamento de rotas logísticas</li>
+                <li>Inteligência Artificial (planejamento)</li>
+            </ul>
+            
+            <h4>💡 Exemplo</h4>
+            <p>No grafo acima, UCS encontra o caminho de menor custo de A até G:<br>
+            <strong>A → C (2) → B (1) → D (5) → E (2) → F (2) → G (3)</strong> = custo total 15</p>
+        `;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    function closeModal() {
+        document.getElementById('infoModal').classList.remove('active');
+    }
+    
+    // ============================================================
+    // EVENT LISTENERS
+    // ============================================================
+    
+    document.getElementById('runBtn').addEventListener('click', executeUCS);
+    document.getElementById('stepBtn').addEventListener('click', startStepping);
+    document.getElementById('resetBtn').addEventListener('click', resetVisualization);
+    document.getElementById('infoBtn').addEventListener('click', showInfoModal);
+    document.getElementById('infoHeaderBtn').addEventListener('click', showInfoModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) closeModal(); });
+    
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+    
+    renderCode();
+    renderGraph();
+    addHistoryEntry("💰 UCS - Busca de Custo Uniforme (Uniform Cost Search)");
+    addHistoryEntry("📐 Sempre expande o nó com MENOR custo acumulado");
+    addHistoryEntry("🎯 Encontra o caminho de menor custo de A até G");
+    addHistoryEntry("⚡ Ao contrário da BFS, considera os pesos das arestas!");
+</script>
+</body>
+</html>

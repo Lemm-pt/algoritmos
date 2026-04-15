@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Minimax Simples - Árvore de Decisão</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .dev-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 1rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .dev-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .dev-header p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .info-header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .main-header p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .formula {
+            background: rgba(0,0,0,0.3);
+            padding: 0.5rem;
+            border-radius: 1rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            font-family: monospace;
+            font-size: 1rem;
+            color: #f39c12;
+        }
+
+        .tree-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            overflow-x: auto;
+            margin-bottom: 1rem;
+        }
+
+        .tree-view {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 800px;
+        }
+
+        .tree-level {
+            display: flex;
+            justify-content: center;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .tree-node {
+            margin: 0.5rem;
+            padding: 0.8rem 1rem;
+            border-radius: 1rem;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-align: center;
+            min-width: 100px;
+            position: relative;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .tree-node.max {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .tree-node.min {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .tree-node.leaf {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+        }
+
+        .tree-node.current {
+            box-shadow: 0 0 0 3px #f39c12;
+            transform: scale(1.05);
+            animation: pulse 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        button {
+            padding: 0.6rem 1.5rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-step {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-reset {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-info {
+            background: #667eea;
+            color: white;
+        }
+
+        .stats-panel {
+            background: linear-gradient(135deg, #1e2a36, #2a3a4a);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: space-around;
+        }
+
+        .stat-card {
+            text-align: center;
+            color: white;
+        }
+
+        .stat-card label {
+            font-size: 0.7rem;
+            opacity: 0.7;
+        }
+
+        .stat-card .value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #f39c12;
+        }
+
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-header span {
+            color: #a0a0c0;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+            color: #c0c0e0;
+        }
+
+        .comment { color: #6a9955; }
+        .keyword { color: #569cd6; }
+
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .footer p {
+            margin: 0.25rem 0;
+            font-size: 0.7rem;
+            color: #ffffff;
+            opacity: 0.8;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #f39c12;
+            padding-bottom: 0.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 900px) {
+            .tree-node { min-width: 70px; font-size: 0.7rem; padding: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dev-header">
+    <div>
+        <h3>🚀 Desenvolvido por Luciano Marafona | LEMM.pt</h3>
+        <p>Plataforma de Ensino de Estruturas de Dados e Algoritmos</p>
+    </div>
+    <button class="info-header-btn" id="infoHeaderBtn">ℹ️ Sobre Minimax</button>
+</div>
+
+<div class="app-container">
+    <div class="main-header">
+        <h1>🎮 Algoritmo Minimax Simples</h1>
+        <p>MAX tenta maximizar o valor | MIN tenta minimizar o valor | Sem poda (explora toda a árvore)</p>
+    </div>
+
+    <div class="formula">
+        📐 MAX escolhe o MAIOR valor entre os filhos | MIN escolhe o MENOR valor entre os filhos
+    </div>
+
+    <div class="tree-container">
+        <div id="treeView" class="tree-view"></div>
+    </div>
+
+    <div class="stats-panel">
+        <div class="stat-card"><label>🌳 Nós na Árvore</label><div class="value" id="totalNodes">0</div></div>
+        <div class="stat-card"><label>✅ Nós Visitados</label><div class="value" id="visitedNodes">0</div></div>
+        <div class="stat-card"><label>🎯 Valor na Raiz (MAX)</label><div class="value" id="rootValue">—</div></div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-step" id="stepBtn">⏯️ Executar Passo a Passo</button>
+        <button class="btn-primary" id="runBtn">▶ Executar Algoritmo Completo</button>
+        <button class="btn-reset" id="resetBtn">🔄 Reiniciar</button>
+        <button class="btn-info" id="infoBtn">ℹ️ Como Funciona</button>
+    </div>
+
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Algoritmo Minimax Simples</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <div class="history-area">
+        <div class="history-log" id="historyLog"></div>
+    </div>
+</div>
+
+<div class="footer">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional - Algoritmo Minimax</p>
+</div>
+
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>🎮 Algoritmo Minimax</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // MINIMAX SIMPLES - ÁRVORE DE DECISÃO
+    // Desenvolvido por Luciano Marafona | LEMM.pt
+    // ============================================================
+    
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    
+    // Estrutura da árvore de decisão
+    // Nível 0: MAX (raiz)
+    // Nível 1: MIN
+    // Nível 2: MAX
+    // Nível 3: Folhas (valores)
+    const treeData = {
+        type: 'max',
+        name: 'MAX (Raiz)',
+        children: [
+            {
+                type: 'min',
+                name: 'MIN',
+                children: [
+                    { 
+                        type: 'max', 
+                        name: 'MAX',
+                        children: [
+                            { value: 3, isLeaf: true, name: 'Folha' },
+                            { value: 5, isLeaf: true, name: 'Folha' }
+                        ]
+                    },
+                    { 
+                        type: 'max', 
+                        name: 'MAX',
+                        children: [
+                            { value: 6, isLeaf: true, name: 'Folha' },
+                            { value: 2, isLeaf: true, name: 'Folha' }
+                        ]
+                    }
+                ]
+            },
+            {
+                type: 'min',
+                name: 'MIN',
+                children: [
+                    { 
+                        type: 'max', 
+                        name: 'MAX',
+                        children: [
+                            { value: 9, isLeaf: true, name: 'Folha' },
+                            { value: 1, isLeaf: true, name: 'Folha' }
+                        ]
+                    },
+                    { 
+                        type: 'max', 
+                        name: 'MAX',
+                        children: [
+                            { value: 8, isLeaf: true, name: 'Folha' },
+                            { value: 4, isLeaf: true, name: 'Folha' }
+                        ]
+                    }
+                ]
+            }
+        ]
+    };
+    
+    let steps = [];
+    let currentStep = -1;
+    let isPlaying = false;
+    let playInterval = null;
+    let historyEntries = [];
+    
+    // ============================================================
+    // ALGORITMO MINIMAX SIMPLES (SEM PODA)
+    // ============================================================
+    
+    function minimax(node, depth, isMaximizing, path = []) {
+        const step = {
+            node: node,
+            depth: depth,
+            isMaximizing: isMaximizing,
+            path: [...path],
+            result: null,
+            visited: true
+        };
+        
+        if (node.isLeaf) {
+            step.result = node.value;
+            step.message = `📄 Folha: valor = ${node.value}`;
+            steps.push(step);
+            return node.value;
+        }
+        
+        step.message = isMaximizing ? `🔺 MAX: avaliando nó` : `🔻 MIN: avaliando nó`;
+        steps.push(step);
+        
+        if (isMaximizing) {
+            let bestValue = -Infinity;
+            let bestChild = null;
+            
+            for (let i = 0; i < node.children.length; i++) {
+                const child = node.children[i];
+                const childStep = {
+                    node: child,
+                    depth: depth + 1,
+                    isMaximizing: false,
+                    path: [...path, i],
+                    result: null,
+                    visited: true
+                };
+                steps.push(childStep);
+                
+                const value = minimax(child, depth + 1, false, [...path, i]);
+                
+                if (value > bestValue) {
+                    bestValue = value;
+                    bestChild = i;
+                }
+                
+                step.message = `🔺 MAX: comparando ${value} com melhor ${bestValue} → melhor = ${Math.max(bestValue, value)}`;
+                steps.push({ ...step, result: bestValue });
+            }
+            
+            step.result = bestValue;
+            step.bestChild = bestChild;
+            step.message = `🏆 MAX: escolheu valor ${bestValue} (filho ${bestChild + 1})`;
+            steps.push(step);
+            return bestValue;
+        } else {
+            let bestValue = Infinity;
+            let bestChild = null;
+            
+            for (let i = 0; i < node.children.length; i++) {
+                const child = node.children[i];
+                const childStep = {
+                    node: child,
+                    depth: depth + 1,
+                    isMaximizing: true,
+                    path: [...path, i],
+                    result: null,
+                    visited: true
+                };
+                steps.push(childStep);
+                
+                const value = minimax(child, depth + 1, true, [...path, i]);
+                
+                if (value < bestValue) {
+                    bestValue = value;
+                    bestChild = i;
+                }
+                
+                step.message = `🔻 MIN: comparando ${value} com melhor ${bestValue} → melhor = ${Math.min(bestValue, value)}`;
+                steps.push({ ...step, result: bestValue });
+            }
+            
+            step.result = bestValue;
+            step.bestChild = bestChild;
+            step.message = `🏆 MIN: escolheu valor ${bestValue} (filho ${bestChild + 1})`;
+            steps.push(step);
+            return bestValue;
+        }
+    }
+    
+    function runAlgorithm() {
+        steps = [];
+        const result = minimax(treeData, 0, true, []);
+        return result;
+    }
+    
+    // ============================================================
+    // RENDERIZAÇÃO DA ÁRVORE
+    // ============================================================
+    
+    function renderTree(node, depth = 0, currentPath = null, evaluatedNodes = new Set()) {
+        if (!node) return '';
+        
+        const isCurrent = currentPath && depth === currentPath.length;
+        const isEvaluated = evaluatedNodes.has(node);
+        
+        let nodeClass = 'tree-node';
+        if (node.isLeaf) {
+            nodeClass += ' leaf';
+        } else if (node.type === 'max') {
+            nodeClass += ' max';
+        } else if (node.type === 'min') {
+            nodeClass += ' min';
+        }
+        
+        if (isCurrent) nodeClass += ' current';
+        
+        let label = '';
+        if (node.isLeaf) {
+            label = `${node.value}`;
+        } else {
+            label = node.type === 'max' ? 'MAX' : 'MIN';
+            if (node.result !== undefined) {
+                label += `\n${node.result}`;
+            }
+        }
+        
+        let childrenHtml = '';
+        if (node.children && node.children.length > 0) {
+            childrenHtml = `<div class="tree-level" style="margin-top: 0.5rem;">`;
+            for (let i = 0; i < node.children.length; i++) {
+                const child = node.children[i];
+                const childPath = currentPath && depth + 1 <= currentPath.length ? currentPath : null;
+                
+                let childClass = '';
+                if (currentPath && currentPath[depth] === i) {
+                    childClass = 'current-child';
+                }
+                
+                childrenHtml += renderTree(child, depth + 1, childPath, evaluatedNodes);
+            }
+            childrenHtml += `</div>`;
+        }
+        
+        return `
+            <div style="display: flex; flex-direction: column; align-items: center; margin: 0 0.5rem;">
+                <div class="${nodeClass}">
+                    ${label}
+                </div>
+                ${childrenHtml}
+            </div>
+        `;
+    }
+    
+    function renderFullTree(stepIndex = -1) {
+        let treeCopy = JSON.parse(JSON.stringify(treeData));
+        const evaluatedNodes = new Set();
+        
+        if (stepIndex >= 0 && steps[stepIndex]) {
+            // Marca os nós no caminho
+            const currentPath = steps[stepIndex].path;
+            
+            // Aplica resultados
+            for (let i = 0; i <= stepIndex; i++) {
+                const step = steps[i];
+                if (step.result !== undefined && step.node) {
+                    // Encontra o nó na árvore
+                    let target = treeCopy;
+                    for (let j = 0; j < step.path.length; j++) {
+                        if (target.children) {
+                            target = target.children[step.path[j]];
+                        }
+                    }
+                    if (target && !target.isLeaf) {
+                        target.result = step.result;
+                        if (step.bestChild !== undefined) {
+                            target.bestChild = step.bestChild;
+                        }
+                    }
+                    evaluatedNodes.add(target);
+                }
+            }
+            
+            document.getElementById('treeView').innerHTML = renderTree(treeCopy, 0, currentPath, evaluatedNodes);
+            
+            // Atualiza estatísticas
+            const visited = steps.filter(s => s.visited).length;
+            document.getElementById('visitedNodes').innerHTML = visited;
+            
+            if (steps.length > 0) {
+                const lastStep = steps[steps.length - 1];
+                if (lastStep.result !== undefined) {
+                    document.getElementById('rootValue').innerHTML = lastStep.result;
+                }
+            }
+        } else {
+            document.getElementById('treeView').innerHTML = renderTree(treeCopy);
+            document.getElementById('visitedNodes').innerHTML = '0';
+            document.getElementById('rootValue').innerHTML = '—';
+        }
+        
+        // Conta total de nós na árvore
+        const totalNodes = (function countNodes(n) {
+            if (n.isLeaf) return 1;
+            if (!n.children) return 1;
+            return 1 + n.children.reduce((sum, child) => sum + countNodes(child), 0);
+        })(treeCopy);
+        document.getElementById('totalNodes').innerHTML = totalNodes;
+    }
+    
+    // ============================================================
+    // EXECUÇÃO
+    // ============================================================
+    
+    function runFull() {
+        if (isPlaying) stopAuto();
+        runAlgorithm();
+        currentStep = steps.length - 1;
+        renderFullTree(currentStep);
+        addHistoryEntry(`✅ Algoritmo concluído! Valor na raiz: ${steps[steps.length-1]?.result || '?'}`);
+    }
+    
+    function stepForward() {
+        if (steps.length === 0) {
+            runAlgorithm();
+            currentStep = -1;
+        }
+        
+        if (currentStep + 1 < steps.length) {
+            currentStep++;
+            renderFullTree(currentStep);
+            const step = steps[currentStep];
+            if (step.message) {
+                addHistoryEntry(step.message);
+            }
+        }
+        
+        if (currentStep === steps.length - 1) {
+            addHistoryEntry(`✨ Algoritmo finalizado! Valor na raiz: ${steps[currentStep]?.result || '?'}`);
+        }
+    }
+    
+    function reset() {
+        if (isPlaying) stopAuto();
+        steps = [];
+        currentStep = -1;
+        renderFullTree();
+        addHistoryEntry(`🔄 Árvore reiniciada`);
+    }
+    
+    function startAuto() {
+        if (isPlaying) return;
+        if (steps.length === 0) {
+            runAlgorithm();
+            currentStep = -1;
+        }
+        
+        isPlaying = true;
+        const stepBtn = document.getElementById('stepBtn');
+        const runBtn = document.getElementById('runBtn');
+        stepBtn.disabled = true;
+        runBtn.disabled = true;
+        
+        playInterval = setInterval(() => {
+            if (currentStep + 1 < steps.length) {
+                currentStep++;
+                renderFullTree(currentStep);
+                const step = steps[currentStep];
+                if (step.message) {
+                    addHistoryEntry(step.message);
+                }
+            } else {
+                stopAuto();
+                addHistoryEntry(`✨ Algoritmo finalizado! Valor na raiz: ${steps[currentStep]?.result || '?'}`);
+            }
+        }, 800);
+    }
+    
+    function stopAuto() {
+        if (playInterval) {
+            clearInterval(playInterval);
+            playInterval = null;
+        }
+        isPlaying = false;
+        const stepBtn = document.getElementById('stepBtn');
+        const runBtn = document.getElementById('runBtn');
+        stepBtn.disabled = false;
+        runBtn.disabled = false;
+    }
+    
+    function renderCode() {
+        const code = [
+            { line: "function minimax(node, isMaximizing):", isComment: false },
+            { line: "    if node is leaf: return node.value", isComment: false, isKeyword: true },
+            { line: "    ", isComment: false },
+            { line: "    if isMaximizing:  # MAX (jogador que quer maximizar)", isComment: true },
+            { line: "        bestValue = -∞", isComment: false },
+            { line: "        for each child in node.children:", isComment: false, isKeyword: true },
+            { line: "            value = minimax(child, False)", isComment: false },
+            { line: "            bestValue = max(bestValue, value)", isComment: false },
+            { line: "        return bestValue", isComment: false },
+            { line: "    else:  # MIN (adversário que quer minimizar)", isComment: true },
+            { line: "        bestValue = +∞", isComment: false },
+            { line: "        for each child in node.children:", isComment: false, isKeyword: true },
+            { line: "            value = minimax(child, True)", isComment: false },
+            { line: "            bestValue = min(bestValue, value)", isComment: false },
+            { line: "        return bestValue", isComment: false },
+            { line: "", isComment: false },
+            { line: "# Exemplo com valores da árvore:", isComment: true },
+            { line: "# Nível 0 (MAX): escolhe o maior entre [min(3,5,6,2), min(9,1,8,4)]", isComment: true },
+            { line: "#             = max(min(3,5,6,2), min(9,1,8,4)) = max(2, 1) = 2", isComment: true }
+        ];
+        
+        let html = '';
+        for (const line of code) {
+            let formatted = line.line;
+            if (line.isComment) formatted = `<span class="comment"># ${escapeHtml(formatted)}</span>`;
+            else if (line.isKeyword) formatted = `<span class="keyword">${escapeHtml(formatted)}</span>`;
+            else formatted = escapeHtml(formatted);
+            html += `<div>${formatted}</div>`;
+        }
+        document.getElementById('codeContent').innerHTML = html;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT');
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 20) historyEntries.pop();
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    function showInfoModal() {
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>🎮 O que é o Algoritmo Minimax?</h4>
+            <p>O <strong>Minimax</strong> é um algoritmo de decisão utilizado em <strong>jogos de dois jogadores</strong> com soma zero (ex: Jogo da Velha, Xadrez). Ele simula todas as jogadas possíveis para determinar a melhor ação, assumindo que o adversário também joga de forma ótima.</p>
+            
+            <div class="formula" style="background:#f0f0f0;padding:0.5rem;margin:1rem 0;">
+                <strong>📐 Regras:</strong><br>
+                MAX (verde) = tenta <strong>MAXIMIZAR</strong> o valor<br>
+                MIN (vermelho) = tenta <strong>MINIMIZAR</strong> o valor
+            </div>
+            
+            <h4>🌳 Sobre a Árvore</h4>
+            <p><strong>🟢 MAX (verde):</strong> escolhe o <strong>maior</strong> valor entre os filhos<br>
+            <strong>🔴 MIN (vermelho):</strong> escolhe o <strong>menor</strong> valor entre os filhos<br>
+            <strong>🔵 Folhas (azul):</strong> valores terminais da árvore</p>
+            
+            <h4>📊 Nesta árvore</h4>
+            <p>Subárvore esquerda: MIN escolhe o menor entre [3,5,6,2] = <strong>2</strong><br>
+            Subárvore direita: MIN escolhe o menor entre [9,1,8,4] = <strong>1</strong><br>
+            Raiz (MAX): escolhe o maior entre [2, 1] = <strong>2</strong></p>
+            
+            <h4>🎯 Complexidade</h4>
+            <p>O Minimax explora <strong>toda a árvore</strong> de decisão: O(b^d) onde b = fator de ramificação, d = profundidade.<br>
+            Para esta árvore: 1 + 2 + 4 + 8 = <strong>15 nós</strong> avaliados.</p>
+            
+            <h4>🎮 Como usar</h4>
+            <p>1. Clique em <strong>"Executar Passo a Passo"</strong> para ver cada etapa<br>
+            2. Observe como MAX e MIN escolhem os valores<br>
+            3. Veja o valor sendo propagado até a raiz<br>
+            4. Compare com a execução completa</p>
+        `;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    function closeModal() {
+        document.getElementById('infoModal').classList.remove('active');
+    }
+    
+    // Event Listeners
+    document.getElementById('stepBtn').addEventListener('click', stepForward);
+    document.getElementById('runBtn').addEventListener('click', runFull);
+    document.getElementById('resetBtn').addEventListener('click', reset);
+    document.getElementById('infoBtn').addEventListener('click', showInfoModal);
+    document.getElementById('infoHeaderBtn').addEventListener('click', showInfoModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) closeModal(); });
+    
+    // Inicialização
+    renderCode();
+    renderFullTree();
+    addHistoryEntry("🎮 Algoritmo Minimax Simples - Árvore de Decisão");
+    addHistoryEntry("🟢 MAX (verde) tenta MAXIMIZAR o valor");
+    addHistoryEntry("🔴 MIN (vermelho) tenta MINIMIZAR o valor");
+    addHistoryEntry("💡 Clique em 'Executar Passo a Passo' para ver o algoritmo em ação!");
+</script>
+</body>
+</html>

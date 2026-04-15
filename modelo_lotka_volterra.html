@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Modelo de Lotka-Volterra - Predador-Presa (Coelhos vs Linces)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .dev-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 1rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .dev-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .dev-header p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .info-header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .main-header p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .formula {
+            background: rgba(0,0,0,0.3);
+            padding: 0.5rem;
+            border-radius: 1rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: #f39c12;
+        }
+
+        .params-panel {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .param-card {
+            background: #f8f9fa;
+            padding: 0.5rem 1rem;
+            border-radius: 1rem;
+            text-align: center;
+            min-width: 100px;
+        }
+
+        .param-card label {
+            font-size: 0.7rem;
+            color: #7f8c8d;
+            display: block;
+        }
+
+        .param-card .value {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .graph-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        canvas {
+            display: block;
+            margin: 0 auto;
+            background: white;
+            border-radius: 0.5rem;
+            width: 100%;
+            height: auto;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .phase-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        button {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-step {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-reset {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-info {
+            background: #667eea;
+            color: white;
+        }
+
+        .results-table {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .results-table table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+        }
+
+        .results-table th, .results-table td {
+            padding: 0.5rem;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .results-table th {
+            background: #2c3e50;
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-header span {
+            color: #a0a0c0;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.7rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+            color: #c0c0e0;
+        }
+
+        .comment { color: #6a9955; }
+        .keyword { color: #569cd6; }
+
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .footer p {
+            margin: 0.25rem 0;
+            font-size: 0.7rem;
+            color: #ffffff;
+            opacity: 0.8;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #f39c12;
+            padding-bottom: 0.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 700px) {
+            .param-card { min-width: 70px; }
+            .param-card .value { font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dev-header">
+    <div>
+        <h3>🚀 Desenvolvido por Luciano Marafona | LEMM.pt</h3>
+        <p>Plataforma de Ensino de Estruturas de Dados e Algoritmos</p>
+    </div>
+    <button class="info-header-btn" id="infoHeaderBtn">ℹ️ Sobre Lotka-Volterra</button>
+</div>
+
+<div class="app-container">
+    <div class="main-header">
+        <h1>🐺 Modelo de Lotka-Volterra - Predador-Presa</h1>
+        <p>Simulação da evolução das populações de Coelhos (presa) e Linces (predador)</p>
+    </div>
+
+    <div class="formula">
+        📐 dx/dt = x·(a - b·y) | dy/dt = -y·(c - d·x) | Método de Heun (Runge-Kutta 2ª ordem)
+    </div>
+
+    <div class="params-panel">
+        <div class="param-card"><label>🐇 Coelhos Iniciais (x₀)</label><div class="value" id="x0Val">139.4</div></div>
+        <div class="param-card"><label>🐺 Linces Iniciais (y₀)</label><div class="value" id="y0Val">209</div></div>
+        <div class="param-card"><label>📈 Taxa Natalidade Coelhos (a)</label><div class="value" id="aVal">0.20</div></div>
+        <div class="param-card"><label>📉 Taxa Mortalidade Linces (c)</label><div class="value" id="cVal">0.08</div></div>
+        <div class="param-card"><label>⚔️ Mortalidade Coelhos (b)</label><div class="value" id="bVal">0.001</div></div>
+        <div class="param-card"><label>🍖 Natalidade Linces (d)</label><div class="value" id="dVal">0.001</div></div>
+        <div class="param-card"><label>⏱️ Anos de Simulação</label><div class="value" id="yearsVal">100</div></div>
+    </div>
+
+    <div class="graph-container">
+        <canvas id="populationCanvas" width="800" height="400" style="width:100%; height:auto; max-width:800px; aspect-ratio:800/400"></canvas>
+        <div style="text-align: center; margin-top: 0.5rem; font-size: 0.8rem; color: #666;">
+            🔵 Azul: Coelhos (presa) | 🔴 Vermelho: Linces (predador)
+        </div>
+    </div>
+
+    <div class="phase-container">
+        <canvas id="phaseCanvas" width="800" height="400" style="width:100%; height:auto; max-width:800px; aspect-ratio:800/400"></canvas>
+        <div style="text-align: center; margin-top: 0.5rem; font-size: 0.8rem; color: #666;">
+            📊 Diagrama de Fase: Relação entre Coelhos e Linces (ciclo predador-presa)
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-primary" id="runBtn">▶ Executar Simulação</button>
+        <button class="btn-step" id="stepBtn">⏯️ Passo a Passo (Ano a Ano)</button>
+        <button class="btn-reset" id="resetBtn">🔄 Reiniciar</button>
+        <button class="btn-info" id="infoBtn">ℹ️ Sobre o Modelo</button>
+    </div>
+
+    <div class="results-table">
+        <div style="font-weight: bold; margin-bottom: 0.5rem;">📋 Tabela de Resultados (Primeiras 20 iterações)</div>
+        <div style="overflow-x: auto;">
+            <table id="resultsTable">
+                <thead>
+                    <tr><th>Ano (t)</th><th>Coelhos (x)</th><th>Linces (y)</th><th>k₁ₓ</th><th>k₁ᵧ</th><th>k₂ₓ</th><th>k₂ᵧ</th></tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Algoritmo de Heun para Lotka-Volterra</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <div class="history-area">
+        <div class="history-log" id="historyLog"></div>
+    </div>
+</div>
+
+<div class="footer">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional - Modelo de Lotka-Volterra (Predador-Presa)</p>
+</div>
+
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>🐺 Modelo de Lotka-Volterra</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // MODELO DE LOTKA-VOLTERRA - PREDADOR-PRESA
+    // Implementação do Método de Heun
+    // Desenvolvido por Luciano Marafona | LEMM.pt
+    // ============================================================
+    
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    
+    // ============================================================
+    // PARÂMETROS DO MODELO
+    // ============================================================
+    
+    let params = {
+        x0: 139.4,      // Coelhos iniciais (milhares)
+        y0: 209,        // Linces iniciais
+        a: 0.20,        // Taxa de natalidade dos coelhos
+        c: 0.08,        // Taxa de mortalidade dos linces
+        b: 0.001,       // Efeito da interação na mortalidade dos coelhos
+        d: 0.001,       // Efeito da interação na natalidade dos linces
+        h: 1,           // Passo de tempo (anos)
+        years: 100      // Número de anos
+    };
+    
+    // Dados da simulação
+    let simulationData = null;
+    let currentStep = -1;
+    let isPlaying = false;
+    let playInterval = null;
+    let historyEntries = [];
+    
+    // Canvas
+    const popCanvas = document.getElementById('populationCanvas');
+    const popCtx = popCanvas.getContext('2d');
+    const phaseCanvas = document.getElementById('phaseCanvas');
+    const phaseCtx = phaseCanvas.getContext('2d');
+    let canvasWidth = 800;
+    let canvasHeight = 400;
+    
+    function setCanvasSize() {
+        const popRect = popCanvas.getBoundingClientRect();
+        const phaseRect = phaseCanvas.getBoundingClientRect();
+        canvasWidth = popRect.width || 800;
+        canvasHeight = popRect.height || 400;
+        popCanvas.width = canvasWidth;
+        popCanvas.height = canvasHeight;
+        phaseCanvas.width = canvasWidth;
+        phaseCanvas.height = canvasHeight;
+    }
+    
+    window.addEventListener('resize', () => {
+        setCanvasSize();
+        if (simulationData) drawCharts(simulationData);
+    });
+    
+    // ============================================================
+    // EQUAÇÕES DIFERENCIAIS
+    // ============================================================
+    
+    function dx_dt(x, y) {
+        // dx/dt = a*x - b*x*y = x*(a - b*y)
+        return params.a * x - params.b * x * y;
+    }
+    
+    function dy_dt(x, y) {
+        // dy/dt = -c*y + d*x*y = -y*(c - d*x)
+        return -params.c * y + params.d * x * y;
+    }
+    
+    // ============================================================
+    // MÉTODO DE HEUN (RUNGE-KUTTA 2ª ORDEM)
+    // ============================================================
+    
+    function heunStep(t, x, y, h) {
+        // k1
+        const k1x = dx_dt(x, y);
+        const k1y = dy_dt(x, y);
+        
+        // k2 (usando valores previstos)
+        const x_pred = x + k1x * h;
+        const y_pred = y + k1y * h;
+        const k2x = dx_dt(x_pred, y_pred);
+        const k2y = dy_dt(x_pred, y_pred);
+        
+        // Média
+        const x_new = x + (k1x + k2x) * h / 2;
+        const y_new = y + (k1y + k2y) * h / 2;
+        
+        return { x_new, y_new, k1x, k1y, k2x, k2y };
+    }
+    
+    // ============================================================
+    // SIMULAÇÃO COMPLETA
+    // ============================================================
+    
+    function runSimulation() {
+        const n = params.years;
+        const h = params.h;
+        
+        // Inicialização
+        const t = new Array(n + 1);
+        const x = new Array(n + 1);
+        const y = new Array(n + 1);
+        const k1x = new Array(n);
+        const k1y = new Array(n);
+        const k2x = new Array(n);
+        const k2y = new Array(n);
+        
+        t[0] = 0;
+        x[0] = params.x0;
+        y[0] = params.y0;
+        
+        // Simulação passo a passo
+        for (let i = 0; i < n; i++) {
+            const step = heunStep(t[i], x[i], y[i], h);
+            t[i + 1] = t[i] + h;
+            x[i + 1] = step.x_new;
+            y[i + 1] = step.y_new;
+            k1x[i] = step.k1x;
+            k1y[i] = step.k1y;
+            k2x[i] = step.k2x;
+            k2y[i] = step.k2y;
+        }
+        
+        return { t, x, y, k1x, k1y, k2x, k2y };
+    }
+    
+    // ============================================================
+    // RENDERIZAÇÃO DOS GRÁFICOS
+    // ============================================================
+    
+    function drawCharts(data) {
+        if (!data) return;
+        
+        const { t, x, y } = data;
+        const n = t.length;
+        
+        // Encontra máximos para escala
+        let maxX = Math.max(...x);
+        let maxY = Math.max(...y);
+        let minX = Math.min(...x);
+        let minY = Math.min(...y);
+        
+        maxX = Math.max(maxX, maxY);
+        maxY = maxX;
+        minX = Math.min(minX, minY);
+        minY = minX;
+        
+        const padding = 40;
+        
+        // ========== GRÁFICO POPULACIONAL ==========
+        popCtx.clearRect(0, 0, canvasWidth, canvasHeight);
+        popCtx.fillStyle = '#f8f9fa';
+        popCtx.fillRect(0, 0, canvasWidth, canvasHeight);
+        
+        // Eixos
+        popCtx.beginPath();
+        popCtx.strokeStyle = '#333';
+        popCtx.lineWidth = 1;
+        // Eixo X
+        popCtx.moveTo(padding, canvasHeight - padding);
+        popCtx.lineTo(canvasWidth - padding, canvasHeight - padding);
+        popCtx.stroke();
+        // Eixo Y
+        popCtx.moveTo(padding, padding);
+        popCtx.lineTo(padding, canvasHeight - padding);
+        popCtx.stroke();
+        
+        // Rótulos
+        popCtx.fillStyle = '#333';
+        popCtx.font = '10px sans-serif';
+        popCtx.fillText('Tempo (anos)', canvasWidth / 2, canvasHeight - 10);
+        popCtx.save();
+        popCtx.translate(15, canvasHeight / 2);
+        popCtx.rotate(-Math.PI / 2);
+        popCtx.fillText('População (milhares)', 0, 0);
+        popCtx.restore();
+        
+        // Função para converter coordenadas
+        const xToPixel = (tVal) => padding + (tVal / params.years) * (canvasWidth - 2 * padding);
+        const yToPixel = (pop) => canvasHeight - padding - (pop / maxY) * (canvasHeight - 2 * padding);
+        
+        // Desenha linha dos Coelhos (azul)
+        popCtx.beginPath();
+        popCtx.strokeStyle = '#3498db';
+        popCtx.lineWidth = 2;
+        for (let i = 0; i < n; i++) {
+            const px = xToPixel(t[i]);
+            const py = yToPixel(x[i]);
+            if (i === 0) popCtx.moveTo(px, py);
+            else popCtx.lineTo(px, py);
+        }
+        popCtx.stroke();
+        
+        // Desenha linha dos Linces (vermelho)
+        popCtx.beginPath();
+        popCtx.strokeStyle = '#e74c3c';
+        popCtx.lineWidth = 2;
+        for (let i = 0; i < n; i++) {
+            const px = xToPixel(t[i]);
+            const py = yToPixel(y[i]);
+            if (i === 0) popCtx.moveTo(px, py);
+            else popCtx.lineTo(px, py);
+        }
+        popCtx.stroke();
+        
+        // ========== DIAGRAMA DE FASE ==========
+        phaseCtx.clearRect(0, 0, canvasWidth, canvasHeight);
+        phaseCtx.fillStyle = '#f8f9fa';
+        phaseCtx.fillRect(0, 0, canvasWidth, canvasHeight);
+        
+        // Eixos
+        phaseCtx.beginPath();
+        phaseCtx.strokeStyle = '#333';
+        phaseCtx.moveTo(padding, canvasHeight - padding);
+        phaseCtx.lineTo(canvasWidth - padding, canvasHeight - padding);
+        phaseCtx.stroke();
+        phaseCtx.moveTo(padding, padding);
+        phaseCtx.lineTo(padding, canvasHeight - padding);
+        phaseCtx.stroke();
+        
+        phaseCtx.fillStyle = '#333';
+        phaseCtx.fillText('Coelhos (x)', canvasWidth / 2, canvasHeight - 10);
+        phaseCtx.save();
+        phaseCtx.translate(15, canvasHeight / 2);
+        phaseCtx.rotate(-Math.PI / 2);
+        phaseCtx.fillText('Linces (y)', 0, 0);
+        phaseCtx.restore();
+        
+        const xToPixelPhase = (xVal) => padding + (xVal / maxX) * (canvasWidth - 2 * padding);
+        const yToPixelPhase = (yVal) => canvasHeight - padding - (yVal / maxY) * (canvasHeight - 2 * padding);
+        
+        // Desenha o ciclo
+        phaseCtx.beginPath();
+        phaseCtx.strokeStyle = '#9b59b6';
+        phaseCtx.lineWidth = 2;
+        for (let i = 0; i < n; i++) {
+            const px = xToPixelPhase(x[i]);
+            const py = yToPixelPhase(y[i]);
+            if (i === 0) phaseCtx.moveTo(px, py);
+            else phaseCtx.lineTo(px, py);
+        }
+        phaseCtx.stroke();
+        
+        // Marca ponto inicial
+        phaseCtx.beginPath();
+        phaseCtx.fillStyle = '#2ecc71';
+        phaseCtx.arc(xToPixelPhase(x[0]), yToPixelPhase(y[0]), 6, 0, 2 * Math.PI);
+        phaseCtx.fill();
+        phaseCtx.fillStyle = 'white';
+        phaseCtx.font = '10px sans-serif';
+        phaseCtx.fillText('Início', xToPixelPhase(x[0]) + 8, yToPixelPhase(y[0]) - 8);
+        
+        // Marca ponto final
+        phaseCtx.beginPath();
+        phaseCtx.fillStyle = '#e74c3c';
+        phaseCtx.arc(xToPixelPhase(x[n-1]), yToPixelPhase(y[n-1]), 6, 0, 2 * Math.PI);
+        phaseCtx.fill();
+        phaseCtx.fillStyle = 'white';
+        phaseCtx.fillText('Fim', xToPixelPhase(x[n-1]) + 8, yToPixelPhase(y[n-1]) - 8);
+    }
+    
+    function renderTable(data, maxRows = 20) {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+        
+        const rows = Math.min(data.t.length - 1, maxRows);
+        for (let i = 0; i <= rows; i++) {
+            const row = tbody.insertRow();
+            row.insertCell(0).textContent = data.t[i].toFixed(0);
+            row.insertCell(1).textContent = data.x[i].toFixed(3);
+            row.insertCell(2).textContent = data.y[i].toFixed(3);
+            if (i < data.k1x.length) {
+                row.insertCell(3).textContent = data.k1x[i].toFixed(3);
+                row.insertCell(4).textContent = data.k1y[i].toFixed(3);
+                row.insertCell(5).textContent = data.k2x[i].toFixed(3);
+                row.insertCell(6).textContent = data.k2y[i].toFixed(3);
+            } else {
+                row.insertCell(3).textContent = '-';
+                row.insertCell(4).textContent = '-';
+                row.insertCell(5).textContent = '-';
+                row.insertCell(6).textContent = '-';
+            }
+        }
+    }
+    
+    function updateUI(data) {
+        drawCharts(data);
+        renderTable(data);
+        
+        // Atualiza valores finais
+        const finalX = data.x[data.x.length - 1];
+        const finalY = data.y[data.y.length - 1];
+        addHistoryEntry(`📊 Simulação concluída! Coelhos finais: ${finalX.toFixed(1)}k | Linces finais: ${finalY.toFixed(1)}`);
+    }
+    
+    // ============================================================
+    // EXECUÇÃO PASSO A PASSO
+    // ============================================================
+    
+    function runFull() {
+        if (isPlaying) stopAuto();
+        simulationData = runSimulation();
+        updateUI(simulationData);
+        currentStep = simulationData.t.length - 1;
+        addHistoryEntry(`✅ Simulação de ${params.years} anos concluída!`);
+    }
+    
+    function stepSimulation() {
+        if (!simulationData) {
+            simulationData = runSimulation();
+            currentStep = -1;
+        }
+        
+        if (currentStep + 1 < simulationData.t.length) {
+            currentStep++;
+            
+            // Desenha gráfico parcial
+            const partialData = {
+                t: simulationData.t.slice(0, currentStep + 1),
+                x: simulationData.x.slice(0, currentStep + 1),
+                y: simulationData.y.slice(0, currentStep + 1),
+                k1x: simulationData.k1x,
+                k1y: simulationData.k1y,
+                k2x: simulationData.k2x,
+                k2y: simulationData.k2y
+            };
+            drawCharts(partialData);
+            renderTable(partialData);
+            
+            const step = simulationData.t[currentStep];
+            addHistoryEntry(`📍 Ano ${step.toFixed(0)}: Coelhos = ${simulationData.x[currentStep].toFixed(2)}k, Linces = ${simulationData.y[currentStep].toFixed(2)}`);
+        }
+        
+        if (currentStep === simulationData.t.length - 1) {
+            addHistoryEntry(`✨ Simulação finalizada!`);
+        }
+    }
+    
+    function resetSimulation() {
+        if (isPlaying) stopAuto();
+        simulationData = null;
+        currentStep = -1;
+        
+        // Limpa canvas
+        popCtx.clearRect(0, 0, canvasWidth, canvasHeight);
+        phaseCtx.clearRect(0, 0, canvasWidth, canvasHeight);
+        document.getElementById('tableBody').innerHTML = '';
+        
+        addHistoryEntry(`🔄 Simulação reiniciada`);
+    }
+    
+    function startAuto() {
+        if (isPlaying) return;
+        if (!simulationData) {
+            simulationData = runSimulation();
+            currentStep = -1;
+        }
+        
+        isPlaying = true;
+        const stepBtn = document.getElementById('stepBtn');
+        const runBtn = document.getElementById('runBtn');
+        stepBtn.disabled = true;
+        runBtn.disabled = true;
+        
+        playInterval = setInterval(() => {
+            if (currentStep + 1 < simulationData.t.length) {
+                currentStep++;
+                const partialData = {
+                    t: simulationData.t.slice(0, currentStep + 1),
+                    x: simulationData.x.slice(0, currentStep + 1),
+                    y: simulationData.y.slice(0, currentStep + 1),
+                    k1x: simulationData.k1x,
+                    k1y: simulationData.k1y,
+                    k2x: simulationData.k2x,
+                    k2y: simulationData.k2y
+                };
+                drawCharts(partialData);
+                renderTable(partialData);
+                
+                const step = simulationData.t[currentStep];
+                addHistoryEntry(`📍 Ano ${step.toFixed(0)}: Coelhos = ${simulationData.x[currentStep].toFixed(2)}k, Linces = ${simulationData.y[currentStep].toFixed(2)}`);
+            } else {
+                stopAuto();
+                addHistoryEntry(`✨ Simulação finalizada!`);
+            }
+        }, 400);
+    }
+    
+    function stopAuto() {
+        if (playInterval) {
+            clearInterval(playInterval);
+            playInterval = null;
+        }
+        isPlaying = false;
+        const stepBtn = document.getElementById('stepBtn');
+        const runBtn = document.getElementById('runBtn');
+        stepBtn.disabled = false;
+        runBtn.disabled = false;
+    }
+    
+    // ============================================================
+    // CÓDIGO E HISTÓRICO
+    // ============================================================
+    
+    function renderCode() {
+        const code = [
+            { line: "function lotka_volterra(t, x, y, a, b, c, d):", isComment: false },
+            { line: "    dx = a*x - b*x*y    # Variação dos coelhos", isComment: true },
+            { line: "    dy = -c*y + d*x*y   # Variação dos linces", isComment: true },
+            { line: "    return dx, dy", isComment: false },
+            { line: "", isComment: false },
+            { line: "def heun_step(x, y, h):", isComment: false },
+            { line: "    k1x, k1y = lotka_volterra(x, y)", isComment: false },
+            { line: "    x_pred = x + k1x * h", isComment: false },
+            { line: "    y_pred = y + k1y * h", isComment: false },
+            { line: "    k2x, k2y = lotka_volterra(x_pred, y_pred)", isComment: false },
+            { line: "    x_new = x + (k1x + k2x) * h / 2", isComment: false },
+            { line: "    y_new = y + (k1y + k2y) * h / 2", isComment: false },
+            { line: "    return x_new, y_new, k1x, k1y, k2x, k2y", isComment: false },
+            { line: "", isComment: false },
+            { line: "# Parâmetros do modelo", isComment: true },
+            { line: "x0 = 139.4   # Coelhos iniciais (milhares)", isComment: true },
+            { line: "y0 = 209     # Linces iniciais", isComment: true },
+            { line: "a, b, c, d = 0.20, 0.001, 0.08, 0.001", isComment: true },
+            { line: "h = 1        # Passo de tempo (anos)", isComment: true },
+            { line: "years = 100  # Anos de simulação", isComment: true }
+        ];
+        
+        let html = '';
+        for (const line of code) {
+            let formatted = line.line;
+            if (line.isComment) formatted = `<span class="comment"># ${escapeHtml(formatted)}</span>`;
+            else formatted = escapeHtml(formatted);
+            html += `<div>${formatted}</div>`;
+        }
+        document.getElementById('codeContent').innerHTML = html;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT');
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 20) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    // ============================================================
+    // MODAL DE INFORMAÇÕES
+    // ============================================================
+    
+    function showInfoModal() {
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>🐺 Modelo de Lotka-Volterra</h4>
+            <p>O <strong>modelo Lotka-Volterra</strong> é um sistema de equações diferenciais que descreve a dinâmica entre duas espécies: <strong>presa (coelhos)</strong> e <strong>predador (linces)</strong>.</p>
+            
+            <div class="formula" style="background:#f0f0f0; padding:0.5rem; border-radius:0.5rem; margin:1rem 0;">
+                <strong>📐 Equações do modelo:</strong><br>
+                dx/dt = a·x - b·x·y = x·(a - b·y)<br>
+                dy/dt = -c·y + d·x·y = -y·(c - d·x)
+            </div>
+            
+            <h4>📊 Parâmetros</h4>
+            <ul>
+                <li><strong>a</strong> = 0.20 - Taxa de natalidade dos coelhos</li>
+                <li><strong>b</strong> = 0.001 - Efeito da predação na mortalidade dos coelhos</li>
+                <li><strong>c</strong> = 0.08 - Taxa de mortalidade dos linces</li>
+                <li><strong>d</strong> = 0.001 - Efeito da predação na natalidade dos linces</li>
+                <li><strong>x₀</strong> = 139.4 - Coelhos iniciais (milhares)</li>
+                <li><strong>y₀</strong> = 209 - Linces iniciais</li>
+            </ul>
+            
+            <h4>⚡ Método de Heun (Runge-Kutta 2ª ordem)</h4>
+            <p>O método de Heun é um algoritmo numérico para resolver equações diferenciais:</p>
+            <ul>
+                <li>Calcula k₁ (inclinação no início do intervalo)</li>
+                <li>Calcula k₂ (inclinação no final do intervalo, usando k₁)</li>
+                <li>Faz a média das duas inclinações para avançar</li>
+            </ul>
+            
+            <h4>🎯 Interpretação dos Resultados</h4>
+            <p>O gráfico mostra um <strong>ciclo predador-presa</strong>:<br>
+            - Quando os coelhos aumentam, os linces têm mais alimento e também aumentam<br>
+            - Com mais linces, os coelhos diminuem<br>
+            - Com menos coelhos, os linces diminuem<br>
+            - O ciclo recomeça</p>
+            
+            <h4>🎮 Como usar</h4>
+            <p>1. Clique em <strong>"Executar Simulação"</strong> para ver os 100 anos<br>
+            2. Use <strong>"Passo a Passo"</strong> para ver ano a ano<br>
+            3. Observe o <strong>diagrama de fase</strong> que mostra o ciclo completo<br>
+            4. A tabela mostra os valores calculados em cada iteração</p>
+        `;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    function closeModal() {
+        document.getElementById('infoModal').classList.remove('active');
+    }
+    
+    // ============================================================
+    // EVENT LISTENERS
+    // ============================================================
+    
+    document.getElementById('runBtn').addEventListener('click', runFull);
+    document.getElementById('stepBtn').addEventListener('click', stepSimulation);
+    document.getElementById('resetBtn').addEventListener('click', resetSimulation);
+    document.getElementById('infoBtn').addEventListener('click', showInfoModal);
+    document.getElementById('infoHeaderBtn').addEventListener('click', showInfoModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) closeModal(); });
+    
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+    
+    setCanvasSize();
+    renderCode();
+    addHistoryEntry("🐺 Modelo de Lotka-Volterra - Simulação Predador-Presa");
+    addHistoryEntry("📐 Equações: dx/dt = a·x - b·x·y | dy/dt = -c·y + d·x·y");
+    addHistoryEntry("⚡ Método de Heun (Runge-Kutta 2ª ordem) para resolução numérica");
+    addHistoryEntry("🎯 Clique em 'Executar Simulação' para iniciar!");
+</script>
+</body>
+</html>

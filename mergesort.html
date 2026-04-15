@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+      <!-- /* ============================================================
+        PROJETO: Estruturas de Dados e Algoritmos - Suite Educacional
+        AUTOR: Luciano Marafona
+        WEBSITE: LEMM.pt
+        LICENÇA: Uso educacional e demonstrativo
+        DESCRIÇÃO: Implementação visual do MergeSort com passo a passo
+        ============================================================ */ -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Merge Sort - Algoritmo de Ordenação (Dividir para Conquistar)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .footer {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border-radius: 1rem;
+    padding: 1rem;
+    text-align: center;
+    margin-top: 1rem;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .title-section h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .title-section p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .info-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .info-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.02);
+        }
+
+        .visualization-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Visualização da árvore de recursão */
+        .recursion-tree {
+            background: #1e2a36;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            overflow-x: auto;
+            margin-bottom: 1rem;
+        }
+
+        .tree-view {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 600px;
+        }
+
+        .tree-level {
+            display: flex;
+            justify-content: center;
+            margin: 0.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .tree-node {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            margin: 0.3rem;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-align: center;
+            min-width: 80px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .tree-node.current {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            transform: scale(1.05);
+            box-shadow: 0 0 0 3px #f39c12;
+        }
+
+        .tree-node.merged {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+        }
+
+        .array-container {
+            background: #1e2a36;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            overflow-x: auto;
+            margin-bottom: 1rem;
+        }
+
+        .array-view {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .array-element {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            width: 70px;
+            height: 70px;
+            border-radius: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .array-element .index {
+            font-size: 0.6rem;
+            opacity: 0.8;
+            margin-top: 0.2rem;
+        }
+
+        .array-element.merging {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            transform: scale(1.05);
+        }
+
+        .array-element.sorted {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+        }
+
+        .info-panel {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+            justify-content: space-between;
+        }
+
+        .info-card {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 0.5rem;
+            border-radius: 0.8rem;
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .info-card label {
+            font-size: 0.7rem;
+            color: #7f8c8d;
+            display: block;
+        }
+
+        .info-card .value {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+            justify-content: center;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.2rem;
+            border-radius: 2rem;
+            align-items: center;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .input-group input {
+            border: 2px solid #e0e0e0;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            width: 100%;
+            text-align: center;
+            outline: none;
+        }
+
+        button {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .step-controls {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+
+        .step-btn {
+            background: #2c3e50;
+            color: white;
+            padding: 0.4rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-header span {
+            color: #a0a0c0;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+        }
+
+        .code-line {
+            color: #c0c0e0;
+            white-space: pre;
+            padding: 0.1rem 0;
+            transition: background 0.2s;
+        }
+
+        .code-line.highlight {
+            background: #3a3a5a;
+            border-left: 3px solid #f39c12;
+            padding-left: 0.5rem;
+            margin-left: -0.5rem;
+        }
+
+        .code-line.current-line {
+            background: #4a4a6a;
+            border-left: 3px solid #2ecc71;
+        }
+
+        .comment {
+            color: #6a9955;
+        }
+
+        .keyword {
+            color: #569cd6;
+        }
+
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-title {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f39c12;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .complexity-table {
+            width: 100%;
+            margin: 1rem 0;
+            border-collapse: collapse;
+        }
+
+        .complexity-table td {
+            padding: 0.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        @media (max-width: 700px) {
+            .array-element {
+                width: 50px;
+                height: 50px;
+                font-size: 0.9rem;
+            }
+            .tree-node {
+                min-width: 60px;
+                font-size: 0.7rem;
+                padding: 0.3rem 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="main-header">
+        <div class="title-section">
+            <h1>🔄 Merge Sort (Dividir para Conquistar)</h1>
+            <p>Divide a lista em metades, ordena recursivamente e combina (merge)</p>
+        </div>
+        <button class="info-btn" id="infoModalBtn">ℹ️ Info Técnica</button>
+    </div>
+
+    <div class="visualization-area">
+        <!-- Árvore de recursão -->
+        <div class="recursion-tree">
+            <div class="tree-view" id="treeView">
+                <div style="color: white; text-align: center;">🌳 Árvore de recursão será exibida aqui</div>
+            </div>
+        </div>
+
+        <!-- Array principal -->
+        <div class="array-container">
+            <div class="array-view" id="arrayView">
+                <!-- Elementos do array serão inseridos dinamicamente -->
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <div class="info-card">
+                <label>📏 Tamanho</label>
+                <div class="value" id="sizeValue">0</div>
+            </div>
+            <div class="info-card">
+                <label>🌳 Nível Recursão</label>
+                <div class="value" id="recursionLevel">0</div>
+            </div>
+            <div class="info-card">
+                <label>🔄 Operação</label>
+                <div class="value" id="operation">—</div>
+            </div>
+            <div class="info-card">
+                <label>📊 Complexidade</label>
+                <div class="value" id="complexity">O(n log n)</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="input-group">
+                <input type="text" id="arrayInput" placeholder="Ex: 6,2,1,4,7,3,5" value="6,2,1,4,7,3,5">
+                <button class="btn-primary" id="loadArrayBtn">📥 Carregar Array</button>
+            </div>
+            <button class="btn-success" id="resetArrayBtn">🔄 Reset Array Original</button>
+        </div>
+
+        <div class="step-controls">
+            <button class="step-btn" id="prevStepBtn" disabled>◀ Passo Anterior</button>
+            <button class="step-btn" id="nextStepBtn">Próximo Passo ▶</button>
+            <button class="step-btn" id="playBtn">▶ Executar Tudo</button>
+            <button class="step-btn" id="stopBtn" disabled>⏹️ Parar</button>
+        </div>
+    </div>
+
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Algoritmo Merge Sort (JavaScript)</span>
+            <span>⚡ Linha destacada = operação atual</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <div class="history-area">
+        <div class="history-title">📜 Passo a passo (Dividir para Conquistar)</div>
+        <div class="history-log" id="historyLog">
+            <div class="history-entry">🎓 Merge Sort carregado. Clique em "Próximo Passo" para ver o algoritmo em ação!</div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Merge Sort - Informações Técnicas</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // IMPLEMENTAÇÃO DO MERGE SORT COM PASSO A PASSO
+    // ============================================================
+    // Merge Sort: Algoritmo baseado na técnica "Dividir para Conquistar"
+    // 1. Dividir: Divide a lista ao meio
+    // 2. Conquistar: Ordena recursivamente cada metade
+    // 3. Combinar: Junta (merge) as duas metades ordenadas
+    // ============================================================
+
+    class MergeSortVisualizer {
+        constructor(initialArray = [6, 2, 1, 4, 7, 3, 5]) {
+            this.originalArray = [...initialArray];
+            this.reset();
+            this.steps = [];
+            this.currentStep = 0;
+            this.isPlaying = false;
+            this.playInterval = null;
+            this.recursionTree = [];
+        }
+
+        reset() {
+            this.array = [...this.originalArray];
+            this.steps = [];
+            this.currentStep = 0;
+            this.recursionTree = [];
+            this.recordInitialState();
+            this.generateAllSteps();
+        }
+
+        recordState(description, arrayState = null, mergeInfo = null, recursionInfo = null) {
+            this.steps.push({
+                array: arrayState ? [...arrayState] : [...this.array],
+                description: description,
+                mergeInfo: mergeInfo,
+                recursionInfo: recursionInfo,
+                stepNumber: this.steps.length
+            });
+        }
+
+        recordInitialState() {
+            this.recordState("🎬 Estado inicial: Array não ordenado. Vamos aplicar a técnica Dividir para Conquistar.");
+        }
+
+        // Gera todos os passos simulando o Merge Sort
+        generateAllSteps() {
+            const simArray = [...this.originalArray];
+            this.steps = [this.steps[0]];
+            
+            // Função recursiva para simular o merge sort e registrar passos
+            const simulateMergeSort = (arr, left, right, depth = 0, path = '') => {
+                if (left >= right) {
+                    // Caso base: lista com 0 ou 1 elemento (já ordenada)
+                    const subArray = arr.slice(left, right + 1);
+                    this.recordState(
+                        `📌 Caso base: subarray [${subArray.join(', ')}] com ${subArray.length} elemento(s) já está ordenado.`,
+                        arr,
+                        { left, right, depth, type: 'base' }
+                    );
+                    return;
+                }
+                
+                const mid = Math.floor((left + right) / 2);
+                const leftPart = arr.slice(left, mid + 1);
+                const rightPart = arr.slice(mid + 1, right + 1);
+                
+                // Passo: Dividir
+                this.recordState(
+                    `🔪 DIVIDIR: Partindo [${arr.slice(left, right + 1).join(', ')}] em [${leftPart.join(', ')}] e [${rightPart.join(', ')}]`,
+                    arr,
+                    { left, right, mid, depth, type: 'divide', leftPart, rightPart }
+                );
+                
+                // Conquistar (recursivamente)
+                simulateMergeSort(arr, left, mid, depth + 1, path + 'L');
+                simulateMergeSort(arr, mid + 1, right, depth + 1, path + 'R');
+                
+                // COMBINAR (MERGE)
+                this.recordState(
+                    `🔄 COMBINAR (MERGE): Juntando as sublistas ordenadas [${arr.slice(left, mid + 1).join(', ')}] e [${arr.slice(mid + 1, right + 1).join(', ')}]`,
+                    arr,
+                    { left, right, mid, depth, type: 'merge_start' }
+                );
+                
+                // Simula o merge
+                const leftArr = arr.slice(left, mid + 1);
+                const rightArr = arr.slice(mid + 1, right + 1);
+                let i = 0, j = 0, k = left;
+                const merged = [];
+                
+                while (i < leftArr.length && j < rightArr.length) {
+                    const compareMsg = `⚖️ Comparando ${leftArr[i]} (esquerda) com ${rightArr[j]} (direita): ${leftArr[i]} <= ${rightArr[j]}?`;
+                    this.recordState(
+                        compareMsg,
+                        arr,
+                        { left, right, mid, depth, type: 'compare', compareLeft: leftArr[i], compareRight: rightArr[j], i, j }
+                    );
+                    
+                    if (leftArr[i] <= rightArr[j]) {
+                        merged.push(leftArr[i]);
+                        this.recordState(
+                            `✅ Selecionando ${leftArr[i]} da lista esquerda`,
+                            arr,
+                            { left, right, mid, depth, type: 'select', selected: leftArr[i], from: 'left' }
+                        );
+                        i++;
+                    } else {
+                        merged.push(rightArr[j]);
+                        this.recordState(
+                            `✅ Selecionando ${rightArr[j]} da lista direita`,
+                            arr,
+                            { left, right, mid, depth, type: 'select', selected: rightArr[j], from: 'right' }
+                        );
+                        j++;
+                    }
+                }
+                
+                while (i < leftArr.length) {
+                    merged.push(leftArr[i]);
+                    i++;
+                }
+                while (j < rightArr.length) {
+                    merged.push(rightArr[j]);
+                    j++;
+                }
+                
+                // Atualiza o array original com os valores mesclados
+                for (let idx = 0; idx < merged.length; idx++) {
+                    arr[left + idx] = merged[idx];
+                }
+                
+                this.recordState(
+                    `✅ MERGE concluído! Sublista [${merged.join(', ')}] está ordenada.`,
+                    arr,
+                    { left, right, mid, depth, type: 'merge_complete', merged: [...merged] }
+                );
+            };
+            
+            simulateMergeSort(simArray, 0, simArray.length - 1, 0);
+            
+            // Passo final
+            this.recordState(
+                `✨ Algoritmo concluído! Array totalmente ordenado: [${simArray.join(', ')}]`,
+                simArray,
+                { type: 'complete' }
+            );
+        }
+
+        getTotalSteps() {
+            return this.steps.length;
+        }
+
+        getCurrentState() {
+            if (this.currentStep >= this.steps.length) {
+                return this.steps[this.steps.length - 1];
+            }
+            return this.steps[this.currentStep];
+        }
+
+        nextStep() {
+            if (this.currentStep < this.steps.length - 1) {
+                this.currentStep++;
+                const state = this.getCurrentState();
+                if (state && state.array) {
+                    this.array = [...state.array];
+                }
+                return state;
+            }
+            return null;
+        }
+
+        prevStep() {
+            if (this.currentStep > 0) {
+                this.currentStep--;
+                const state = this.getCurrentState();
+                if (state && state.array) {
+                    this.array = [...state.array];
+                }
+                return state;
+            }
+            return null;
+        }
+
+        isLastStep() {
+            return this.currentStep >= this.steps.length - 1;
+        }
+
+        isFirstStep() {
+            return this.currentStep === 0;
+        }
+
+        getTechInfo() {
+            return {
+                name: "Merge Sort (Ordenação por Mistura)",
+                principle: "Baseado na técnica 'Dividir para Conquistar': divide a lista em metades, ordena recursivamente e combina (merge) as metades ordenadas.",
+                algorithm: "1. Dividir: Divide a lista ao meio\n2. Conquistar: Ordena recursivamente cada metade\n3. Combinar: Junta as duas metades ordenadas (operação merge)",
+                bestCase: "Θ(n log n)",
+                worstCase: "Θ(n log n)",
+                averageCase: "Θ(n log n)",
+                spaceComplexity: "Θ(n) - espaço linear extra para o merge",
+                stability: "Estável - mantém a ordem relativa de elementos iguais",
+                applications: "Ótimo para listas grandes; usado em sistemas de banco de dados; implementação padrão em muitas linguagens (Python, Java)",
+                history: "O Merge Sort foi inventado por John von Neumann em 1945. É um dos primeiros algoritmos de ordenação a alcançar complexidade O(n log n) no pior caso. É um exemplo clássico da técnica 'Dividir para Conquistar'."
+            };
+        }
+    }
+
+    // ============================================================
+    // GERENCIADOR DA INTERFACE
+    // ============================================================
+    
+    let visualizer = null;
+    let historyEntries = [];
+    
+    // Código do algoritmo para exibição
+    const algorithmCode = [
+        { line: "function mergeSort(arr, left = 0, right = arr.length - 1) {", highlight: false },
+        { line: "    // Caso base: lista com 0 ou 1 elemento", highlight: false, isComment: true },
+        { line: "    if (left >= right) return;", highlight: false, isKeyword: true },
+        { line: "    ", highlight: false },
+        { line: "    // 1. DIVIDIR: encontra o ponto médio", highlight: false, isComment: true },
+        { line: "    const mid = Math.floor((left + right) / 2);", highlight: false },
+        { line: "    ", highlight: false },
+        { line: "    // 2. CONQUISTAR: ordena recursivamente as duas metades", highlight: false, isComment: true },
+        { line: "    mergeSort(arr, left, mid);", highlight: false },
+        { line: "    mergeSort(arr, mid + 1, right);", highlight: false },
+        { line: "    ", highlight: false },
+        { line: "    // 3. COMBINAR: faz o merge das duas metades ordenadas", highlight: false, isComment: true },
+        { line: "    const leftArr = arr.slice(left, mid + 1);", highlight: false },
+        { line: "    const rightArr = arr.slice(mid + 1, right + 1);", highlight: false },
+        { line: "    let i = 0, j = 0, k = left;", highlight: false },
+        { line: "    ", highlight: false },
+        { line: "    // Merge: seleciona o menor elemento de cada lado", highlight: false, isComment: true },
+        { line: "    while (i < leftArr.length && j < rightArr.length) {", highlight: false, isKeyword: true },
+        { line: "        if (leftArr[i] <= rightArr[j]) {", highlight: false, isKeyword: true },
+        { line: "            arr[k++] = leftArr[i++];", highlight: false },
+        { line: "        } else {", highlight: false, isKeyword: true },
+        { line: "            arr[k++] = rightArr[j++];", highlight: false },
+        { line: "        }", highlight: false },
+        { line: "    }", highlight: false },
+        { line: "    ", highlight: false },
+        { line: "    // Adiciona elementos restantes", highlight: false, isComment: true },
+        { line: "    while (i < leftArr.length) arr[k++] = leftArr[i++];", highlight: false },
+        { line: "    while (j < rightArr.length) arr[k++] = rightArr[j++];", highlight: false },
+        { line: "}", highlight: false },
+        { line: "    ", highlight: false },
+        { line: "// Função principal", highlight: false, isComment: true },
+        { line: "function mergeSortWrapper(arr) {", highlight: false },
+        { line: "    const result = [...arr];", highlight: false },
+        { line: "    mergeSort(result);", highlight: false },
+        { line: "    return result;", highlight: false },
+        { line: "}" }
+    ];
+    
+    function initVisualizer(array) {
+        visualizer = new MergeSortVisualizer(array);
+        updateUI();
+        updateCodeDisplay(null);
+        addHistoryEntry(`🔄 Array inicial: [${array.join(', ')}]`);
+        addHistoryEntry(`📊 Tamanho: ${array.length} elementos`);
+        addHistoryEntry(`📐 Complexidade: Θ(n log n) tempo, Θ(n) espaço`);
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 25) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    function updateCodeDisplay(highlightLineNumber) {
+        let codeHtml = '';
+        let lineNum = 0;
+        
+        for (const line of algorithmCode) {
+            let lineClass = 'code-line';
+            if (highlightLineNumber === lineNum) {
+                lineClass += ' current-line';
+            }
+            
+            let formattedLine = line.line;
+            if (line.isComment) {
+                formattedLine = `<span class="comment">${escapeHtml(line.line)}</span>`;
+            } else if (line.isKeyword) {
+                formattedLine = `<span class="keyword">${escapeHtml(line.line)}</span>`;
+            } else {
+                formattedLine = escapeHtml(line.line);
+            }
+            
+            codeHtml += `<div class="${lineClass}">${formattedLine}</div>`;
+            lineNum++;
+        }
+        
+        document.getElementById('codeContent').innerHTML = codeHtml;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function renderTree(mergeInfo) {
+        // Por simplicidade, mostramos uma representação textual da árvore
+        const treeContainer = document.getElementById('treeView');
+        if (!mergeInfo) {
+            treeContainer.innerHTML = '<div style="color: white; text-align: center;">🌳 Aguardando operação...</div>';
+            return;
+        }
+        
+        let html = '<div class="tree-view">';
+        
+        if (mergeInfo.type === 'divide') {
+            html += `
+                <div class="tree-level">
+                    <div class="tree-node current">[${mergeInfo.leftPart?.join(', ') || '...'}]</div>
+                    <div class="tree-node current">[${mergeInfo.rightPart?.join(', ') || '...'}]</div>
+                </div>
+                <div style="color: #a0a0c0; font-size: 0.7rem; text-align: center; margin-top: 0.5rem;">
+                    ⬇️ Dividindo ao meio ⬇️
+                </div>
+            `;
+        } else if (mergeInfo.type === 'merge_complete') {
+            html += `
+                <div class="tree-level">
+                    <div class="tree-node merged">[${mergeInfo.merged?.join(', ') || '...'}]</div>
+                </div>
+                <div style="color: #2ecc71; font-size: 0.7rem; text-align: center; margin-top: 0.5rem;">
+                    ✅ Merge concluído!
+                </div>
+            `;
+        } else if (mergeInfo.type === 'base') {
+            html += `
+                <div class="tree-level">
+                    <div class="tree-node merged">🎯 Caso base</div>
+                </div>
+            `;
+        } else {
+            html += '<div style="color: #a0a0c0; text-align: center;">🌳 Árvore de recursão</div>';
+        }
+        
+        html += '</div>';
+        treeContainer.innerHTML = html;
+    }
+    
+    function renderArray() {
+        const state = visualizer.getCurrentState();
+        if (!state || !state.array) return;
+        
+        const array = state.array;
+        const mergeInfo = state.mergeInfo;
+        
+        const container = document.getElementById('arrayView');
+        
+        if (!array || array.length === 0) {
+            container.innerHTML = '<div style="color: white;">Array vazio</div>';
+            return;
+        }
+        
+        let html = '';
+        for (let i = 0; i < array.length; i++) {
+            let additionalClass = '';
+            let title = `Índice ${i}: ${array[i]}`;
+            
+            // Marca elementos sendo mesclados
+            if (mergeInfo && mergeInfo.left !== undefined && mergeInfo.right !== undefined) {
+                if (i >= mergeInfo.left && i <= mergeInfo.right) {
+                    additionalClass = 'merging';
+                    title += ' (participando do merge)';
+                }
+            }
+            
+            // Marca elementos já ordenados (no final do algoritmo)
+            if (mergeInfo && mergeInfo.type === 'complete') {
+                additionalClass = 'sorted';
+                title += ' (ordenado)';
+            }
+            
+            html += `
+                <div class="array-element ${additionalClass}" title="${title}">
+                    ${array[i]}
+                    <span class="index">${i}</span>
+                </div>
+            `;
+        }
+        
+        container.innerHTML = html;
+        
+        // Atualiza info panel
+        document.getElementById('sizeValue').innerText = array.length;
+        
+        let operationText = '—';
+        if (mergeInfo) {
+            if (mergeInfo.type === 'divide') operationText = '📌 Dividir';
+            else if (mergeInfo.type === 'merge_start') operationText = '🔄 Iniciar Merge';
+            else if (mergeInfo.type === 'compare') operationText = '⚖️ Comparar';
+            else if (mergeInfo.type === 'select') operationText = '✅ Selecionar';
+            else if (mergeInfo.type === 'merge_complete') operationText = '✨ Merge Concluído';
+            else if (mergeInfo.type === 'base') operationText = '🎯 Caso Base';
+            else if (mergeInfo.type === 'complete') operationText = '🏁 Concluído';
+        }
+        document.getElementById('operation').innerText = operationText;
+        
+        // Nível de recursão aproximado
+        const level = mergeInfo?.depth !== undefined ? mergeInfo.depth : 0;
+        document.getElementById('recursionLevel').innerText = level;
+        
+        // Renderiza árvore
+        renderTree(mergeInfo);
+    }
+    
+    function updateUI() {
+        const state = visualizer.getCurrentState();
+        if (!state) return;
+        
+        renderArray();
+        
+        // Adiciona ao histórico quando o passo mudar
+        if (state.description && !historyEntries.some(e => e.msg === state.description && e.time.includes(new Date().toLocaleTimeString().slice(0, 8)))) {
+            addHistoryEntry(state.description);
+        }
+        
+        // Atualiza destaque de código baseado no tipo de operação
+        let lineToHighlight = null;
+        if (state.mergeInfo) {
+            switch (state.mergeInfo.type) {
+                case 'divide':
+                    lineToHighlight = 5; // const mid = ...
+                    break;
+                case 'merge_start':
+                    lineToHighlight = 12; // const leftArr = ...
+                    break;
+                case 'compare':
+                case 'select':
+                    lineToHighlight = 18; // while (i < leftArr.length && j < rightArr.length)
+                    break;
+                case 'merge_complete':
+                    lineToHighlight = 27; // while (i < leftArr.length)...
+                    break;
+                case 'base':
+                    lineToHighlight = 2; // if (left >= right) return;
+                    break;
+                case 'complete':
+                    lineToHighlight = 35; // return result;
+                    break;
+                default:
+                    lineToHighlight = 8; // mergeSort(arr, left, mid);
+            }
+        }
+        updateCodeDisplay(lineToHighlight);
+        
+        // Atualiza estado dos botões
+        const prevBtn = document.getElementById('prevStepBtn');
+        const nextBtn = document.getElementById('nextStepBtn');
+        
+        prevBtn.disabled = visualizer.isFirstStep();
+        nextBtn.disabled = visualizer.isLastStep();
+        
+        if (visualizer.isLastStep()) {
+            const playBtn = document.getElementById('playBtn');
+            playBtn.disabled = false;
+            playBtn.textContent = '▶ Executar Tudo';
+        }
+    }
+    
+    function nextStep() {
+        if (visualizer.isPlaying) return;
+        
+        const result = visualizer.nextStep();
+        if (result) {
+            updateUI();
+        } else {
+            addHistoryEntry("🎉 Algoritmo concluído!");
+        }
+    }
+    
+    function prevStep() {
+        if (visualizer.isPlaying) return;
+        
+        const result = visualizer.prevStep();
+        if (result) {
+            updateUI();
+        }
+    }
+    
+    function playAll() {
+        if (visualizer.isPlaying) return;
+        
+        visualizer.isPlaying = true;
+        const playBtn = document.getElementById('playBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const nextBtn = document.getElementById('nextStepBtn');
+        const prevBtn = document.getElementById('prevStepBtn');
+        
+        playBtn.disabled = true;
+        stopBtn.disabled = false;
+        nextBtn.disabled = true;
+        prevBtn.disabled = true;
+        
+        visualizer.playInterval = setInterval(() => {
+            if (visualizer.isLastStep()) {
+                stopPlay();
+                addHistoryEntry("✨ Ordenação concluída com sucesso!");
+            } else {
+                visualizer.nextStep();
+                updateUI();
+            }
+        }, 1000);
+    }
+    
+    function stopPlay() {
+        if (visualizer.playInterval) {
+            clearInterval(visualizer.playInterval);
+            visualizer.playInterval = null;
+        }
+        visualizer.isPlaying = false;
+        
+        const playBtn = document.getElementById('playBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const nextBtn = document.getElementById('nextStepBtn');
+        const prevBtn = document.getElementById('prevStepBtn');
+        
+        playBtn.disabled = false;
+        stopBtn.disabled = true;
+        nextBtn.disabled = visualizer.isLastStep();
+        prevBtn.disabled = visualizer.isFirstStep();
+    }
+    
+    function loadArray() {
+        const input = document.getElementById('arrayInput').value;
+        let numbers = input.split(',').map(x => {
+            const num = parseInt(x.trim(), 10);
+            return isNaN(num) ? null : num;
+        }).filter(x => x !== null);
+        
+        if (numbers.length === 0) {
+            addHistoryEntry("⚠️ Por favor, insira números válidos separados por vírgula (ex: 6,2,1,4,7,3,5)");
+            return;
+        }
+        
+        stopPlay();
+        visualizer.originalArray = [...numbers];
+        visualizer.reset();
+        updateUI();
+        addHistoryEntry(`📥 Novo array carregado: [${numbers.join(', ')}]`);
+    }
+    
+    function resetArray() {
+        stopPlay();
+        visualizer.reset();
+        updateUI();
+        addHistoryEntry(`🔄 Array reiniciado: [${visualizer.originalArray.join(', ')}]`);
+    }
+    
+    function showTechInfo() {
+        const info = visualizer.getTechInfo();
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>📌 ${info.name}</h4>
+            <p><strong>Princípio:</strong> ${info.principle}</p>
+            
+            <h5>📐 Algoritmo:</h5>
+            <pre style="background:#f0f0f0; padding:0.5rem; border-radius:0.5rem; font-size:0.75rem;">${info.algorithm}</pre>
+            
+            <h5>⏱️ Complexidades:</h5>
+            <table class="complexity-table">
+                <tr><td><strong>🔹 Melhor caso:</strong></td><td>${info.bestCase}</td></tr>
+                <tr><td><strong>🔸 Pior caso:</strong></td><td>${info.worstCase}</td></tr>
+                <tr><td><strong>📊 Caso médio:</strong></td><td>${info.averageCase}</td></tr>
+                <tr><td><strong>💾 Espaço adicional:</strong></td><td>${info.spaceComplexity}</td></tr>
+                <tr><td><strong>⚖️ Estabilidade:</strong></td><td>${info.stability}</td></tr>
+            </table>
+            
+            <h5>🎯 Aplicações:</h5>
+            <p>${info.applications}</p>
+            
+            <h5>📜 História:</h5>
+            <p>${info.history}</p>
+            
+            <h5>🔬 Exemplo de Funcionamento (Dividir para Conquistar):</h5>
+            <p>Array inicial: [6, 2, 1, 4, 7, 3, 5]<br>
+            1. Dividir: [6,2,1,4] e [7,3,5]<br>
+            2. Dividir: [6,2] e [1,4] ... [7,3] e [5]<br>
+            3. Caso base: [6], [2], [1], [4], [7], [3], [5]<br>
+            4. Conquistar (Merge): [2,6], [1,4], [3,7], [5]<br>
+            5. Merge: [1,2,4,6] e [3,5,7]<br>
+            6. Merge final: [1,2,3,4,5,6,7]</p>
+            
+            <h5>📊 Características:</h5>
+            <p>• Sempre Θ(n log n) - mesmo no pior caso<br>
+            • Estável - mantém ordem de elementos iguais<br>
+            • Requer memória extra O(n) para o merge<br>
+            • Excelente para listas grandes e dados externos</p>
+
+            A operação merge é o coração do algoritmo:
+<pre>
+javascript
+function merge(leftArr, rightArr) {
+    let result = [];
+    let i = 0, j = 0;
+    
+    while (i < leftArr.length && j < rightArr.length) {
+        if (leftArr[i] <= rightArr[j]) {
+            result.push(leftArr[i++]);
+        } else {
+            result.push(rightArr[j++]);
+        }
+    }
+    
+    // Adiciona elementos restantes
+    while (i < leftArr.length) result.push(leftArr[i++]);
+    while (j < rightArr.length) result.push(rightArr[j++]);
+    
+    return result;
+}
+
+</pre>
+        `;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    // Event Listeners
+    document.getElementById('nextStepBtn').addEventListener('click', nextStep);
+    document.getElementById('prevStepBtn').addEventListener('click', prevStep);
+    document.getElementById('playBtn').addEventListener('click', playAll);
+    document.getElementById('stopBtn').addEventListener('click', stopPlay);
+    document.getElementById('loadArrayBtn').addEventListener('click', loadArray);
+    document.getElementById('resetArrayBtn').addEventListener('click', resetArray);
+    document.getElementById('infoModalBtn').addEventListener('click', showTechInfo);
+    document.getElementById('closeModalBtn').addEventListener('click', () => document.getElementById('infoModal').classList.remove('active'));
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) document.getElementById('infoModal').classList.remove('active'); });
+    
+    // Inicializar
+    initVisualizer([6, 2, 1, 4, 7, 3, 5]);
+    addHistoryEntry("🎯 Clique em 'Próximo Passo' para executar o algoritmo passo a passo!");
+    addHistoryEntry("📚 O Merge Sort usa a técnica 'Dividir para Conquistar': divide, ordena recursivamente e combina (merge).");
+    addHistoryEntry("⚡ Complexidade: Θ(n log n) em todos os casos!");
+</script>
+<!-- ============================================================
+     RODAPÉ COM COPYRIGHT (Ano Dinâmico e Letras Brancas)
+     ============================================================ -->
+<div class="footer" style="color:white">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional de Estruturas de Dados e Algoritmos</p>
+</div>
+
+<script>
+    // ============================================================
+    // ANO DINÂMICO PARA O COPYRIGHT
+    // ============================================================
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

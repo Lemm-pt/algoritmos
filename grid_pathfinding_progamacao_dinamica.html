@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Caminho Mínimo em Grade - Robótica e Navegação</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Cabeçalho */
+        .dev-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 1rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .dev-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .dev-header p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .info-header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .main-header p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        /* Cards de presets */
+        .preset-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .preset-card {
+            flex: 1;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .preset-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .preset-card.active {
+            border-color: #f39c12;
+            background: linear-gradient(135deg, rgba(243,156,18,0.2), rgba(230,126,34,0.2));
+        }
+
+        .preset-card .emoji { font-size: 2rem; display: block; margin-bottom: 0.5rem; }
+        .preset-card .title { font-weight: bold; color: white; font-size: 1rem; }
+        .preset-card .size { font-size: 0.65rem; color: rgba(255,255,255,0.7); margin-top: 0.3rem; }
+
+        /* Controles de tamanho */
+        .size-controls {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .size-controls label {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .size-controls input {
+            padding: 0.5rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 0.5rem;
+            width: 70px;
+            text-align: center;
+        }
+
+        /* Grade */
+        .grid-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+            display: flex;
+            justify-content: center;
+        }
+
+        .grid {
+            display: inline-grid;
+            gap: 2px;
+            background: #1e2a36;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+        }
+
+        .grid-cell {
+            width: 55px;
+            height: 55px;
+            background: #2a3a4a;
+            border-radius: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+            position: relative;
+        }
+
+        .grid-cell.obstacle {
+            background: #e74c3c;
+            background-image: repeating-linear-gradient(45deg, rgba(0,0,0,0.2) 0px, rgba(0,0,0,0.2) 10px, transparent 10px, transparent 20px);
+        }
+
+        .grid-cell.start {
+            background: #2ecc71;
+            box-shadow: 0 0 0 3px #2ecc71;
+        }
+
+        .grid-cell.end {
+            background: #f39c12;
+            box-shadow: 0 0 0 3px #f39c12;
+        }
+
+        .grid-cell.path {
+            background: #3498db;
+            animation: pulsePath 0.3s ease;
+        }
+
+        .grid-cell.value-cell {
+            background: #1a2a3a;
+        }
+
+        .grid-cell .cost {
+            font-size: 0.6rem;
+            opacity: 0.8;
+        }
+
+        @keyframes pulsePath {
+            0%, 100% { transform: scale(1); background: #3498db; }
+            50% { transform: scale(0.95); background: #2980b9; }
+        }
+
+        /* Legenda */
+        .legend {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+            padding: 0.8rem;
+            background: rgba(255,255,255,0.9);
+            border-radius: 1rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 0.3rem;
+        }
+
+        /* Resultado */
+        .result-area {
+            background: linear-gradient(135deg, #1e2a36, #2a3a4a);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #f39c12;
+        }
+
+        /* Controles */
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        button {
+            padding: 0.6rem 1.5rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-reset {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-info {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-clear {
+            background: #e74c3c;
+            color: white;
+        }
+
+        /* Código */
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-header span {
+            color: #a0a0c0;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+            color: #c0c0e0;
+        }
+
+        .comment { color: #6a9955; }
+        .keyword { color: #569cd6; }
+
+        /* Histórico */
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .footer p {
+            margin: 0.25rem 0;
+            font-size: 0.7rem;
+            color: #ffffff;
+            opacity: 0.8;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #f39c12;
+            padding-bottom: 0.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 700px) {
+            .grid-cell { width: 40px; height: 40px; font-size: 0.65rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dev-header">
+    <div>
+        <h3>🚀 Desenvolvido por Luciano Marafona | LEMM.pt</h3>
+        <p>Plataforma de Ensino de Estruturas de Dados e Algoritmos</p>
+    </div>
+    <button class="info-header-btn" id="infoHeaderBtn">ℹ️ Sobre Caminho Mínimo em Grade</button>
+</div>
+
+<div class="app-container">
+    <div class="main-header">
+        <h1>🗺️ Caminho Mínimo em Grade - Robótica e Navegação</h1>
+        <p>Encontre o caminho mais curto do início ao fim evitando obstáculos</p>
+    </div>
+
+    <div class="preset-selector">
+        <div class="preset-card" data-preset="simple">
+            <span class="emoji">🎯</span>
+            <div class="title">Simples</div>
+            <div class="size">6x6</div>
+        </div>
+        <div class="preset-card" data-preset="maze">
+            <span class="emoji">🏰</span>
+            <div class="title">Labirinto</div>
+            <div class="size">8x8 com obstáculos</div>
+        </div>
+        <div class="preset-card" data-preset="spiral">
+            <span class="emoji">🌀</span>
+            <div class="title">Espiral</div>
+            <div class="size">7x7</div>
+        </div>
+    </div>
+
+    <div class="size-controls">
+        <label>📏 Linhas:</label>
+        <input type="number" id="rowsInput" min="3" max="12" value="6">
+        <label>📏 Colunas:</label>
+        <input type="number" id="colsInput" min="3" max="12" value="6">
+        <button class="btn-primary" id="resizeBtn">🔄 Redimensionar Grade</button>
+    </div>
+
+    <div class="grid-container">
+        <div id="grid" class="grid"></div>
+    </div>
+
+    <div class="legend">
+        <div class="legend-item"><div class="legend-color" style="background: #2ecc71;"></div><span>Início</span></div>
+        <div class="legend-item"><div class="legend-color" style="background: #f39c12;"></div><span>Destino</span></div>
+        <div class="legend-item"><div class="legend-color" style="background: #3498db;"></div><span>Caminho Mínimo</span></div>
+        <div class="legend-item"><div class="legend-color" style="background: #e74c3c;"></div><span>Obstáculo</span></div>
+        <div class="legend-item"><div class="legend-color" style="background: #2a3a4a;"></div><span>Célula Livre</span></div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-primary" id="calculateBtn">🔍 Encontrar Caminho Mínimo</button>
+        <button class="btn-clear" id="clearObstaclesBtn">🗑️ Limpar Obstáculos</button>
+        <button class="btn-reset" id="resetBtn">🔄 Reset Grade</button>
+        <button class="btn-info" id="infoBtn">ℹ️ Como Funciona</button>
+    </div>
+
+    <!-- Resultado -->
+    <div class="result-area" id="resultArea" style="display: none;">
+        <div class="result-value" id="resultValue">—</div>
+    </div>
+
+    <!-- Código do algoritmo -->
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Algoritmo de Caminho Mínimo em Grade (Programação Dinâmica)</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <!-- Histórico -->
+    <div class="history-area">
+        <div class="history-log" id="historyLog"></div>
+    </div>
+</div>
+
+<div class="footer">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional - Caminho Mínimo em Grade (Robótica e Navegação)</p>
+</div>
+
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>🗺️ Caminho Mínimo em Grade</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // CAMINHO MÍNIMO EM GRADE - ROBÓTICA E NAVEGAÇÃO
+    // Desenvolvido por Luciano Marafona | LEMM.pt
+    // ============================================================
+    
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    
+    // Estado global
+    let rows = 6;
+    let cols = 6;
+    let grid = [];
+    let start = { row: 0, col: 0 };
+    let end = { row: 5, col: 5 };
+    let historyEntries = [];
+    
+    // Presets
+    const presets = {
+        simple: {
+            rows: 6, cols: 6,
+            obstacles: [],
+            start: { row: 0, col: 0 },
+            end: { row: 5, col: 5 },
+            name: "Simples"
+        },
+        maze: {
+            rows: 8, cols: 8,
+            obstacles: [[1,1], [1,2], [1,3], [2,1], [3,1], [4,1], [4,2], [4,3], [5,3], [6,3], [6,4], [6,5], [5,5], [4,5]],
+            start: { row: 0, col: 0 },
+            end: { row: 7, col: 7 },
+            name: "Labirinto"
+        },
+        spiral: {
+            rows: 7, cols: 7,
+            obstacles: [[0,1], [0,2], [0,3], [0,4], [0,5], [1,5], [2,5], [3,5], [4,5], [5,5], [5,4], [5,3], [5,2], [5,1], [4,1], [3,1], [2,1], [2,2], [2,3], [3,3], [4,3]],
+            start: { row: 0, col: 0 },
+            end: { row: 6, col: 6 },
+            name: "Espiral"
+        }
+    };
+    
+    // ============================================================
+    // CONTEÚDO DO MODAL
+    // ============================================================
+    
+    function showInfoModal() {
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>🗺️ O que é o Problema do Caminho Mínimo em Grade?</h4>
+            <p>É um problema clássico de <strong>robótica e navegação</strong> onde um robô deve se mover do <strong>início</strong> (canto superior esquerdo) até o <strong>destino</strong> (canto inferior direito), movendo-se apenas para <strong>baixo ou para a direita</strong>, evitando obstáculos, minimizando o custo total.</p>
+            
+            <div class="formula" style="background:#f0f0f0; padding:0.5rem; border-radius:0.5rem; text-align:center; margin:1rem 0;">
+                <strong>📐 Relação de Recorrência:</strong><br>
+                dp[i][j] = grid[i][j] + min(dp[i-1][j], dp[i][j-1])<br>
+                Com casos base: dp[0][0] = grid[0][0]
+            </div>
+            
+            <h4>🤖 Regras de Movimento</h4>
+            <ul>
+                <li><strong>⬇️ Mover para baixo:</strong> (i+1, j)</li>
+                <li><strong>➡️ Mover para a direita:</strong> (i, j+1)</li>
+                <li>Cada movimento tem <strong>custo 1</strong> (ou peso da célula)</li>
+                <li>Obstáculos têm <strong>custo infinito</strong> (não podem ser atravessados)</li>
+            </ul>
+            
+            <h4>🎯 Aplicações Reais</h4>
+            <ul>
+                <li><strong>Robótica</strong> - Navegação de robôs em ambientes</li>
+                <li><strong>GPS</strong> - Rotas mais curtas em mapas</li>
+                <li><strong>Jogos</strong> - Movimento de personagens</li>
+                <li><strong>Logística</strong> - Otimização de rotas</li>
+                <li><strong>Jogos de tabuleiro</strong> - IA para movimentação</li>
+            </ul>
+            
+            <h4>⏱️ Complexidades</h4>
+            <table style="width:100%; margin:1rem 0; border-collapse:collapse;">
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;"><strong>Tempo:</strong></td><td style="padding:0.5rem; border-bottom:1px solid #eee;">O(rows × cols)</td></tr>
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;"><strong>Espaço:</strong></td><td style="padding:0.5rem; border-bottom:1px solid #eee;">O(rows × cols)</td></tr>
+            </table>
+            
+            <h4>🎨 Como usar esta ferramenta</h4>
+            <p>1. <strong>Clique nas células</strong> para adicionar/remover obstáculos<br>
+            2. <strong>Clique em "Início" e "Destino"</strong> nos botões abaixo para reposicionar<br>
+            3. <strong>Clique em "Encontrar Caminho Mínimo"</strong> para calcular a rota<br>
+            4. <strong>Veja o caminho</strong> destacado em azul</p>
+            
+            <h4>💡 Dica</h4>
+            <p>Experimente criar diferentes padrões de obstáculos e veja como o algoritmo encontra o caminho mais curto! O robô só pode mover para <strong>baixo ou direita</strong>, o que garante que nunca voltará para trás.</p>
+        `;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    function closeModal() {
+        document.getElementById('infoModal').classList.remove('active');
+    }
+    
+    document.getElementById('infoHeaderBtn').addEventListener('click', showInfoModal);
+    document.getElementById('infoBtn').addEventListener('click', showInfoModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) closeModal(); });
+    
+    // ============================================================
+    // FUNÇÕES DA GRADE
+    // ============================================================
+    
+    function initGrid(r, c, obstacles = []) {
+        const newGrid = Array(r).fill().map(() => Array(c).fill(0));
+        for (const [row, col] of obstacles) {
+            if (row < r && col < c) newGrid[row][col] = Infinity;
+        }
+        return newGrid;
+    }
+    
+    function renderGrid(path = []) {
+        const gridContainer = document.getElementById('grid');
+        const pathSet = new Set(path.map(p => `${p.row},${p.col}`));
+        
+        let html = `<div class="grid" style="grid-template-columns: repeat(${cols}, 1fr);">`;
+        
+        for (let i = 0; i < rows; i++) {
+            for (let j = 0; j < cols; j++) {
+                let cellClass = 'grid-cell';
+                let content = '';
+                
+                if (start.row === i && start.col === j) {
+                    cellClass += ' start';
+                    content = '🚀<div class="cost">Início</div>';
+                } else if (end.row === i && end.col === j) {
+                    cellClass += ' end';
+                    content = '🏁<div class="cost">Fim</div>';
+                } else if (grid[i][j] === Infinity) {
+                    cellClass += ' obstacle';
+                    content = '🚫';
+                } else if (pathSet.has(`${i},${j}`)) {
+                    cellClass += ' path';
+                    content = '●';
+                } else {
+                    content = `${grid[i][j] !== Infinity ? grid[i][j] : '∞'}`;
+                    if (grid[i][j] !== Infinity && grid[i][j] !== 0) {
+                        cellClass += ' value-cell';
+                    }
+                }
+                
+                html += `<div class="${cellClass}" onclick="toggleObstacle(${i}, ${j})">${content}</div>`;
+            }
+        }
+        
+        html += `</div>`;
+        gridContainer.innerHTML = html;
+    }
+    
+    window.toggleObstacle = function(row, col) {
+        if ((start.row === row && start.col === col) || (end.row === row && end.col === col)) {
+            addHistoryEntry(`⚠️ Não é possível colocar obstáculo no início ou destino`);
+            return;
+        }
+        
+        if (grid[row][col] === Infinity) {
+            grid[row][col] = 0;
+            addHistoryEntry(`🗑️ Obstáculo removido em (${row}, ${col})`);
+        } else {
+            grid[row][col] = Infinity;
+            addHistoryEntry(`🧱 Obstáculo adicionado em (${row}, ${col})`);
+        }
+        
+        renderGrid();
+    };
+    
+    // ============================================================
+    // ALGORITMO DE CAMINHO MÍNIMO (DP)
+    // ============================================================
+    
+    function findMinPath() {
+        const dp = Array(rows).fill().map(() => Array(cols).fill(Infinity));
+        const path = Array(rows).fill().map(() => Array(cols).fill(null));
+        
+        // Caso base: início
+        if (grid[start.row][start.col] !== Infinity) {
+            dp[start.row][start.col] = grid[start.row][start.col];
+        } else {
+            return { success: false, distance: Infinity, path: [] };
+        }
+        
+        // Preenche primeira linha
+        for (let j = start.col + 1; j <= end.col; j++) {
+            if (grid[start.row][j] !== Infinity && dp[start.row][j-1] !== Infinity) {
+                dp[start.row][j] = dp[start.row][j-1] + grid[start.row][j];
+                path[start.row][j] = { row: start.row, col: j-1 };
+            }
+        }
+        
+        // Preenche primeira coluna
+        for (let i = start.row + 1; i <= end.row; i++) {
+            if (grid[i][start.col] !== Infinity && dp[i-1][start.col] !== Infinity) {
+                dp[i][start.col] = dp[i-1][start.col] + grid[i][start.col];
+                path[i][start.col] = { row: i-1, col: start.col };
+            }
+        }
+        
+        // Preenche o resto da tabela
+        for (let i = start.row + 1; i <= end.row; i++) {
+            for (let j = start.col + 1; j <= end.col; j++) {
+                if (grid[i][j] !== Infinity) {
+                    const fromTop = dp[i-1][j];
+                    const fromLeft = dp[i][j-1];
+                    
+                    if (fromTop !== Infinity && fromLeft !== Infinity) {
+                        if (fromTop <= fromLeft) {
+                            dp[i][j] = fromTop + grid[i][j];
+                            path[i][j] = { row: i-1, col: j };
+                        } else {
+                            dp[i][j] = fromLeft + grid[i][j];
+                            path[i][j] = { row: i, col: j-1 };
+                        }
+                    } else if (fromTop !== Infinity) {
+                        dp[i][j] = fromTop + grid[i][j];
+                        path[i][j] = { row: i-1, col: j };
+                    } else if (fromLeft !== Infinity) {
+                        dp[i][j] = fromLeft + grid[i][j];
+                        path[i][j] = { row: i, col: j-1 };
+                    }
+                }
+            }
+        }
+        
+        // Reconstrói o caminho
+        const pathCells = [];
+        if (dp[end.row][end.col] !== Infinity) {
+            let current = { row: end.row, col: end.col };
+            pathCells.unshift(current);
+            
+            while (current.row !== start.row || current.col !== start.col) {
+                const prev = path[current.row][current.col];
+                if (!prev) break;
+                pathCells.unshift(prev);
+                current = prev;
+            }
+        }
+        
+        return { success: dp[end.row][end.col] !== Infinity, distance: dp[end.row][end.col], path: pathCells };
+    }
+    
+    function calculate() {
+        const startTime = performance.now();
+        const result = findMinPath();
+        const endTime = performance.now();
+        const timeMs = (endTime - startTime).toFixed(2);
+        
+        const resultArea = document.getElementById('resultArea');
+        const resultValue = document.getElementById('resultValue');
+        
+        resultArea.style.display = 'block';
+        
+        if (result.success) {
+            resultValue.innerHTML = `✅ Caminho encontrado! Distância: ${result.distance} passos | Tempo: ${timeMs}ms`;
+            addHistoryEntry(`✅ Caminho encontrado! Distância: ${result.distance} passos`);
+        } else {
+            resultValue.innerHTML = `❌ Não foi possível encontrar um caminho! Existem obstáculos bloqueando a rota.`;
+            addHistoryEntry(`❌ Não foi possível encontrar um caminho até o destino`);
+        }
+        
+        renderGrid(result.path);
+    }
+    
+    function resizeGrid() {
+        const newRows = parseInt(document.getElementById('rowsInput').value, 10);
+        const newCols = parseInt(document.getElementById('colsInput').value, 10);
+        
+        if (isNaN(newRows) || newRows < 3) rows = 3;
+        else if (newRows > 12) rows = 12;
+        else rows = newRows;
+        
+        if (isNaN(newCols) || newCols < 3) cols = 3;
+        else if (newCols > 12) cols = 12;
+        else cols = newCols;
+        
+        start = { row: 0, col: 0 };
+        end = { row: rows - 1, col: cols - 1 };
+        grid = initGrid(rows, cols);
+        
+        renderGrid();
+        addHistoryEntry(`🔄 Grade redimensionada para ${rows}x${cols}`);
+        document.getElementById('resultArea').style.display = 'none';
+    }
+    
+    function clearObstacles() {
+        grid = initGrid(rows, cols);
+        renderGrid();
+        addHistoryEntry(`🧹 Todos os obstáculos foram removidos`);
+        document.getElementById('resultArea').style.display = 'none';
+    }
+    
+    function resetGrid() {
+        grid = initGrid(rows, cols);
+        start = { row: 0, col: 0 };
+        end = { row: rows - 1, col: cols - 1 };
+        renderGrid();
+        addHistoryEntry(`🔄 Grade reiniciada para o padrão`);
+        document.getElementById('resultArea').style.display = 'none';
+    }
+    
+    function setPreset(presetName) {
+        const preset = presets[presetName];
+        if (preset) {
+            rows = preset.rows;
+            cols = preset.cols;
+            start = preset.start;
+            end = preset.end;
+            grid = initGrid(rows, cols, preset.obstacles);
+            
+            document.getElementById('rowsInput').value = rows;
+            document.getElementById('colsInput').value = cols;
+            
+            renderGrid();
+            addHistoryEntry(`🎯 Preset carregado: ${preset.name} - Grade ${rows}x${cols}`);
+            document.getElementById('resultArea').style.display = 'none';
+            
+            document.querySelectorAll('.preset-card').forEach(card => {
+                card.classList.remove('active');
+                if (card.dataset.preset === presetName) card.classList.add('active');
+            });
+        }
+    }
+    
+    function renderCode() {
+        const code = [
+            { line: "function minPathSum(grid, start, end) {", isComment: false },
+            { line: "    const rows = grid.length, cols = grid[0].length;", isComment: false },
+            { line: "    const dp = Array(rows).fill().map(() => Array(cols).fill(Infinity));", isComment: false },
+            { line: "    ", isComment: false },
+            { line: "    // Caso base: início", isComment: true },
+            { line: "    dp[start.row][start.col] = grid[start.row][start.col];", isComment: false },
+            { line: "    ", isComment: false },
+            { line: "    // Preenche primeira linha", isComment: true },
+            { line: "    for (let j = start.col + 1; j <= end.col; j++) {", isComment: false, isKeyword: true },
+            { line: "        dp[start.row][j] = dp[start.row][j-1] + grid[start.row][j];", isComment: false },
+            { line: "    }", isComment: false },
+            { line: "    ", isComment: false },
+            { line: "    // Preenche primeira coluna", isComment: true },
+            { line: "    for (let i = start.row + 1; i <= end.row; i++) {", isComment: false, isKeyword: true },
+            { line: "        dp[i][start.col] = dp[i-1][start.col] + grid[i][start.col];", isComment: false },
+            { line: "    }", isComment: false },
+            { line: "    ", isComment: false },
+            { line: "    // Preenche o resto da tabela", isComment: true },
+            { line: "    for (let i = start.row + 1; i <= end.row; i++) {", isComment: false, isKeyword: true },
+            { line: "        for (let j = start.col + 1; j <= end.col; j++) {", isComment: false, isKeyword: true },
+            { line: "            dp[i][j] = Math.min(dp[i-1][j], dp[i][j-1]) + grid[i][j];", isComment: false },
+            { line: "        }", isComment: false },
+            { line: "    }", isComment: false },
+            { line: "    ", isComment: false },
+            { line: "    return dp[end.row][end.col];", isComment: false },
+            { line: "}" }
+        ];
+        
+        let html = '';
+        for (const line of code) {
+            let formatted = line.line;
+            if (line.isComment) formatted = `<span class="comment">// ${escapeHtml(formatted)}</span>`;
+            else if (line.isKeyword) formatted = `<span class="keyword">${escapeHtml(formatted)}</span>`;
+            else formatted = escapeHtml(formatted);
+            html += `<div>${formatted}</div>`;
+        }
+        document.getElementById('codeContent').innerHTML = html;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT');
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 20) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    // ============================================================
+    // EVENT LISTENERS
+    // ============================================================
+    
+    document.getElementById('calculateBtn').addEventListener('click', calculate);
+    document.getElementById('resizeBtn').addEventListener('click', resizeGrid);
+    document.getElementById('clearObstaclesBtn').addEventListener('click', clearObstacles);
+    document.getElementById('resetBtn').addEventListener('click', resetGrid);
+    
+    document.querySelectorAll('.preset-card').forEach(card => {
+        card.addEventListener('click', () => setPreset(card.dataset.preset));
+    });
+    
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+    
+    renderCode();
+    grid = initGrid(rows, cols);
+    renderGrid();
+    addHistoryEntry("🗺️ Caminho Mínimo em Grade - Robótica e Navegação");
+    addHistoryEntry("📊 Clique nas células para adicionar obstáculos!");
+    addHistoryEntry("🎯 O robô só pode mover para baixo (↓) ou direita (→)");
+    addHistoryEntry("💡 Experimente os presets: Simples, Labirinto e Espiral!");
+</script>
+</body>
+</html>

@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Estratégia Gananciosa - Problema do Troco (Greedy Algorithm)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .app-container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* Cabeçalho do desenvolvedor */
+        .dev-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 1rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .dev-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .dev-header p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .info-header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .info-header-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.02);
+        }
+
+        /* Cabeçalho principal */
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .main-header p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        /* Cards de seleção */
+        .preset-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .preset-card {
+            flex: 1;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .preset-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .preset-card.active {
+            border-color: #2ecc71;
+            background: linear-gradient(135deg, rgba(46,204,113,0.2), rgba(39,174,96,0.2));
+        }
+
+        .preset-card .emoji {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .preset-card .title {
+            font-weight: bold;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .preset-card .coins {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.7);
+            margin-top: 0.3rem;
+        }
+
+        .preset-card .optimal {
+            font-size: 0.65rem;
+            color: #2ecc71;
+            margin-top: 0.2rem;
+        }
+
+        /* Área principal */
+        .content-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Visualização das moedas */
+        .coins-container {
+            background: #1e2a36;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .coins-title {
+            color: #a0a0c0;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .coins-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .coin-item {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-weight: bold;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .coin-item button {
+            background: rgba(255,255,255,0.3);
+            border: none;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .add-coin-area {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .add-coin-area input {
+            border: 2px solid #e0e0e0;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            width: 100px;
+            text-align: center;
+        }
+
+        .add-coin-btn {
+            background: #2ecc71;
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            cursor: pointer;
+        }
+
+        /* Visualização do processo */
+        .process-container {
+            background: #1e2a36;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .process-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .step {
+            background: rgba(255,255,255,0.1);
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            animation: fadeInStep 0.3s ease;
+        }
+
+        @keyframes fadeInStep {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .step-number {
+            background: #f39c12;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .step-description {
+            flex: 1;
+            color: white;
+            font-size: 0.85rem;
+        }
+
+        .step-coin {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Resultado */
+        .result-area {
+            background: linear-gradient(135deg, #1e2a36, #2a3a4a);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .result-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #f39c12;
+        }
+
+        .result-coins {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .result-coin {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            animation: bounce 0.3s ease;
+        }
+
+        @keyframes bounce {
+            0% { transform: scale(0.8); opacity: 0; }
+            80% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Painel de informações */
+        .info-panel {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+            justify-content: space-between;
+        }
+
+        .info-card {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 0.5rem;
+            border-radius: 0.8rem;
+            text-align: center;
+        }
+
+        .info-card label {
+            font-size: 0.7rem;
+            color: #7f8c8d;
+            display: block;
+        }
+
+        .info-card .value {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        /* Controles */
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.2rem;
+            border-radius: 2rem;
+            align-items: center;
+        }
+
+        .input-group input {
+            border: 2px solid #e0e0e0;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            width: 120px;
+            text-align: center;
+            outline: none;
+        }
+
+        button {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-reset {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-info {
+            background: #3498db;
+            color: white;
+        }
+
+        /* Código */
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-header span {
+            color: #a0a0c0;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+        }
+
+        .code-line {
+            color: #c0c0e0;
+            white-space: pre;
+            padding: 0.1rem 0;
+        }
+
+        .comment { color: #6a9955; }
+        .keyword { color: #569cd6; }
+
+        /* Histórico */
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        /* Rodapé */
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .footer p {
+            margin: 0.25rem 0;
+            font-size: 0.7rem;
+            color: #ffffff;
+            opacity: 0.8;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f39c12;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: #1a1a2e;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .modal-body {
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .modal-body h4 {
+            color: #f39c12;
+            margin-top: 1rem;
+        }
+
+        .comparison-table {
+            width: 100%;
+            margin: 1rem 0;
+            border-collapse: collapse;
+        }
+
+        .comparison-table td {
+            padding: 0.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        @media (max-width: 700px) {
+            .preset-card .title { font-size: 0.8rem; }
+            .step-description { font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dev-header">
+    <div>
+        <h3>🚀 Desenvolvido por Luciano Marafona | LEMM.pt</h3>
+        <p>Plataforma de Ensino de Estruturas de Dados e Algoritmos</p>
+    </div>
+    <button class="info-header-btn" id="infoHeaderBtn">ℹ️ Sobre Estratégia Gananciosa</button>
+</div>
+
+<div class="app-container">
+    <div class="main-header">
+        <h1>💰 Estratégia Gananciosa (Greedy) - Problema do Troco</h1>
+        <p>Escolha a melhor opção local em cada passo para chegar à solução global</p>
+    </div>
+
+    <!-- Cards de presets -->
+    <div class="preset-selector">
+        <div class="preset-card" data-preset="euro">
+            <span class="emoji">💶</span>
+            <div class="title">Moedas Euro</div>
+            <div class="coins">[1, 2, 5, 10, 20, 50]</div>
+            <div class="optimal">✅ Ótimo garantido</div>
+        </div>
+        <div class="preset-card" data-preset="custom1">
+            <span class="emoji">⚠️</span>
+            <div class="title">Exemplo Falho</div>
+            <div class="coins">[1, 6, 10]</div>
+            <div class="optimal">❌ Greedy falha</div>
+        </div>
+        <div class="preset-card" data-preset="custom2">
+            <span class="emoji">🪙</span>
+            <div class="title">Moedas USA</div>
+            <div class="coins">[1, 5, 10, 25]</div>
+            <div class="optimal">✅ Ótimo garantido</div>
+        </div>
+    </div>
+
+    <div class="content-area">
+        <!-- Moedas disponíveis -->
+        <div class="coins-container">
+            <div class="coins-title">🪙 Moedas Disponíveis</div>
+            <div class="coins-list" id="coinsList"></div>
+            <div class="add-coin-area">
+                <input type="number" id="newCoin" placeholder="Valor" min="1">
+                <button class="add-coin-btn" id="addCoinBtn">+ Adicionar Moeda</button>
+            </div>
+        </div>
+
+        <!-- Processo passo a passo -->
+        <div class="process-container">
+            <div class="coins-title">📋 Processo Ganancioso (Passo a Passo)</div>
+            <div class="process-steps" id="processSteps">
+                <div style="color: #a0a0c0; text-align: center;">Clique em "Calcular" para ver o processo</div>
+            </div>
+        </div>
+
+        <!-- Resultado -->
+        <div class="result-area">
+            <div class="result-value" id="resultValue">—</div>
+            <div class="result-coins" id="resultCoins"></div>
+        </div>
+
+        <!-- Painel de informações -->
+        <div class="info-panel">
+            <div class="info-card">
+                <label>🎯 Valor do Troco</label>
+                <div class="value" id="targetValue">0</div>
+            </div>
+            <div class="info-card">
+                <label>🪙 Total de Moedas</label>
+                <div class="value" id="totalCoins">0</div>
+            </div>
+            <div class="info-card">
+                <label>📊 Estratégia</label>
+                <div class="value">Gananciosa (Greedy)</div>
+            </div>
+            <div class="info-card">
+                <label>⚡ Complexidade</label>
+                <div class="value">O(M log M)</div>
+            </div>
+        </div>
+
+        <!-- Controles -->
+        <div class="controls">
+            <div class="input-group">
+                <label style="padding-left:0.5rem;">Troco:</label>
+                <input type="number" id="targetInput" min="0" max="500" value="13">
+                <button class="btn-primary" id="calculateBtn">🔍 Calcular Troco</button>
+            </div>
+            <button class="btn-reset" id="resetBtn">🔄 Reset</button>
+            <button class="btn-info" id="infoBtn">ℹ️ Como Funciona</button>
+        </div>
+    </div>
+
+    <!-- Código do algoritmo -->
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Algoritmo Ganancioso (Greedy) para o Troco</span>
+            <span>⚡ Escolhe sempre a maior moeda que cabe</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <!-- Histórico -->
+    <div class="history-area">
+        <div class="history-log" id="historyLog">
+            <div class="history-entry">🎓 Estratégia Gananciosa - Selecione um conjunto de moedas e calcule!</div>
+        </div>
+    </div>
+</div>
+
+<div class="footer">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional - Estratégia Gananciosa (Greedy): Problema do Troco</p>
+</div>
+
+<!-- Modal de informações -->
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>🎯 Estratégia Gananciosa (Greedy)</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // ESTRATÉGIA GANANCIOSA - PROBLEMA DO TROCO
+    // Desenvolvido por Luciano Marafona | LEMM.pt
+    // ============================================================
+    
+    // Ano dinâmico
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    
+    // Estado global
+    let coins = [1, 2, 5, 10, 20, 50];
+    let target = 13;
+    let historyEntries = [];
+    
+    // Presets
+    const presets = {
+        euro: { coins: [1, 2, 5, 10, 20, 50], name: "Moedas Euro", optimal: true },
+        custom1: { coins: [1, 6, 10], name: "Exemplo Falho", optimal: false },
+        custom2: { coins: [1, 5, 10, 25], name: "Moedas USA", optimal: true }
+    };
+    
+    // ============================================================
+    // CONTEÚDO DO MODAL
+    // ============================================================
+    
+    function showInfoModal() {
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>🎯 O que é a Estratégia Gananciosa?</h4>
+            <p>A <strong>Estratégia Gananciosa (Greedy)</strong> é uma técnica de otimização que, em cada passo, escolhe a <strong>melhor opção local</strong> disponível, esperando que isso leve à <strong>solução ótima global</strong>. É como tomar a decisão que parece melhor no momento, sem se preocupar com o futuro.</p>
+            
+            <h4>💰 Problema do Troco (Moedas)</h4>
+            <p>Dado um conjunto de moedas e um valor de troco, queremos usar o <strong>menor número possível de moedas</strong>. A estratégia gananciosa escolhe sempre a <strong>maior moeda que cabe</strong> no troco restante.</p>
+            
+            <div class="formula" style="background:#f0f0f0; padding:0.5rem; border-radius:0.5rem; text-align:center;">
+                <strong>📐 Algoritmo Greedy:</strong><br>
+                1. Ordenar moedas em ordem decrescente<br>
+                2. Para cada moeda, usar quantas couberem<br>
+                3. Atualizar o troco restante
+            </div>
+            
+            <h4>✅ Quando funciona? (Propriedades)</h4>
+            <p><strong>Propriedade da Escolha Gananciosa:</strong> A escolha local ótima leva à solução global ótima.<br>
+            <strong>Subestrutura Ótima:</strong> A solução ótima do problema contém soluções ótimas dos subproblemas.</p>
+            
+            <h4>📊 Comparação: Greedy vs Programação Dinâmica</h4>
+            <table class="comparison-table">
+                <tr><td style="background:#2ecc71; color:white; font-weight:bold;">✅ Greedy</td>
+                    <td>Mais rápido (O(n log n))</td>
+                    <td>Nem sempre funciona</td>
+                </tr>
+                <tr><td style="background:#3498db; color:white; font-weight:bold;">✅ Programação Dinâmica</td>
+                    <td>Sempre funciona</td>
+                    <td>Mais lento (O(n × M))</td>
+                </tr>
+            </table>
+            
+            <h4>⚠️ Quando o Greedy falha?</h4>
+            <p>No exemplo com moedas <strong>[1, 6, 10]</strong> e troco <strong>13</strong>:<br>
+            • <strong>Greedy:</strong> 10 + 1 + 1 + 1 = <span style="color:#e74c3c;">4 moedas</span><br>
+            • <strong>Ótimo:</strong> 6 + 6 + 1 = <span style="color:#2ecc71;">3 moedas</span><br>
+            A escolha gananciosa (pegar 10) foi localmente boa, mas globalmente ruim!</p>
+            
+            <h4>✅ Quando o Greedy funciona?</h4>
+            <p>Quando as moedas seguem o <strong>sistema canônico</strong> (ex: Euro: 1, 2, 5, 10, 20, 50). Neste caso, cada moeda é pelo menos o dobro da anterior, garantindo a otimalidade.</p>
+            
+            <h4>🎨 Como usar esta ferramenta</h4>
+            <p>1. <strong>Escolha um preset</strong> (Euro, Exemplo Falho, USA)<br>
+            2. <strong>Adicione ou remova moedas</strong> como desejar<br>
+            3. <strong>Digite um valor de troco</strong><br>
+            4. <strong>Veja o processo passo a passo</strong> das escolhas gananciosas<br>
+            5. <strong>Compare com a solução ótima</strong> (quando disponível)</p>
+            
+            <h4>💡 Dica</h4>
+            <p>Experimente o <strong>Exemplo Falho [1,6,10] com troco 13</strong> para ver onde a estratégia gananciosa não é ótima!</p>
+        `;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    function closeModal() {
+        document.getElementById('infoModal').classList.remove('active');
+    }
+    
+    // Eventos do modal
+    document.getElementById('infoHeaderBtn').addEventListener('click', showInfoModal);
+    document.getElementById('infoBtn').addEventListener('click', showInfoModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) closeModal(); });
+    
+    // ============================================================
+    // ALGORITMO GANANCIOSO
+    // ============================================================
+    
+    function greedyChange(coinsArr, amount) {
+        // Ordena moedas em ordem decrescente
+        const sortedCoins = [...coinsArr].sort((a, b) => b - a);
+        const steps = [];
+        let remaining = amount;
+        const result = {};
+        
+        for (const coin of sortedCoins) {
+            if (remaining >= coin) {
+                const count = Math.floor(remaining / coin);
+                result[coin] = count;
+                steps.push({
+                    coin: coin,
+                    count: count,
+                    remainingBefore: remaining,
+                    remainingAfter: remaining - (count * coin)
+                });
+                remaining -= count * coin;
+            }
+        }
+        
+        return { result, steps, success: remaining === 0 };
+    }
+    
+    // ============================================================
+    // FUNÇÕES DE RENDERIZAÇÃO
+    // ============================================================
+    
+    function renderCoinsList() {
+        const container = document.getElementById('coinsList');
+        const sortedCoins = [...coins].sort((a, b) => a - b);
+        
+        container.innerHTML = sortedCoins.map((coin, idx) => `
+            <div class="coin-item">
+                🪙 ${coin}
+                <button onclick="removeCoin(${idx})" title="Remover moeda">✖</button>
+            </div>
+        `).join('');
+        
+        if (coins.length === 0) {
+            container.innerHTML = '<span style="color: #999;">Nenhuma moeda adicionada</span>';
+        }
+    }
+    
+    window.removeCoin = function(idx) {
+        const sortedCoins = [...coins].sort((a, b) => a - b);
+        const valueToRemove = sortedCoins[idx];
+        coins = coins.filter(c => c !== valueToRemove);
+        if (coins.length === 0) coins = [1];
+        renderCoinsList();
+        calculate();
+    };
+    
+    function addCoin() {
+        const input = document.getElementById('newCoin');
+        const value = parseInt(input.value, 10);
+        if (isNaN(value) || value <= 0) {
+            addHistoryEntry("⚠️ Insira um valor válido para a moeda (≥ 1)");
+            return;
+        }
+        if (coins.includes(value)) {
+            addHistoryEntry("⚠️ Esta moeda já existe");
+            return;
+        }
+        coins.push(value);
+        renderCoinsList();
+        input.value = '';
+        calculate();
+    }
+    
+    function renderProcess(steps) {
+        const container = document.getElementById('processSteps');
+        
+        if (!steps || steps.length === 0) {
+            container.innerHTML = '<div style="color: #a0a0c0; text-align: center;">Nenhum passo registrado</div>';
+            return;
+        }
+        
+        let html = '';
+        steps.forEach((step, idx) => {
+            html += `
+                <div class="step">
+                    <div class="step-number">${idx + 1}</div>
+                    <div class="step-description">
+                        Pegar ${step.count} moeda(s) de ${step.coin}
+                        <span style="font-size:0.7rem; opacity:0.7;">
+                            (restava ${step.remainingBefore} → restam ${step.remainingAfter})
+                        </span>
+                    </div>
+                    <div class="step-coin">🪙 ${step.coin} × ${step.count}</div>
+                </div>
+            `;
+        });
+        
+        container.innerHTML = html;
+    }
+    
+    function renderResult(result, steps, success) {
+        const totalCoins = Object.values(result).reduce((a, b) => a + b, 0);
+        
+        document.getElementById('resultValue').innerHTML = success ? 
+            `${totalCoins} moeda(s)` : 
+            '❌ Não é possível formar este troco';
+        
+        document.getElementById('totalCoins').innerHTML = success ? totalCoins : '—';
+        document.getElementById('targetValue').innerHTML = target;
+        
+        const coinsContainer = document.getElementById('resultCoins');
+        if (success && Object.keys(result).length > 0) {
+            let html = '';
+            for (const [coin, count] of Object.entries(result)) {
+                for (let i = 0; i < count; i++) {
+                    html += `<div class="result-coin">🪙 ${coin}</div>`;
+                }
+            }
+            coinsContainer.innerHTML = html;
+        } else {
+            coinsContainer.innerHTML = '<span style="color: #e74c3c;">Não foi possível formar o troco</span>';
+        }
+        
+        renderProcess(steps);
+    }
+    
+    function renderCode() {
+        const code = [
+            { line: "function greedyChange(coins, amount) {", isComment: false },
+            { line: "    // Ordena moedas em ordem decrescente", isComment: true },
+            { line: "    const sorted = coins.sort((a, b) => b - a);", isComment: false },
+            { line: "    const result = {};", isComment: false },
+            { line: "    let remaining = amount;", isComment: false },
+            { line: "    ", isComment: false },
+            { line: "    for (const coin of sorted) {", isComment: false, isKeyword: true },
+            { line: "        if (remaining >= coin) {", isComment: false, isKeyword: true },
+            { line: "            const count = Math.floor(remaining / coin);", isComment: false },
+            { line: "            result[coin] = count;", isComment: false },
+            { line: "            remaining -= count * coin;", isComment: false },
+            { line: "        }", isComment: false },
+            { line: "    }", isComment: false },
+            { line: "    ", isComment: false },
+            { line: "    return { result, success: remaining === 0 };", isComment: false },
+            { line: "}" }
+        ];
+        
+        let html = '';
+        for (const line of code) {
+            let formatted = line.line;
+            if (line.isComment) formatted = `<span class="comment">// ${escapeHtml(formatted)}</span>`;
+            else if (line.isKeyword) formatted = `<span class="keyword">${escapeHtml(formatted)}</span>`;
+            else formatted = escapeHtml(formatted);
+            
+            html += `<div class="code-line">${formatted}</div>`;
+        }
+        
+        document.getElementById('codeContent').innerHTML = html;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT');
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 20) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    // ============================================================
+    // FUNÇÃO PRINCIPAL
+    // ============================================================
+    
+    function calculate() {
+        const targetInput = document.getElementById('targetInput');
+        const newTarget = parseInt(targetInput.value, 10);
+        
+        if (isNaN(newTarget) || newTarget < 0) {
+            addHistoryEntry("⚠️ Por favor, insira um valor de troco válido (≥ 0)");
+            return;
+        }
+        
+        target = newTarget;
+        
+        if (coins.length === 0) {
+            addHistoryEntry("⚠️ Adicione pelo menos uma moeda");
+            return;
+        }
+        
+        // Ordena moedas para exibição
+        const sortedCoins = [...coins].sort((a, b) => a - b);
+        
+        const startTime = performance.now();
+        const { result, steps, success } = greedyChange(coins, target);
+        const endTime = performance.now();
+        const timeMs = (endTime - startTime).toFixed(2);
+        
+        renderResult(result, steps, success);
+        
+        const totalCoins = Object.values(result).reduce((a, b) => a + b, 0);
+        addHistoryEntry(`📊 Troco ${target} com moedas [${sortedCoins.join(', ')}] → ${success ? totalCoins + ' moedas' : 'Impossível'} (${timeMs}ms)`);
+    }
+    
+    function reset() {
+        coins = [1, 2, 5, 10, 20, 50];
+        target = 13;
+        document.getElementById('targetInput').value = '13';
+        renderCoinsList();
+        calculate();
+        addHistoryEntry(`🔄 Valores reiniciados para o padrão (Moedas Euro)`);
+    }
+    
+    function setPreset(presetName) {
+        const preset = presets[presetName];
+        if (preset) {
+            coins = [...preset.coins];
+            renderCoinsList();
+            calculate();
+            addHistoryEntry(`🎯 Preset carregado: ${preset.name} - Moedas [${preset.coins.join(', ')}]`);
+            
+            // Atualiza cards ativos
+            document.querySelectorAll('.preset-card').forEach(card => {
+                card.classList.remove('active');
+                if (card.dataset.preset === presetName) card.classList.add('active');
+            });
+        }
+    }
+    
+    // ============================================================
+    // EVENT LISTENERS
+    // ============================================================
+    
+    document.getElementById('calculateBtn').addEventListener('click', calculate);
+    document.getElementById('resetBtn').addEventListener('click', reset);
+    document.getElementById('addCoinBtn').addEventListener('click', addCoin);
+    document.getElementById('newCoin').addEventListener('keypress', (e) => { if (e.key === 'Enter') addCoin(); });
+    document.getElementById('targetInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') calculate(); });
+    
+    document.querySelectorAll('.preset-card').forEach(card => {
+        card.addEventListener('click', () => setPreset(card.dataset.preset));
+    });
+    
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+    
+    renderCoinsList();
+    renderCode();
+    calculate();
+    addHistoryEntry("🎯 Selecione um preset ou crie seu próprio conjunto de moedas!");
+    addHistoryEntry("📚 A estratégia gananciosa escolhe sempre a maior moeda que cabe no troco.");
+    addHistoryEntry("⚠️ Nem sempre a escolha gananciosa é ótima! Teste o 'Exemplo Falho' com troco 13.");
+    addHistoryEntry("💶 Moedas Euro (1,2,5,10,20,50) garantem solução ótima com Greedy.");
+</script>
+</body>
+</html>

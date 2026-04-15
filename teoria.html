@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Teoria de Algoritmos - Catálogo Completo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 1rem;
+            min-height: 100vh;
+        }
+
+        .theory-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .dev-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 1rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .dev-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .dev-header p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            color: white;
+        }
+
+        .main-header p {
+            margin: 0.5rem 0 0;
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .quick-nav {
+            background: rgba(255,255,255,0.1);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.02);
+        }
+
+        .theory-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2c3e50;
+            border-left: 4px solid #f39c12;
+            padding-left: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-subtitle {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #e67e22;
+            margin: 1rem 0 0.5rem 0;
+        }
+
+        .formula {
+            background: #f8f9fa;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            text-align: center;
+            margin: 0.5rem 0;
+            border: 1px solid #e0e0e0;
+        }
+
+        .complexity-table {
+            width: 100%;
+            margin: 1rem 0;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .complexity-table th, .complexity-table td {
+            padding: 0.5rem;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .complexity-table th {
+            background: #2c3e50;
+            color: white;
+        }
+
+        .complexity-table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .code-block {
+            background: #1e1e2e;
+            color: #c0c0e0;
+            padding: 1rem;
+            border-radius: 0.8rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            overflow-x: auto;
+            margin: 0.5rem 0;
+        }
+
+        .note {
+            background: #fef9e8;
+            border-left: 4px solid #f39c12;
+            padding: 0.8rem;
+            margin: 0.5rem 0;
+            font-size: 0.85rem;
+        }
+
+        .warning {
+            background: #fdecea;
+            border-left: 4px solid #e74c3c;
+            padding: 0.8rem;
+            margin: 0.5rem 0;
+            font-size: 0.85rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .info-box {
+            background: #f8f9fa;
+            border-radius: 0.8rem;
+            padding: 1rem;
+        }
+
+        .info-box h4 {
+            color: #e67e22;
+            margin-bottom: 0.5rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 1rem;
+            font-size: 0.7rem;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        .badge-blue { background: #3498db; color: white; }
+        .badge-green { background: #2ecc71; color: white; }
+        .badge-orange { background: #e67e22; color: white; }
+        .badge-red { background: #e74c3c; color: white; }
+        .badge-purple { background: #9b59b6; color: white; }
+
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .footer p {
+            margin: 0.25rem 0;
+            font-size: 0.7rem;
+            color: #ffffff;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 700px) {
+            .complexity-table { font-size: 0.65rem; }
+            .card-title { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="theory-container">
+    <div class="dev-header">
+        <div>
+            <h3>🚀 Desenvolvido por Luciano Marafona | LEMM.pt</h3>
+            <p>Plataforma de Ensino de Estruturas de Dados e Algoritmos</p>
+        </div>
+    </div>
+
+    <div class="main-header">
+        <h1>📚 Teoria de Algoritmos - Catálogo Completo</h1>
+        <p>Ordenação | Estruturas de Dados | Grafos | Programação Dinâmica | IA | Investigação Operacional</p>
+    </div>
+
+    <div class="quick-nav">
+        <button class="nav-btn" onclick="scrollToSection('sorting')">📊 Ordenação</button>
+        <button class="nav-btn" onclick="scrollToSection('graphs')">🕸️ Grafos</button>
+        <button class="nav-btn" onclick="scrollToSection('dp')">🧠 Programação Dinâmica</button>
+        <button class="nav-btn" onclick="scrollToSection('greedy')">💰 Algoritmos Gulosos</button>
+        <button class="nav-btn" onclick="scrollToSection('search')">🔍 Busca em Grafos</button>
+        <button class="nav-btn" onclick="scrollToSection('trees')">🌳 Árvores</button>
+        <button class="nav-btn" onclick="scrollToSection('io')">📊 Investigação Operacional</button>
+        <button class="nav-btn" onclick="scrollToSection('ai')">🎮 IA e Jogos</button>
+        <button class="nav-btn" onclick="scrollToSection('numerical')">📐 Computação Numérica</button>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SEÇÃO 1: ALGORITMOS DE ORDENAÇÃO -->
+    <!-- ============================================================ -->
+    <div class="theory-card" id="sorting">
+        <div class="card-title">📊 Algoritmos de Ordenação</div>
+        
+        <div class="formula">
+            <strong>📐 Teorema do Limite Inferior:</strong> Qualquer algoritmo de ordenação baseado em comparações tem complexidade Ω(n log n) no pior caso.
+        </div>
+
+        <table class="complexity-table">
+            <thead>
+                <tr><th>Método</th><th>Pior</th><th>Médio</th><th>Melhor</th><th>Estável?</th><th>In-place?</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Insertion Sort</td><td>O(n²)</td><td>O(n²)</td><td>Ω(n)</td><td>✅</td><td>✅</td></tr>
+                <tr><td>Selection Sort</td><td>O(n²)</td><td>O(n²)</td><td>Ω(n²)</td><td>❌</td><td>✅</td></tr>
+                <tr><td>Bubble Sort</td><td>O(n²)</td><td>O(n²)</td><td>Ω(n)</td><td>✅</td><td>✅</td></tr>
+                <tr><td>Shellsort</td><td>O(n^(3/2))</td><td>—</td><td>Ω(n log n)</td><td>❌</td><td>✅</td></tr>
+                <tr><td>Merge Sort</td><td>O(n log n)</td><td>Θ(n log n)</td><td>Ω(n log n)</td><td>✅</td><td>❌</td></tr>
+                <tr><td>Quick Sort</td><td>O(n²)</td><td>Θ(n log n)</td><td>Ω(n log n)</td><td>❌</td><td>✅</td></tr>
+                <tr><td>Heap Sort</td><td>O(n log n)</td><td>Θ(n log n)</td><td>Ω(n log n)</td><td>❌</td><td>✅</td></tr>
+                <tr><td>Counting Sort</td><td>O(n+k)</td><td>Θ(n+k)</td><td>Ω(n+k)</td><td>✅</td><td>❌</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SEÇÃO 2: GRAFOS -->
+    <!-- ============================================================ -->
+    <div class="theory-card" id="graphs">
+        <div class="card-title">🕸️ Algoritmos em Grafos</div>
+
+        <div class="grid-3">
+            <div class="info-box">
+                <h4>🔍 Busca em Largura (BFS)</h4>
+                <p>Explora o grafo por níveis usando uma <strong>fila (Queue)</strong>. Encontra o caminho com menos arestas.</p>
+                <p><strong>Complexidade:</strong> O(V + E)</p>
+                <p><strong>Aplicação:</strong> Redes sociais, web crawling</p>
+            </div>
+            <div class="info-box">
+                <h4>⬇️ Busca em Profundidade (DFS)</h4>
+                <p>Explora até o fim usando uma <strong>pilha (Stack)</strong>. Útil para deteção de ciclos.</p>
+                <p><strong>Complexidade:</strong> O(V + E)</p>
+                <p><strong>Aplicação:</strong> Ordenação topológica, labirintos</p>
+            </div>
+            <div class="info-box">
+                <h4>💰 Dijkstra</h4>
+                <p>Encontra o caminho mais curto em grafos com <strong>pesos não negativos</strong>.</p>
+                <p><strong>Complexidade:</strong> O((V+E) log V)</p>
+                <p><strong>Aplicação:</strong> GPS, redes de computadores</p>
+            </div>
+            <div class="info-box">
+                <h4>✨ A* (A-Estrela)</h4>
+                <p>f(n) = g(n) + h(n). Usa <strong>heurística</strong> para guiar a busca.</p>
+                <p><strong>Completo e Ótimo</strong> (com heurística admissível)</p>
+                <p><strong>Aplicação:</strong> Jogos (pathfinding), robótica</p>
+            </div>
+            <div class="info-box">
+                <h4>💰 Greedy Best-First</h4>
+                <p>Expande o nó com menor h(n). <span class="badge badge-red">NÃO garante caminho mais curto</span></p>
+                <p><strong>Complexidade:</strong> O(b^d)</p>
+                <p><strong>Aplicação:</strong> Busca rápida, qualidade não prioritária</p>
+            </div>
+            <div class="info-box">
+                <h4>💰 Uniform Cost Search (UCS)</h4>
+                <p>Generalização da BFS para grafos com pesos. Expande o nó com menor g(n).</p>
+                <p><strong>Complexidade:</strong> O(b^(1+⌊C*/ε⌋))</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SEÇÃO 3: PROGRAMAÇÃO DINÂMICA -->
+    <!-- ============================================================ -->
+    <div class="theory-card" id="dp">
+        <div class="card-title">🧠 Programação Dinâmica</div>
+
+        <div class="formula">
+            <strong>📐 Princípio:</strong> Dividir o problema em subproblemas sobrepostos e guardar as soluções (memoização/tabulação).
+        </div>
+
+        <div class="grid-3">
+            <div class="info-box">
+                <h4>🔢 Sequência de Fibonacci</h4>
+                <p>F(n) = F(n-1) + F(n-2)</p>
+                <p><strong>Sem PD:</strong> O(2ⁿ) | <strong>Com PD:</strong> O(n)</p>
+                <p>Exemplo clássico de <strong>memoização</strong>.</p>
+            </div>
+            <div class="info-box">
+                <h4>💰 Problema do Troco (Coin Change)</h4>
+                <p>dp[i] = min(dp[i - coin] + 1)</p>
+                <p><strong>Complexidade:</strong> O(n × m)</p>
+                <p>Encontra o número mínimo de moedas.</p>
+            </div>
+            <div class="info-box">
+                <h4>🎒 Problema da Mochila (Knapsack)</h4>
+                <p>dp[i][w] = max(dp[i-1][w], valor[i] + dp[i-1][w - peso[i]])</p>
+                <p><strong>Complexidade:</strong> O(n × W)</p>
+            </div>
+            <div class="info-box">
+                <h4>🔤 Maior Subsequência Comum (LCS)</h4>
+                <p>dp[i][j] = dp[i-1][j-1] + 1 se X[i]==Y[j], senão max(dp[i-1][j], dp[i][j-1])</p>
+                <p><strong>Aplicação:</strong> Comparação de DNA, diff de arquivos</p>
+            </div>
+            <div class="info-box">
+                <h4>✏️ Distância de Edição (Levenshtein)</h4>
+                <p>dp[i][j] = min(dp[i-1][j]+1, dp[i][j-1]+1, dp[i-1][j-1]+custo)</p>
+                <p><strong>Aplicação:</strong> Corretores ortográficos, plágio</p>
+            </div>
+            <div class="info-box">
+                <h4>🗺️ Caminho Mínimo em Grade</h4>
+                <p>dp[i][j] = grid[i][j] + min(dp[i-1][j], dp[i][j-1])</p>
+                <p><strong>Aplicação:</strong> Robótica, navegação</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SEÇÃO 4: ALGORITMOS GULOSOS (GREEDY) -->
+    <!-- ============================================================ -->
+    <div class="theory-card" id="greedy">
+        <div class="card-title">💰 Algoritmos Gulosos (Greedy)</div>
+
+        <div class="grid-2">
+            <div class="info-box">
+                <h4>🎯 Problema do Troco (Greedy)</h4>
+                <p>Escolhe sempre a <strong>maior moeda</strong> que cabe no troco.</p>
+                <p><span class="badge badge-green">✅ Ótimo</span> para moedas canónicas (Euro: 1,2,5,10,20,50)</p>
+                <p><span class="badge badge-red">❌ Falha</span> para moedas [1,6,10] com troco 13</p>
+            </div>
+            <div class="info-box">
+                <h4>📊 Hill Climbing (Subida da Montanha)</h4>
+                <p>Algoritmo de otimização local. Em cada passo, move-se na direção que aumenta o valor.</p>
+                <p><span class="badge badge-red">⚠️</span> Pode ficar preso em máximos locais</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SEÇÃO 5: BUSCA EM GRAFOS -->
+    <!-- ============================================================ -->
+    <div class="theory-card" id="search">
+        <div class="card-title">🔍 Algoritmos de Busca em Grafos</div>
+
+        <div class="grid-2">
+            <div class="info-box">
+                <h4>🏔️ BFS (Busca em Largura)</h4>
+                <p><strong>Estrutura:</strong> Fila (Queue)</p>
+                <p><strong>Característica:</strong> Explora por níveis</p>
+                <p><strong>Completo:</strong> ✅ | <strong>Ótimo:</strong> ✅ (arestas com peso 1)</p>
+            </div>
+            <div class="info-box">
+                <h4>⬇️ DFS (Busca em Profundidade)</h4>
+                <p><strong>Estrutura:</strong> Pilha (Stack)</p>
+                <p><strong>Característica:</strong> Explora até o fim</p>
+                <p><strong>Completo:</strong> ❌ | <strong>Ótimo:</strong> ❌</p>
+            </div>
+            <div class="info-box">
+                <h4>💰 UCS (Uniform Cost Search)</h4>
+                <p><strong>Estrutura:</strong> Fila de Prioridade (min-heap)</p>
+                <p><strong>Característica:</strong> Considera custos</p>
+                <p><strong>Completo:</strong> ✅ | <strong>Ótimo:</strong> ✅</p>
+            </div>
+            <div class="info-box">
+                <h4>✨ A* (A-Estrela)</h4>
+                <p><strong>Fórmula:</strong> f(n) = g(n) + h(n)</p>
+                <p><strong>Característica:</strong> Usa heurística</p>
+                <p><strong>Completo:</strong> ✅ | <strong>Ótimo:</strong> ✅ (com h admissível)</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SEÇÃO 6: ÁRVORES -->
+    <!-- ============================================================ -->
+    <div class="theory-card" id="trees">
+        <div class="card-title">🌳 Árvores e Percursos</div>
+
+        <div class="grid-2">
+            <div class="info-box">
+                <h4>📋 Percursos em Árvores Binárias</h4>
+                <ul>
+                    <li><strong>Pré-ordem:</strong> Raiz → Esquerda → Direita</li>
+                    <li><strong>Em-ordem:</strong> Esquerda → Raiz → Direita</li>
+                    <li><strong>Pós-ordem:</strong> Esquerda → Direita → Raiz</li>
+                    <li><strong>Largura (BFS):</strong> Por níveis</li>
+                </ul>
+                <p><strong>Complexidade:</strong> O(n) tempo, O(h) espaço</p>
+            </div>
+            <div class="info-box">
+                <h4>⚖️ Árvores AVL (Autobalanceadas)</h4>
+                <p>Fator de balanceamento = altura(esq) - altura(dir) ∈ {-1, 0, 1}</p>
+                <p><strong>Rotações:</strong> LL, RR, LR, RL</p>
+                <p><strong>Complexidade:</strong> O(log n) para inserção/remoção/busca</p>
+            </div>
+            <div class="info-box">
+                <h4>🔴 Red-Black Trees</h4>
+                <p>Usadas em <strong>TreeMap</strong> (Java), <strong>std::map</strong> (C++)</p>
+                <p>Propriedades de coloração garantem balanceamento</p>
+            </div>
+            <div class="info-box">
+                <h4>🏔️ Binary Heap</h4>
+                <p>Árvore quase completa implementada em array.</p>
+                <p>Pai de arr[i] = arr[⌊(i-1)/2⌋] | Filhos = arr[2i+1], arr[2i+2]</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SEÇÃO 7: INVESTIGAÇÃO OPERACIONAL -->
+    <!-- ============================================================ -->
+    <div class="theory-card" id="io">
+        <div class="card-title">📊 Investigação Operacional</div>
+
+        <div class="grid-2">
+            <div class="info-box">
+                <h4>📐 Método Simplex</h4>
+                <p>Resolve problemas de <strong>Programação Linear</strong>.</p>
+                <p><strong>Forma padrão:</strong> Maximizar Z = cᵀx sujeito a Ax ≤ b, x ≥ 0</p>
+                <p><strong>Complexidade:</strong> O(2ⁿ) pior caso, O(n³) médio</p>
+                <p><strong>Aplicação:</strong> Planeamento de produção, logística, alocação de recursos</p>
+            </div>
+            <div class="info-box">
+                <h4>🔄 Algoritmos de Transporte</h4>
+                <p><strong>Northwest Corner, Vogel, MODI</strong></p>
+                <p>Minimizam custo de distribuição de produtos</p>
+            </div>
+            <div class="info-box">
+                <h4>🌲 Árvore Geradora Mínima (MST)</h4>
+                <p><strong>Kruskal:</strong> O(E log E) | <strong>Prim:</strong> O(E log V)</p>
+                <p>Aplicação: Redes de telecomunicações, estradas</p>
+            </div>
+            <div class="info-box">
+                <h4>🌊 Fluxo Máximo</h4>
+                <p><strong>Ford-Fulkerson:</strong> O(E·f) | <strong>Edmonds-Karp:</strong> O(V·E²)</p>
+                <p>Aplicação: Redes de água, tráfego, internet</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SEÇÃO 8: IA E JOGOS -->
+    <!-- ============================================================ -->
+    <div class="theory-card" id="ai">
+        <div class="card-title">🎮 Inteligência Artificial e Jogos</div>
+
+        <div class="grid-2">
+            <div class="info-box">
+                <h4>🎯 Minimax</h4>
+                <p>Algoritmo de decisão para jogos de dois jogadores (soma zero).</p>
+                <p><strong>MAX:</strong> maximiza valor | <strong>MIN:</strong> minimiza valor</p>
+                <p><strong>Complexidade:</strong> O(b^d)</p>
+                <p><strong>Aplicação:</strong> Jogo da Velha, Xadrez, Damas</p>
+            </div>
+            <div class="info-box">
+                <h4>⚡ Minimax com Poda Alfa-Beta</h4>
+                <p>Otimização que elimina ramos desnecessários.</p>
+                <p><strong>Complexidade:</strong> O(b^(d/2)) no melhor caso</p>
+                <p><strong>Benefício:</strong> Reduz drasticamente o número de nós avaliados</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SEÇÃO 9: COMPUTAÇÃO NUMÉRICA -->
+    <!-- ============================================================ -->
+    <div class="theory-card" id="numerical">
+        <div class="card-title">📐 Computação Numérica</div>
+
+        <div class="grid-2">
+            <div class="info-box">
+                <h4>📈 Método de Newton-Raphson</h4>
+                <p>Encontra raízes de funções reais.</p>
+                <div class="formula" style="font-size: 0.8rem;">xₙ₊₁ = xₙ - f(xₙ) / f'(xₙ)</div>
+                <p><strong>Convergência:</strong> Quadrática (número de dígitos corretos dobra)</p>
+                <p><strong>Aplicação:</strong> Engenharia, física, finanças</p>
+            </div>
+            <div class="info-box">
+                <h4>🐺 Modelo de Lotka-Volterra</h4>
+                <p>Sistema de EDOs para dinâmica predador-presa.</p>
+                <div class="formula" style="font-size: 0.7rem;">dx/dt = a·x - b·x·y | dy/dt = -c·y + d·x·y</div>
+                <p><strong>Método de Heun:</strong> Runge-Kutta 2ª ordem</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SEÇÃO 10: TABELAS DE DISPERSÃO -->
+    <!-- ============================================================ -->
+    <div class="theory-card" id="hashing">
+        <div class="card-title">🔑 Hashing - Tabelas de Dispersão</div>
+
+        <div class="formula">
+            <strong>📐 Hash function:</strong> h(k) = k mod m | <strong>Fator de carga:</strong> λ = n/m
+        </div>
+
+        <div class="grid-2">
+            <div class="info-box">
+                <h4>🔗 Chaining (Encadeamento)</h4>
+                <p>Cada slot contém uma lista. Inserção O(1), busca O(λ).</p>
+                <p><strong>Custo médio:</strong> ≈ λ/2 para busca com sucesso</p>
+            </div>
+            <div class="info-box">
+                <h4>📍 Open Addressing (Endereçamento Aberto)</h4>
+                <p>Linear Probing: O(1 + 1/(1-λ)²)</p>
+                <p>Double Hashing: O(1/(1-λ))</p>
+                <p><span class="badge badge-red">⚠️</span> Performance degrada quando λ → 1</p>
+            </div>
+        </div>
+
+        <div class="note">
+            💡 <strong>Birthday Problem:</strong> Primeira colisão esperada com ≈ √(πm/2) elementos.
+            Para m=365, primeira colisão com ≈ 24 elementos!
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SEÇÃO 11: RESUMO DAS COMPLEXIDADES -->
+    <!-- ============================================================ -->
+    <div class="theory-card">
+        <div class="card-title">📋 Resumo das Complexidades por Estrutura</div>
+
+        <table class="complexity-table">
+            <thead>
+                <tr><th>Estrutura</th><th>Busca</th><th>Inserção</th><th>Remoção</th><th>Observação</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Lista não ordenada</td><td>O(n)</td><td>O(1)</td><td>O(n)</td><td>—</td></tr>
+                <tr><td>Lista ordenada (array)</td><td>O(log n)</td><td>O(n)</td><td>O(n)</td><td>Busca binária</td></tr>
+                <tr><td>BST (não balanceada)</td><td>O(n) pior</td><td>O(n) pior</td><td>O(n) pior</td><td>Degenera para lista</td></tr>
+                <tr><td>AVL / Red-Black</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>Balanceada</td></tr>
+                <tr><td>Hash Table (chaining)</td><td>O(1) médio</td><td>O(1) médio</td><td>O(1) médio</td><td>λ constante</td></tr>
+                <tr><td>Hash Table (open addressing)</td><td>O(1/(1-λ)) médio</td><td>O(1/(1-λ)) médio</td><td>O(1/(1-λ)) médio</td><td>Clustering</td></tr>
+                <tr><td>Heap Binário</td><td>—</td><td>O(log n)</td><td>O(log n)</td><td>Extrai máximo</td></tr>
+                <tr><td>Fila (Queue)</td><td>—</td><td>O(1)</td><td>O(1)</td><td>FIFO</td></tr>
+                <tr><td>Pilha (Stack)</td><td>—</td><td>O(1)</td><td>O(1)</td><td>LIFO</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="footer">
+        <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+        <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 2.0</p>
+        <p>📚 Catálogo completo de algoritmos: Ordenação | Grafos | Programação Dinâmica | IA | Investigação Operacional</p>
+    </div>
+</div>
+
+<script>
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+    function scrollToSection(id) {
+        const element = document.getElementById(id);
+        if (element) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+      <!-- /* ============================================================
+        PROJETO: Estruturas de Dados e Algoritmos - Suite Educacional
+        AUTOR: Luciano Marafona
+        WEBSITE: LEMM.pt
+        LICENÇA: Uso educacional e demonstrativo
+        DESCRIÇÃO: Implementação visual do Binary Heap com passo a passo
+        ============================================================ */ -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Heap Binário (Max Heap | Min Heap) - Estrutura de Dados</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #1a472a 0%, #2d5a3b 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .footer {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border-radius: 1rem;
+    padding: 1rem;
+    text-align: center;
+    margin-top: 1rem;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .title-section h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .title-section p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .info-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .info-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.02);
+        }
+
+        /* Seletores de tipo de Heap */
+        .heap-selector {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .heap-btn {
+            flex: 1;
+            padding: 0.7rem;
+            border: none;
+            border-radius: 1rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: rgba(255,255,255,0.15);
+            color: white;
+        }
+
+        .heap-btn.active {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        /* Área de visualização da árvore */
+        .visualization-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+        }
+
+        .tree-container {
+            display: flex;
+            justify-content: center;
+            min-height: 400px;
+            background: #1e2a36;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            overflow-x: auto;
+        }
+
+        .tree-view {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: monospace;
+        }
+
+        .tree-level {
+            display: flex;
+            justify-content: center;
+            margin: 0.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .heap-node {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0.5rem;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .heap-node.root-node {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            box-shadow: 0 0 0 3px #f39c12;
+        }
+
+        /* Linhas de conexão entre nós (simplificadas) */
+        .tree-level {
+            position: relative;
+        }
+
+        /* Painel de informações */
+        .info-panel {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+            justify-content: space-between;
+        }
+
+        .info-card {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 0.5rem;
+            border-radius: 0.8rem;
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .info-card label {
+            font-size: 0.7rem;
+            color: #7f8c8d;
+            display: block;
+        }
+
+        .info-card .value {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        /* Controles */
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+            justify-content: center;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.2rem;
+            border-radius: 2rem;
+            align-items: center;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .input-group input {
+            border: 2px solid #e0e0e0;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            width: 100%;
+            text-align: center;
+            outline: none;
+        }
+
+        button {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #95a5a6;
+            color: white;
+        }
+
+        /* Área de código */
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-header span {
+            color: #a0a0c0;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+        }
+
+        .code-line {
+            color: #c0c0e0;
+            white-space: pre;
+            padding: 0.1rem 0;
+            transition: background 0.1s;
+        }
+
+        .code-line.highlight {
+            background: #3a3a5a;
+            border-left: 3px solid #f39c12;
+            padding-left: 0.5rem;
+            margin-left: -0.5rem;
+        }
+
+        /* Histórico */
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-title {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f39c12;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .complexity-table {
+            width: 100%;
+            margin: 1rem 0;
+            border-collapse: collapse;
+        }
+
+        .complexity-table td {
+            padding: 0.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        @media (max-width: 700px) {
+            .heap-node {
+                width: 40px;
+                height: 40px;
+                font-size: 0.85rem;
+                margin: 0.3rem;
+            }
+            .tree-container {
+                min-height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="main-header">
+        <div class="title-section">
+            <h1 id="structureName">🌳 Heap Binário (Max Heap)</h1>
+            <p id="structureBadge">Árvore Binária Quase Completa | Raiz = Maior elemento</p>
+        </div>
+        <button class="info-btn" id="infoModalBtn">ℹ️ Info Técnica</button>
+    </div>
+
+    <div class="heap-selector">
+        <button class="heap-btn active" data-type="max">📈 Max Heap (Maior na Raiz)</button>
+        <button class="heap-btn" data-type="min">📉 Min Heap (Menor na Raiz)</button>
+    </div>
+
+    <div class="visualization-area">
+        <div class="tree-container" id="treeContainer">
+            <div class="tree-view" id="treeView">
+                <div class="empty-message" style="color: white;">🌱 Heap vazio. Adicione elementos!</div>
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <div class="info-card">
+                <label>📏 Tamanho</label>
+                <div class="value" id="sizeValue">0</div>
+            </div>
+            <div class="info-card">
+                <label>🌳 Altura</label>
+                <div class="value" id="heightValue">0</div>
+            </div>
+            <div class="info-card">
+                <label>👑 Raiz</label>
+                <div class="value" id="rootValue">—</div>
+            </div>
+            <div class="info-card">
+                <label>⚙️ Tipo</label>
+                <div class="value" id="heapType">Max Heap</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="input-group">
+                <input type="text" id="valueInput" placeholder="valor (número)" maxlength="10">
+                <button class="btn-primary" id="insertBtn">➕ Inserir</button>
+            </div>
+            <button class="btn-danger" id="extractBtn">🗑️ Extrair Raiz</button>
+            <button class="btn-warning" id="resetBtn">🔄 Reset</button>
+        </div>
+    </div>
+
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Algoritmo do Heap</span>
+            <span>⚡ Linha em destaque = operação executada</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <div class="history-area">
+        <div class="history-title">📜 Passo a passo</div>
+        <div class="history-log" id="historyLog">
+            <div class="history-entry">🎓 Sistema pronto. Selecione o tipo de Heap e insira valores!</div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle">Heap Binário - Informações Técnicas</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // IMPLEMENTAÇÃO DO HEAP BINÁRIO (MAX HEAP e MIN HEAP)
+    // ============================================================
+    // Um Heap é uma árvore binária quase completa que satisfaz a
+    // propriedade de heap: em um Max Heap, o pai é sempre maior
+    // que os filhos; em um Min Heap, o pai é sempre menor.
+    // Implementação em array: 
+    // - Índice 0: raiz
+    // - Filho esquerdo: 2*i + 1
+    // - Filho direito: 2*i + 2
+    // - Pai: Math.floor((i-1)/2)
+    // ============================================================
+
+    class BinaryHeap {
+        constructor(type = 'max') {
+            this.heap = [];      // Array que armazena os elementos
+            this.type = type;    // 'max' ou 'min'
+        }
+
+        /**
+         * Retorna o tamanho atual do heap
+         */
+        size() {
+            return this.heap.length;
+        }
+
+        /**
+         * Verifica se o heap está vazio
+         */
+        isEmpty() {
+            return this.heap.length === 0;
+        }
+
+        /**
+         * Retorna a raiz do heap (maior elemento no Max Heap, menor no Min Heap)
+         */
+        peek() {
+            return this.isEmpty() ? null : this.heap[0];
+        }
+
+        /**
+         * Calcula a altura do heap baseado no número de elementos
+         * Altura = floor(log2(n))
+         */
+        getHeight() {
+            if (this.isEmpty()) return 0;
+            return Math.floor(Math.log2(this.size()));
+        }
+
+        /**
+         * Compara dois valores de acordo com o tipo de heap
+         * Retorna true se a deve ter prioridade sobre b
+         */
+        compare(a, b) {
+            if (this.type === 'max') {
+                return a > b;  // Max Heap: prioridade para maior valor
+            } else {
+                return a < b;  // Min Heap: prioridade para menor valor
+            }
+        }
+
+        /**
+         * Operação de subida (heapify up)
+         * Utilizada após inserção: sobe o elemento até sua posição correta
+         * Complexidade: O(log n)
+         */
+        heapifyUp(index) {
+            // Enquanto não chegamos à raiz
+            while (index > 0) {
+                const parentIndex = Math.floor((index - 1) / 2);
+                const currentValue = this.heap[index];
+                const parentValue = this.heap[parentIndex];
+                
+                // Se a propriedade do heap está satisfeita, paramos
+                if (this.compare(parentValue, currentValue)) {
+                    break;
+                }
+                
+                // Senão, troca com o pai e continua subindo
+                [this.heap[index], this.heap[parentIndex]] = [this.heap[parentIndex], this.heap[index]];
+                index = parentIndex;
+            }
+        }
+
+        /**
+         * Operação de descida (heapify down)
+         * Utilizada após extração da raiz: desce o elemento até sua posição correta
+         * Complexidade: O(log n)
+         */
+        heapifyDown(index) {
+            const n = this.size();
+            
+            while (true) {
+                let leftChild = 2 * index + 1;
+                let rightChild = 2 * index + 2;
+                let priorityIndex = index;
+                
+                // Verifica se o filho esquerdo tem prioridade sobre o atual
+                if (leftChild < n && !this.compare(this.heap[priorityIndex], this.heap[leftChild])) {
+                    priorityIndex = leftChild;
+                }
+                
+                // Verifica se o filho direito tem prioridade sobre o melhor atual
+                if (rightChild < n && !this.compare(this.heap[priorityIndex], this.heap[rightChild])) {
+                    priorityIndex = rightChild;
+                }
+                
+                // Se o índice de prioridade não mudou, a propriedade está satisfeita
+                if (priorityIndex === index) {
+                    break;
+                }
+                
+                // Troca com o elemento de maior prioridade e continua descendo
+                [this.heap[index], this.heap[priorityIndex]] = [this.heap[priorityIndex], this.heap[index]];
+                index = priorityIndex;
+            }
+        }
+
+        /**
+         * Insere um novo elemento no heap
+         * 1. Adiciona o elemento no final do array
+         * 2. Aplica heapify up para restaurar a propriedade
+         * Complexidade: O(log n)
+         */
+        insert(value) {
+            // Validação: apenas números
+            if (typeof value !== 'number' || isNaN(value)) {
+                return false;
+            }
+            
+            this.heap.push(value);
+            this.heapifyUp(this.size() - 1);
+            return true;
+        }
+
+        /**
+         * Extrai a raiz do heap (maior no Max Heap, menor no Min Heap)
+         * 1. Guarda o valor da raiz
+         * 2. Move o último elemento para a raiz
+         * 3. Remove o último elemento
+         * 4. Aplica heapify down para restaurar a propriedade
+         * Complexidade: O(log n)
+         */
+        extract() {
+            if (this.isEmpty()) return null;
+            
+            const root = this.heap[0];
+            const last = this.heap.pop();
+            
+            if (!this.isEmpty()) {
+                this.heap[0] = last;
+                this.heapifyDown(0);
+            }
+            
+            return root;
+        }
+
+        /**
+         * Obtém todos os elementos do heap (para visualização)
+         */
+        getAll() {
+            return [...this.heap];
+        }
+
+        /**
+         * Limpa completamente o heap
+         */
+        reset() {
+            this.heap = [];
+        }
+
+        /**
+         * Retorna o tipo de heap como string
+         */
+        getType() {
+            return this.type === 'max' ? 'Max Heap' : 'Min Heap';
+        }
+
+        /**
+         * Retorna informações técnicas para o modal
+         */
+        getTechInfo() {
+            return {
+                name: this.getType(),
+                principle: this.type === 'max' ? 
+                    'Max Heap: Cada nó pai é MAIOR ou IGUAL que seus filhos' : 
+                    'Min Heap: Cada nó pai é MENOR ou IGUAL que seus filhos',
+                implementation: 'Array Linear (Árvore Binária Quase Completa)',
+                properties: {
+                    rootIndex: '0',
+                    parent: 'Math.floor((i-1)/2)',
+                    leftChild: '2*i + 1',
+                    rightChild: '2*i + 2'
+                },
+                complexities: {
+                    insert: 'O(log n)',
+                    extract: 'O(log n)',
+                    peek: 'O(1)',
+                    size: 'O(1)',
+                    heapifyUp: 'O(log n)',
+                    heapifyDown: 'O(log n)'
+                },
+                description: `O Heap é uma árvore binária quase completa implementada em array. 
+                Altura do heap ≈ log₂(n), garantindo operações eficientes. 
+                Todos os níveis estão preenchidos exceto possivelmente o último, que é preenchido da esquerda para a direita.`
+            };
+        }
+
+        /**
+         * Retorna o código para exibição com destaque
+         */
+        getCodeSnippet(operation) {
+            const maxCode = {
+                insert: [
+                    { line: "insert(value) {", highlight: false },
+                    { line: "    this.heap.push(value);", highlight: true },
+                    { line: "    this.heapifyUp(this.size() - 1);", highlight: false },
+                    { line: "    return true;", highlight: false },
+                    { line: "}" }
+                ],
+                extract: [
+                    { line: "extract() {", highlight: false },
+                    { line: "    if (this.isEmpty()) return null;", highlight: false },
+                    { line: "    const root = this.heap[0];", highlight: true },
+                    { line: "    const last = this.heap.pop();", highlight: false },
+                    { line: "    if (!this.isEmpty()) {", highlight: false },
+                    { line: "        this.heap[0] = last;", highlight: false },
+                    { line: "        this.heapifyDown(0);", highlight: false },
+                    { line: "    }", highlight: false },
+                    { line: "    return root;", highlight: false },
+                    { line: "}" }
+                ],
+                heapifyUp: [
+                    { line: "heapifyUp(index) {", highlight: false },
+                    { line: "    while (index > 0) {", highlight: false },
+                    { line: "        const parent = Math.floor((index - 1) / 2);", highlight: false },
+                    { line: "        if (this.compare(this.heap[parent], this.heap[index])) break;", highlight: true },
+                    { line: "        [this.heap[index], this.heap[parent]] = [this.heap[parent], this.heap[index]];", highlight: false },
+                    { line: "        index = parent;", highlight: false },
+                    { line: "    }", highlight: false },
+                    { line: "}" }
+                ],
+                heapifyDown: [
+                    { line: "heapifyDown(index) {", highlight: false },
+                    { line: "    while (true) {", highlight: false },
+                    { line: "        let left = 2*index+1, right = 2*index+2, priority = index;", highlight: false },
+                    { line: "        if (left < n && !this.compare(this.heap[priority], this.heap[left])) priority = left;", highlight: true },
+                    { line: "        if (right < n && !this.compare(this.heap[priority], this.heap[right])) priority = right;", highlight: false },
+                    { line: "        if (priority === index) break;", highlight: false },
+                    { line: "        [this.heap[index], this.heap[priority]] = [this.heap[priority], this.heap[index]];", highlight: false },
+                    { line: "        index = priority;", highlight: false },
+                    { line: "    }", highlight: false },
+                    { line: "}" }
+                ]
+            };
+            
+            const minCode = {
+                insert: [
+                    { line: "insert(value) {", highlight: false },
+                    { line: "    this.heap.push(value);", highlight: true },
+                    { line: "    this.heapifyUp(this.size() - 1);", highlight: false },
+                    { line: "    return true;", highlight: false },
+                    { line: "}" }
+                ],
+                extract: [
+                    { line: "extract() {", highlight: false },
+                    { line: "    if (this.isEmpty()) return null;", highlight: false },
+                    { line: "    const root = this.heap[0];", highlight: true },
+                    { line: "    const last = this.heap.pop();", highlight: false },
+                    { line: "    if (!this.isEmpty()) {", highlight: false },
+                    { line: "        this.heap[0] = last;", highlight: false },
+                    { line: "        this.heapifyDown(0);", highlight: false },
+                    { line: "    }", highlight: false },
+                    { line: "    return root;", highlight: false },
+                    { line: "}" }
+                ],
+                heapifyUp: [
+                    { line: "heapifyUp(index) {", highlight: false },
+                    { line: "    while (index > 0) {", highlight: false },
+                    { line: "        const parent = Math.floor((index - 1) / 2);", highlight: false },
+                    { line: "        if (this.compare(this.heap[parent], this.heap[index])) break;", highlight: true },
+                    { line: "        [this.heap[index], this.heap[parent]] = [this.heap[parent], this.heap[index]];", highlight: false },
+                    { line: "        index = parent;", highlight: false },
+                    { line: "    }", highlight: false },
+                    { line: "}" }
+                ],
+                heapifyDown: [
+                    { line: "heapifyDown(index) {", highlight: false },
+                    { line: "    while (true) {", highlight: false },
+                    { line: "        let left = 2*index+1, right = 2*index+2, priority = index;", highlight: false },
+                    { line: "        if (left < n && !this.compare(this.heap[priority], this.heap[left])) priority = left;", highlight: true },
+                    { line: "        if (right < n && !this.compare(this.heap[priority], this.heap[right])) priority = right;", highlight: false },
+                    { line: "        if (priority === index) break;", highlight: false },
+                    { line: "        [this.heap[index], this.heap[priority]] = [this.heap[priority], this.heap[index]];", highlight: false },
+                    { line: "        index = priority;", highlight: false },
+                    { line: "    }", highlight: false },
+                    { line: "}" }
+                ]
+            };
+            
+            const codeSet = this.type === 'max' ? maxCode : minCode;
+            
+            if (operation === 'insert') return codeSet.insert;
+            if (operation === 'extract') return codeSet.extract;
+            if (operation === 'heapifyUp') return codeSet.heapifyUp;
+            if (operation === 'heapifyDown') return codeSet.heapifyDown;
+            
+            // Default: mostrar métodos principais
+            return [
+                { line: "// ===== INSERIR =====", highlight: false },
+                ...codeSet.insert.map(l => ({ ...l, highlight: false })),
+                { line: "", highlight: false },
+                { line: "// ===== EXTRAIR RAÍZ =====", highlight: false },
+                ...codeSet.extract.map(l => ({ ...l, highlight: false }))
+            ];
+        }
+    }
+
+    // ============================================================
+    // GERENCIADOR DA INTERFACE
+    // ============================================================
+    
+    let heap = null;
+    let currentType = 'max';
+    let historyEntries = [];
+    
+    function initHeap(type) {
+        heap = new BinaryHeap(type);
+        currentType = type;
+        updateUI();
+        updateCodeDisplay(null);
+        addHistoryEntry(`🔄 Heap alterado para ${type === 'max' ? 'Max Heap' : 'Min Heap'}`);
+        addHistoryEntry(`📊 ${type === 'max' ? 'Maior elemento na raiz' : 'Menor elemento na raiz'}`);
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 20) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    function updateCodeDisplay(operation) {
+        const codeLines = heap.getCodeSnippet(operation);
+        const codeHtml = codeLines.map(line => 
+            `<div class="code-line ${line.highlight ? 'highlight' : ''}">${escapeHtml(line.line)}</div>`
+        ).join('');
+        document.getElementById('codeContent').innerHTML = codeHtml;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    /**
+     * Renderiza a árvore visualmente baseada no array do heap
+     */
+    function renderTree() {
+        const elements = heap.getAll();
+        const container = document.getElementById('treeView');
+        
+        if (elements.length === 0) {
+            container.innerHTML = '<div class="empty-message" style="color: white;">🌱 Heap vazio. Adicione elementos!</div>';
+            return;
+        }
+        
+        // Calcula a altura para organizar os níveis
+        const height = heap.getHeight();
+        let html = '<div class="tree-view">';
+        
+        // Função recursiva para construir a árvore
+        function buildLevels(startIndex, level, maxLevel) {
+            if (level > maxLevel || startIndex >= elements.length) return '';
+            
+            const currentValue = elements[startIndex];
+            const leftIndex = 2 * startIndex + 1;
+            const rightIndex = 2 * startIndex + 2;
+            
+            return `
+                <div class="tree-level" style="justify-content: center;">
+                    <div class="heap-node ${startIndex === 0 ? 'root-node' : ''}">${currentValue}</div>
+                </div>
+                ${level < maxLevel ? buildLevels(leftIndex, level + 1, maxLevel) + buildLevels(rightIndex, level + 1, maxLevel) : ''}
+            `;
+        }
+        
+        // Exibe a árvore de forma simplificada mas visualmente clara
+        html += '<div style="display: flex; flex-direction: column; align-items: center;">';
+        
+        // Nível por nível
+        let index = 0;
+        let level = 0;
+        while (index < elements.length) {
+            const levelSize = Math.pow(2, level);
+            html += '<div class="tree-level" style="justify-content: center;">';
+            
+            for (let i = 0; i < levelSize && index < elements.length; i++) {
+                const isRoot = index === 0;
+                html += `<div class="heap-node ${isRoot ? 'root-node' : ''}">${elements[index]}</div>`;
+                index++;
+            }
+            html += '</div>';
+            level++;
+        }
+        
+        html += '</div></div>';
+        container.innerHTML = html;
+    }
+    
+    function updateUI() {
+        if (!heap) return;
+        
+        const size = heap.size();
+        const isEmpty = heap.isEmpty();
+        const root = heap.peek();
+        const height = heap.getHeight();
+        
+        document.getElementById('sizeValue').innerText = size;
+        document.getElementById('heightValue').innerText = height;
+        document.getElementById('rootValue').innerText = root !== null ? root : '—';
+        document.getElementById('heapType').innerText = heap.getType();
+        
+        document.getElementById('structureName').innerHTML = heap.getType() === 'Max Heap' ? '🌳 Heap Binário (Max Heap)' : '🌳 Heap Binário (Min Heap)';
+        document.getElementById('structureBadge').innerHTML = heap.getType() === 'Max Heap' ? 
+            'Árvore Binária Quase Completa | Raiz = Maior elemento' : 
+            'Árvore Binária Quase Completa | Raiz = Menor elemento';
+        
+        renderTree();
+    }
+    
+    function handleInsert() {
+        const input = document.getElementById('valueInput');
+        let value = input.value.trim();
+        
+        if (value === "") {
+            addHistoryEntry("⚠️ Digite um valor numérico");
+            return;
+        }
+        
+        let numValue = Number(value);
+        if (isNaN(numValue)) {
+            addHistoryEntry(`⚠️ "${value}" não é um número válido`);
+            return;
+        }
+        
+        updateCodeDisplay('insert');
+        
+        const success = heap.insert(numValue);
+        if (success) {
+            addHistoryEntry(`✅ Inserido ${numValue} no heap`);
+            input.value = '';
+            input.focus();
+            updateUI();
+            setTimeout(() => updateCodeDisplay(null), 800);
+        }
+    }
+    
+    function handleExtract() {
+        if (heap.isEmpty()) {
+            addHistoryEntry(`⚠️ Heap vazio, não é possível extrair`);
+            return;
+        }
+        
+        updateCodeDisplay('extract');
+        
+        const extracted = heap.extract();
+        addHistoryEntry(`🗑️ Extraído ${extracted} da raiz`);
+        
+        if (!heap.isEmpty()) {
+            addHistoryEntry(`📌 Nova raiz: ${heap.peek()}`);
+        } else {
+            addHistoryEntry(`✨ Heap ficou vazio`);
+        }
+        
+        updateUI();
+        setTimeout(() => updateCodeDisplay(null), 800);
+    }
+    
+    function handleReset() {
+        heap.reset();
+        addHistoryEntry(`🔄 Heap reiniciado`);
+        updateUI();
+        updateCodeDisplay(null);
+    }
+    
+    function showTechInfo() {
+        const info = heap.getTechInfo();
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>📌 ${info.name}</h4>
+            <p><strong>Princípio:</strong> ${info.principle}</p>
+            <p><strong>Implementação:</strong> ${info.implementation}</p>
+            <p><strong>Descrição:</strong> ${info.description}</p>
+            
+            <h5>📍 Relações no Array:</h5>
+            <table class="complexity-table">
+                <tr><td><strong>Raiz:</strong></td><td>índice ${info.properties.rootIndex}</td></tr>
+                <tr><td><strong>Pai de ar[i]:</strong></td><td>${info.properties.parent}</td></tr>
+                <tr><td><strong>Filho esquerdo de ar[i]:</strong></td><td>${info.properties.leftChild}</td></tr>
+                <tr><td><strong>Filho direito de ar[i]:</strong></td><td>${info.properties.rightChild}</td></tr>
+            </table>
+            
+            <h5>⏱️ Complexidades:</h5>
+            <table class="complexity-table">
+                <tr><td><strong>🔹 Inserir:</strong></td><td>${info.complexities.insert}</td></tr>
+                <tr><td><strong>🔸 Extrair Raiz:</strong></td><td>${info.complexities.extract}</td></tr>
+                <tr><td><strong>👀 Consultar Raiz:</strong> </td><td>${info.complexities.peek} </td></tr>
+                <tr><td><strong>📏 Tamanho:</strong> </td><td>${info.complexities.size} </td></tr>
+                <tr><td><strong>⬆️ Heapify Up:</strong> </td><td>${info.complexities.heapifyUp} </td></tr>
+                <tr><td><strong>⬇️ Heapify Down:</strong> </td><td>${info.complexities.heapifyDown} </td></tr>
+            </table>
+            
+            <h5>📐 Relação Altura x Nº Elementos:</h5>
+            <p>Altura do heap ≈ ⌊log₂(n)⌋, onde n é o número de elementos.<br>
+            Isso garante que operações como inserção e extração sejam O(log n).</p>
+        `;
+        document.getElementById('modalTitle').innerHTML = info.name;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    // Event Listeners
+    document.getElementById('insertBtn').addEventListener('click', handleInsert);
+    document.getElementById('extractBtn').addEventListener('click', handleExtract);
+    document.getElementById('resetBtn').addEventListener('click', handleReset);
+    document.getElementById('valueInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') handleInsert(); });
+    document.getElementById('infoModalBtn').addEventListener('click', showTechInfo);
+    document.getElementById('closeModalBtn').addEventListener('click', () => document.getElementById('infoModal').classList.remove('active'));
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) document.getElementById('infoModal').classList.remove('active'); });
+    
+    document.querySelectorAll('.heap-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.heap-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            initHeap(btn.dataset.type);
+        });
+    });
+    
+    // Inicializar
+    initHeap('max');
+    addHistoryEntry("🎯 Clique nos botões para executar operações. O código em destaque mostra o algoritmo em ação!");
+    addHistoryEntry("📚 Propriedade: Em Max Heap, pais são maiores que filhos. Em Min Heap, pais são menores.");
+</script>
+<!-- ============================================================
+     RODAPÉ COM COPYRIGHT (Ano Dinâmico e Letras Brancas)
+     ============================================================ -->
+<div class="footer" style="color:white">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional de Estruturas de Dados e Algoritmos</p>
+</div>
+
+<script>
+    // ============================================================
+    // ANO DINÂMICO PARA O COPYRIGHT
+    // ============================================================
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

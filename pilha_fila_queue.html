@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
+      <!-- /* ============================================================
+        PROJETO: Estruturas de Dados e Algoritmos - Suite Educacional
+        AUTOR: Luciano Marafona
+        WEBSITE: LEMM.pt
+        LICENÇA: Uso educacional e demonstrativo
+        DESCRIÇÃO: Implementação visual de estruturas queue, pilha e fila com passo a passo
+        ============================================================ */ -->
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Estruturas de Dados: Fila | Pilha | Fila Circular</title>
@@ -16,6 +24,14 @@
             min-height: 100vh;
             padding: 1rem;
         }
+        .footer {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border-radius: 1rem;
+    padding: 1rem;
+    text-align: center;
+    margin-top: 1rem;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
 
         .app-container {
             max-width: 1200px;
@@ -980,6 +996,21 @@
     
     initStructure('queue');
     addHistoryEntry("🎯 Clique nos botões para executar operações. O código em destaque mostra o algoritmo em ação!");
+</script>
+<!-- ============================================================
+     RODAPÉ COM COPYRIGHT (Ano Dinâmico e Letras Brancas)
+     ============================================================ -->
+<div class="footer" style="color:white">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional de Estruturas de Dados e Algoritmos</p>
+</div>
+
+<script>
+    // ============================================================
+    // ANO DINÂMICO PARA O COPYRIGHT
+    // ============================================================
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
 </script>
 </body>
 </html>

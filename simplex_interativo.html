@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Simplex Interativo - Crie seu Problema de Otimização</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .dev-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 1rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .dev-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .dev-header p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .info-header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .main-header p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .formula {
+            background: rgba(0,0,0,0.3);
+            padding: 0.5rem;
+            border-radius: 1rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            font-family: monospace;
+            font-size: 1rem;
+            color: #f39c12;
+        }
+
+        /* Configuração do problema */
+        .problem-config {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .config-section {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 1rem;
+        }
+
+        .config-title {
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #2c3e50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .var-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .var-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .var-badge button {
+            background: rgba(255,255,255,0.3);
+            border: none;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            font-size: 0.7rem;
+        }
+
+        .add-var {
+            background: #2ecc71;
+            border: none;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .constraint-item {
+            background: white;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            border-radius: 0.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .constraint-coeff {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .constraint-coeff input {
+            width: 70px;
+            padding: 0.3rem;
+            border: 1px solid #ddd;
+            border-radius: 0.3rem;
+            text-align: center;
+        }
+
+        .delete-constraint {
+            background: #e74c3c;
+            border: none;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            font-size: 0.7rem;
+        }
+
+        .result-area {
+            background: linear-gradient(135deg, #1e2a36, #2a3a4a);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .result-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #f39c12;
+        }
+
+        .solution-vars {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        .var-item {
+            background: rgba(255,255,255,0.1);
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+            color: white;
+        }
+
+        .iterations-table {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .iterations-table table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.7rem;
+        }
+
+        .iterations-table th, .iterations-table td {
+            padding: 0.4rem;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .iterations-table th {
+            background: #2c3e50;
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        button {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-reset {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-info {
+            background: #667eea;
+            color: white;
+        }
+
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.7rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+            color: #c0c0e0;
+        }
+
+        .comment { color: #6a9955; }
+        .keyword { color: #569cd6; }
+
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .footer p {
+            margin: 0.25rem 0;
+            font-size: 0.7rem;
+            color: #ffffff;
+            opacity: 0.8;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #f39c12;
+            padding-bottom: 0.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .preset-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .preset-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            font-size: 0.75rem;
+            padding: 0.3rem 0.8rem;
+        }
+
+        @media (max-width: 700px) {
+            .constraint-coeff input { width: 50px; font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dev-header">
+    <div>
+        <h3>🚀 Desenvolvido por Luciano Marafona | LEMM.pt</h3>
+        <p>Plataforma de Ensino de Estruturas de Dados e Algoritmos</p>
+    </div>
+    <button class="info-header-btn" id="infoHeaderBtn">ℹ️ Sobre Simplex</button>
+</div>
+
+<div class="app-container">
+    <div class="main-header">
+        <h1>📊 Simplex Interativo - Crie seu Problema</h1>
+        <p>Defina variáveis, função objetivo e restrições para resolver problemas de otimização linear</p>
+    </div>
+
+    <div class="formula">
+        📐 Maximizar Z = c₁x₁ + c₂x₂ + ... | Sujeito a Ax ≤ b, x ≥ 0
+    </div>
+
+    <div class="problem-config">
+        <div class="config-section">
+            <div class="config-title">
+                <span>📌 Variáveis de Decisão</span>
+                <button class="add-var" id="addVarBtn">+ Adicionar Variável</button>
+            </div>
+            <div class="var-list" id="varList"></div>
+        </div>
+
+        <div class="config-section">
+            <div class="config-title">
+                <span>🎯 Função Objetivo (Maximizar)</span>
+                <div id="objectiveDisplay" style="font-family: monospace;">Z = </div>
+            </div>
+            <div class="var-list" id="objectiveCoeffs"></div>
+        </div>
+
+        <div class="config-section">
+            <div class="config-title">
+                <span>🔒 Restrições (Ax ≤ b)</span>
+                <button class="add-var" id="addConstraintBtn">+ Adicionar Restrição</button>
+            </div>
+            <div id="constraintsList"></div>
+        </div>
+
+        <div class="preset-buttons">
+            <button class="preset-btn" data-preset="producao">🏭 Exemplo: Produção</button>
+            <button class="preset-btn" data-preset="dieta">🥗 Exemplo: Dieta</button>
+            <button class="preset-btn" data-preset="transporte">🚚 Exemplo: Transporte</button>
+        </div>
+    </div>
+
+    <div class="result-area" id="resultArea" style="display: none;">
+        <div class="result-value" id="resultValue">—</div>
+        <div class="solution-vars" id="solutionVars"></div>
+    </div>
+
+    <div class="iterations-table" id="iterationsArea" style="display: none;">
+        <div style="font-weight: bold; margin-bottom: 0.5rem;">📋 Iterações do Método Simplex</div>
+        <div style="overflow-x: auto;">
+            <table id="iterationsTable">
+                <thead id="tableHeader"></thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-primary" id="runBtn">▶ Resolver Problema</button>
+        <button class="btn-primary" id="stepBtn">⏯️ Passo a Passo</button>
+        <button class="btn-reset" id="resetBtn">🔄 Limpar</button>
+        <button class="btn-info" id="infoBtn">ℹ️ Como Funciona</button>
+    </div>
+
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Algoritmo Simplex</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <div class="history-area">
+        <div class="history-log" id="historyLog"></div>
+    </div>
+</div>
+
+<div class="footer">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+</div>
+
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>📊 Simplex Interativo</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // SIMPLEX INTERATIVO - CRIAÇÃO DE PROBLEMAS PERSONALIZADOS
+    // Desenvolvido por Luciano Marafona | LEMM.pt
+    // ============================================================
+    
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    
+    // Estado do problema
+    let varNames = ['x₁', 'x₂'];
+    let objCoeffs = [3, 5];
+    let constraints = [
+        { coeffs: [1, 0], b: 4, type: '≤' },
+        { coeffs: [0, 2], b: 12, type: '≤' },
+        { coeffs: [3, 2], b: 18, type: '≤' }
+    ];
+    
+    let fullIterations = [];
+    let currentIteration = 0;
+    let isPlaying = false;
+    let playInterval = null;
+    let historyEntries = [];
+    
+    let nextVarId = 3;
+    
+    // ============================================================
+    // RENDERIZAÇÃO DA INTERFACE
+    // ============================================================
+    
+    function renderVarList() {
+        const container = document.getElementById('varList');
+        container.innerHTML = varNames.map((name, idx) => `
+            <div class="var-badge">
+                ${name}
+                <button onclick="removeVariable(${idx})">✖</button>
+            </div>
+        `).join('');
+    }
+    
+    function renderObjective() {
+        const container = document.getElementById('objectiveCoeffs');
+        container.innerHTML = varNames.map((name, idx) => `
+            <div class="constraint-coeff">
+                <span>${name}:</span>
+                <input type="number" value="${objCoeffs[idx]}" step="0.5" class="obj-coeff-${idx}" style="width:70px">
+            </div>
+        `).join('');
+        
+        // Atualiza display
+        const objText = varNames.map((name, idx) => {
+            const coeff = objCoeffs[idx];
+            const sign = coeff >= 0 ? '+' : '-';
+            const absCoeff = Math.abs(coeff);
+            if (idx === 0) return `${coeff}·${name}`;
+            return `${sign} ${absCoeff}·${name}`;
+        }).join(' ');
+        document.getElementById('objectiveDisplay').innerHTML = `Z = ${objText}`;
+        
+        // Adiciona listeners
+        varNames.forEach((_, idx) => {
+            const input = document.querySelector(`.obj-coeff-${idx}`);
+            if (input) {
+                input.addEventListener('change', (e) => {
+                    objCoeffs[idx] = parseFloat(e.target.value) || 0;
+                    renderObjective();
+                });
+            }
+        });
+    }
+    
+    function renderConstraints() {
+        const container = document.getElementById('constraintsList');
+        container.innerHTML = constraints.map((c, cIdx) => `
+            <div class="constraint-item">
+                <span>${cIdx + 1}.</span>
+                ${varNames.map((name, vIdx) => `
+                    <div class="constraint-coeff">
+                        <span>${name}:</span>
+                        <input type="number" value="${c.coeffs[vIdx]}" step="0.5" class="constraint-coeff-${cIdx}-${vIdx}" style="width:70px">
+                    </div>
+                `).join('')}
+                <span>≤</span>
+                <input type="number" value="${c.b}" step="1" class="constraint-b-${cIdx}" style="width:80px">
+                <button class="delete-constraint" onclick="removeConstraint(${cIdx})">🗑️ Remover</button>
+            </div>
+        `).join('');
+        
+        // Adiciona listeners
+        constraints.forEach((_, cIdx) => {
+            const bInput = document.querySelector(`.constraint-b-${cIdx}`);
+            if (bInput) {
+                bInput.addEventListener('change', (e) => {
+                    constraints[cIdx].b = parseFloat(e.target.value) || 0;
+                });
+            }
+            varNames.forEach((_, vIdx) => {
+                const coeffInput = document.querySelector(`.constraint-coeff-${cIdx}-${vIdx}`);
+                if (coeffInput) {
+                    coeffInput.addEventListener('change', (e) => {
+                        constraints[cIdx].coeffs[vIdx] = parseFloat(e.target.value) || 0;
+                    });
+                }
+            });
+        });
+    }
+    
+    window.removeVariable = function(idx) {
+        if (varNames.length <= 1) {
+            addHistoryEntry("⚠️ É necessário ter pelo menos uma variável");
+            return;
+        }
+        varNames.splice(idx, 1);
+        objCoeffs.splice(idx, 1);
+        constraints.forEach(c => c.coeffs.splice(idx, 1));
+        renderVarList();
+        renderObjective();
+        renderConstraints();
+        addHistoryEntry(`🗑️ Variável removida`);
+    };
+    
+    window.removeConstraint = function(idx) {
+        constraints.splice(idx, 1);
+        renderConstraints();
+        addHistoryEntry(`🗑️ Restrição removida`);
+    };
+    
+    function addVariable() {
+        varNames.push(`x${nextVarId}`);
+        objCoeffs.push(0);
+        constraints.forEach(c => c.coeffs.push(0));
+        nextVarId++;
+        renderVarList();
+        renderObjective();
+        renderConstraints();
+        addHistoryEntry(`➕ Variável adicionada: ${varNames[varNames.length-1]}`);
+    }
+    
+    function addConstraint() {
+        constraints.push({
+            coeffs: varNames.map(() => 0),
+            b: 0,
+            type: '≤'
+        });
+        renderConstraints();
+        addHistoryEntry(`➕ Nova restrição adicionada`);
+    }
+    
+    // ============================================================
+    // ALGORITMO SIMPLEX
+    // ============================================================
+    
+    function buildTableau() {
+        const nVars = varNames.length;
+        const nConstraints = constraints.length;
+        
+        // Tableau: linhas = restrições + objetivo, colunas = vars + folgas + b
+        const tableau = [];
+        
+        // Adiciona restrições com variáveis de folga
+        for (let i = 0; i < nConstraints; i++) {
+            const row = [];
+            // Variáveis originais
+            for (let j = 0; j < nVars; j++) {
+                row.push(constraints[i].coeffs[j]);
+            }
+            // Variáveis de folga
+            for (let j = 0; j < nConstraints; j++) {
+                row.push(j === i ? 1 : 0);
+            }
+            row.push(constraints[i].b);
+            tableau.push(row);
+        }
+        
+        // Linha da função objetivo (negativa para maximização)
+        const objRow = [];
+        for (let j = 0; j < nVars; j++) {
+            objRow.push(-objCoeffs[j]);
+        }
+        for (let j = 0; j < nConstraints; j++) {
+            objRow.push(0);
+        }
+        objRow.push(0);
+        tableau.push(objRow);
+        
+        return { tableau, nVars, nConstraints };
+    }
+    
+    function simplexStep(tableau, nVars, nConstraints, basicVars) {
+        const m = nConstraints;
+        const n = nVars + nConstraints;
+        
+        // Encontra coluna pivô (coeficiente mais negativo na última linha)
+        let pivotCol = -1;
+        let minCoeff = 0;
+        for (let j = 0; j < n; j++) {
+            if (tableau[m][j] < minCoeff) {
+                minCoeff = tableau[m][j];
+                pivotCol = j;
+            }
+        }
+        
+        if (pivotCol === -1) {
+            return { finished: true, tableau, basicVars };
+        }
+        
+        // Encontra linha pivô (menor razão b_i / a_ij)
+        let pivotRow = -1;
+        let minRatio = Infinity;
+        for (let i = 0; i < m; i++) {
+            if (tableau[i][pivotCol] > 1e-10) {
+                const ratio = tableau[i][n] / tableau[i][pivotCol];
+                if (ratio > 0 && ratio < minRatio) {
+                    minRatio = ratio;
+                    pivotRow = i;
+                }
+            }
+        }
+        
+        if (pivotRow === -1) {
+            return { finished: true, unbounded: true, tableau, basicVars };
+        }
+        
+        // Atualiza variáveis básicas
+        basicVars[pivotRow] = pivotCol;
+        
+        // Normaliza linha pivô
+        const pivotValue = tableau[pivotRow][pivotCol];
+        for (let j = 0; j <= n; j++) {
+            tableau[pivotRow][j] /= pivotValue;
+        }
+        
+        // Elimina outras linhas
+        for (let i = 0; i <= m; i++) {
+            if (i !== pivotRow) {
+                const factor = tableau[i][pivotCol];
+                for (let j = 0; j <= n; j++) {
+                    tableau[i][j] -= factor * tableau[pivotRow][j];
+                }
+            }
+        }
+        
+        return { finished: false, tableau, basicVars, pivotRow, pivotCol };
+    }
+    
+    function runSimplex() {
+        const { tableau: initialTableau, nVars, nConstraints } = buildTableau();
+        const tableau = initialTableau.map(row => [...row]);
+        let basicVars = [];
+        for (let i = 0; i < nConstraints; i++) {
+            basicVars.push(nVars + i);
+        }
+        
+        const iterList = [];
+        let iteration = 0;
+        
+        iterList.push({
+            iteration,
+            basicVars: [...basicVars],
+            tableau: tableau.map(row => [...row]),
+            finished: false
+        });
+        
+        while (true) {
+            const result = simplexStep(tableau, nVars, nConstraints, basicVars);
+            iteration++;
+            basicVars = result.basicVars;
+            
+            iterList.push({
+                iteration,
+                basicVars: [...basicVars],
+                tableau: tableau.map(row => [...row]),
+                finished: result.finished,
+                pivotRow: result.pivotRow,
+                pivotCol: result.pivotCol
+            });
+            
+            if (result.finished) break;
+            if (iteration > 100) break;
+        }
+        
+        return iterList;
+    }
+    
+    function getSolution(iterList) {
+        const last = iterList[iterList.length - 1];
+        const tableau = last.tableau;
+        const basicVars = last.basicVars;
+        const nVars = varNames.length;
+        const nConstraints = constraints.length;
+        const solution = new Array(nVars + nConstraints).fill(0);
+        
+        for (let i = 0; i < basicVars.length; i++) {
+            const varIndex = basicVars[i];
+            if (varIndex < solution.length) {
+                solution[varIndex] = tableau[i][tableau[i].length - 1];
+            }
+        }
+        
+        const zValue = -tableau[tableau.length - 1][tableau[0].length - 1];
+        
+        return { solution, zValue };
+    }
+    
+    function renderTable(iterList, currentIdx = -1) {
+        const tbody = document.getElementById('tableBody');
+        const thead = document.getElementById('tableHeader');
+        tbody.innerHTML = '';
+        
+        const idx = currentIdx >= 0 ? currentIdx : iterList.length - 1;
+        const iter = iterList[idx];
+        if (!iter) return;
+        
+        const tableau = iter.tableau;
+        const basicVars = iter.basicVars;
+        const nVars = varNames.length;
+        const nConstraints = constraints.length;
+        const nTotal = nVars + nConstraints;
+        
+        // Cabeçalho
+        let headerHtml = '<tr><th>Iter</th><th>Base</th>';
+        for (let j = 0; j < nVars; j++) {
+            headerHtml += `<th>${varNames[j]}</th>`;
+        }
+        for (let j = 0; j < nConstraints; j++) {
+            headerHtml += `<th>s${j+1}</th>`;
+        }
+        headerHtml += '<th>b</th></tr>';
+        thead.innerHTML = headerHtml;
+        
+        for (let i = 0; i < tableau.length; i++) {
+            const row = tableau[i];
+            const isObjRow = i === tableau.length - 1;
+            const isPivotRow = iter.pivotRow === i;
+            
+            const tr = document.createElement('tr');
+            if (isPivotRow) tr.style.background = '#fff3cd';
+            
+            // Iteração
+            if (i === 0) {
+                const td = document.createElement('td');
+                td.rowSpan = tableau.length;
+                td.textContent = iter.iteration;
+                td.style.verticalAlign = 'middle';
+                tr.appendChild(td);
+            }
+            
+            // Base
+            const baseTd = document.createElement('td');
+            if (i < basicVars.length) {
+                const varIdx = basicVars[i];
+                if (varIdx < nVars) baseTd.textContent = varNames[varIdx];
+                else baseTd.textContent = `s${varIdx - nVars + 1}`;
+            } else if (isObjRow) {
+                baseTd.textContent = 'Z';
+            }
+            tr.appendChild(baseTd);
+            
+            // Valores
+            for (let j = 0; j < row.length; j++) {
+                const td = document.createElement('td');
+                let value = row[j];
+                if (Math.abs(value) < 1e-10) value = 0;
+                td.textContent = value.toFixed(2);
+                if (iter.pivotCol === j && isPivotRow) {
+                    td.style.background = '#ffcccc';
+                    td.style.fontWeight = 'bold';
+                }
+                tr.appendChild(td);
+            }
+            tbody.appendChild(tr);
+        }
+    }
+    
+    function renderSolution(iterList) {
+        const { solution, zValue } = getSolution(iterList);
+        const nVars = varNames.length;
+        
+        document.getElementById('resultArea').style.display = 'block';
+        document.getElementById('iterationsArea').style.display = 'block';
+        document.getElementById('resultValue').innerHTML = `💰 Valor Ótimo: Z = ${zValue.toFixed(2)}`;
+        
+        const solutionDiv = document.getElementById('solutionVars');
+        solutionDiv.innerHTML = varNames.map((name, idx) => 
+            `<div class="var-item">📌 ${name} = ${solution[idx].toFixed(2)}</div>`
+        ).join('');
+        
+        // Variáveis de folga
+        for (let i = 0; i < constraints.length; i++) {
+            const slackIdx = nVars + i;
+            solutionDiv.innerHTML += `<div class="var-item">📦 s${i+1} (sobra) = ${solution[slackIdx].toFixed(2)}</div>`;
+        }
+    }
+    
+    // ============================================================
+    // EXECUÇÃO
+    // ============================================================
+    
+    function executeFull() {
+        if (isPlaying) stopAuto();
+        fullIterations = runSimplex();
+        renderTable(fullIterations);
+        renderSolution(fullIterations);
+        addHistoryEntry(`✅ Simplex concluído! ${fullIterations.length - 1} iterações.`);
+    }
+    
+    function stepSimplex() {
+        if (isPlaying) stopAuto();
+        
+        if (fullIterations.length === 0) {
+            fullIterations = runSimplex();
+            currentIteration = 0;
+        }
+        
+        if (currentIteration < fullIterations.length - 1) {
+            currentIteration++;
+            renderTable(fullIterations, currentIteration);
+            if (currentIteration === fullIterations.length - 1) {
+                renderSolution(fullIterations);
+                addHistoryEntry(`✨ Solução ótima encontrada!`);
+            } else {
+                addHistoryEntry(`📍 Iteração ${currentIteration}`);
+            }
+        }
+    }
+    
+    function resetProblem() {
+        if (isPlaying) stopAuto();
+        fullIterations = [];
+        currentIteration = 0;
+        document.getElementById('resultArea').style.display = 'none';
+        document.getElementById('iterationsArea').style.display = 'none';
+        document.getElementById('tableBody').innerHTML = '';
+        addHistoryEntry(`🔄 Problema reiniciado`);
+    }
+    
+    function startAuto() {
+        if (isPlaying) return;
+        
+        if (fullIterations.length === 0) {
+            fullIterations = runSimplex();
+            currentIteration = 0;
+        }
+        
+        isPlaying = true;
+        const stepBtn = document.getElementById('stepBtn');
+        const runBtn = document.getElementById('runBtn');
+        stepBtn.disabled = true;
+        runBtn.disabled = true;
+        
+        playInterval = setInterval(() => {
+            if (currentIteration < fullIterations.length - 1) {
+                currentIteration++;
+                renderTable(fullIterations, currentIteration);
+                addHistoryEntry(`📍 Iteração ${currentIteration}`);
+                if (currentIteration === fullIterations.length - 1) {
+                    renderSolution(fullIterations);
+                    addHistoryEntry(`✨ Solução ótima encontrada!`);
+                    stopAuto();
+                }
+            } else {
+                stopAuto();
+            }
+        }, 1200);
+    }
+    
+    function stopAuto() {
+        if (playInterval) {
+            clearInterval(playInterval);
+            playInterval = null;
+        }
+        isPlaying = false;
+        const stepBtn = document.getElementById('stepBtn');
+        const runBtn = document.getElementById('runBtn');
+        stepBtn.disabled = false;
+        runBtn.disabled = false;
+    }
+    
+    // ============================================================
+    // PRESETS
+    // ============================================================
+    
+    function setPreset(preset) {
+        if (preset === 'producao') {
+            varNames = ['x₁', 'x₂'];
+            objCoeffs = [3, 5];
+            constraints = [
+                { coeffs: [1, 0], b: 4, type: '≤' },
+                { coeffs: [0, 2], b: 12, type: '≤' },
+                { coeffs: [3, 2], b: 18, type: '≤' }
+            ];
+            nextVarId = 3;
+            addHistoryEntry(`🎯 Preset carregado: Problema de Produção`);
+        } else if (preset === 'dieta') {
+            varNames = ['cereal', 'carne', 'legume'];
+            objCoeffs = [2, 5, 3];
+            constraints = [
+                { coeffs: [2, 1, 1], b: 10, type: '≤' },
+                { coeffs: [1, 3, 0], b: 12, type: '≤' },
+                { coeffs: [0, 2, 4], b: 16, type: '≤' }
+            ];
+            nextVarId = 4;
+            addHistoryEntry(`🥗 Preset carregado: Problema de Dieta`);
+        } else if (preset === 'transporte') {
+            varNames = ['rotaA', 'rotaB', 'rotaC'];
+            objCoeffs = [10, 8, 12];
+            constraints = [
+                { coeffs: [1, 1, 1], b: 50, type: '≤' },
+                { coeffs: [2, 1, 0], b: 60, type: '≤' },
+                { coeffs: [0, 1, 2], b: 40, type: '≤' }
+            ];
+            nextVarId = 4;
+            addHistoryEntry(`🚚 Preset carregado: Problema de Transporte`);
+        }
+        
+        renderVarList();
+        renderObjective();
+        renderConstraints();
+        resetProblem();
+    }
+    
+    // ============================================================
+    // CÓDIGO E HISTÓRICO
+    // ============================================================
+    
+    function renderCode() {
+        const code = [
+            { line: "def simplex(c, A, b):", isComment: false },
+            { line: "    # c: coeficientes da função objetivo", isComment: true },
+            { line: "    # A: matriz das restrições", isComment: true },
+            { line: "    # b: vetor dos termos independentes", isComment: true },
+            { line: "    m, n = len(A), len(c)", isComment: false },
+            { line: "    tableau = criar_tableau(c, A, b)", isComment: false },
+            { line: "    ", isComment: false },
+            { line: "    while True:", isComment: false, isKeyword: true },
+            { line: "        # 1. Escolhe a coluna pivô (coeficiente mais negativo)", isComment: true },
+            { line: "        pivot_col = argmin(tableau[-1][:-1])", isComment: false },
+            { line: "        if tableau[-1][pivot_col] >= 0: break", isComment: false, isKeyword: true },
+            { line: "        ", isComment: false },
+            { line: "        # 2. Escolhe a linha pivô (menor razão)", isComment: true },
+            { line: "        ratios = [b[i]/A[i][pivot_col] for i in range(m) if A[i][pivot_col] > 0]", isComment: false },
+            { line: "        pivot_row = argmin(ratios)", isComment: false },
+            { line: "        ", isComment: false },
+            { line: "        # 3. Atualiza o tableau (operação de pivoteamento)", isComment: true },
+            { line: "        pivot_value = tableau[pivot_row][pivot_col]", isComment: false },
+            { line: "        for j in range(n + m + 1):", isComment: false, isKeyword: true },
+            { line: "            tableau[pivot_row][j] /= pivot_value", isComment: false },
+            { line: "        for i in range(m + 1):", isComment: false, isKeyword: true },
+            { line: "            if i != pivot_row:", isComment: false, isKeyword: true },
+            { line: "                factor = tableau[i][pivot_col]", isComment: false },
+            { line: "                for j in range(n + m + 1):", isComment: false, isKeyword: true },
+            { line: "                    tableau[i][j] -= factor * tableau[pivot_row][j]", isComment: false },
+            { line: "    return tableau[-1][-1]  # Valor ótimo", isComment: false },
+            { line: "", isComment: false },
+            { line: "# Agora você pode criar seu próprio problema!", isComment: true }
+        ];
+        
+        let html = '';
+        for (const line of code) {
+            let formatted = line.line;
+            if (line.isComment) formatted = `<span class="comment"># ${escapeHtml(formatted)}</span>`;
+            else if (line.isKeyword) formatted = `<span class="keyword">${escapeHtml(formatted)}</span>`;
+            else formatted = escapeHtml(formatted);
+            html += `<div>${formatted}</div>`;
+        }
+        document.getElementById('codeContent').innerHTML = html;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT');
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 20) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    function showInfoModal() {
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>📊 Simplex Interativo</h4>
+            <p>Este é um resolvedor de <strong>Programação Linear</strong> que utiliza o <strong>Método Simplex</strong>.</p>
+            
+            <h4>🎯 Como usar</h4>
+            <p>1. <strong>Adicione variáveis</strong> com o botão "+"<br>
+            2. <strong>Defina os coeficientes</strong> da função objetivo<br>
+            3. <strong>Adicione restrições</strong> no formato Ax ≤ b<br>
+            4. <strong>Clique em "Resolver Problema"</strong> para obter a solução</p>
+            
+            <h4>📌 Exemplo de uso</h4>
+            <p><strong>Problema de Produção:</strong><br>
+            Maximizar Z = 3x₁ + 5x₂<br>
+            Sujeito a: x₁ ≤ 4, 2x₂ ≤ 12, 3x₁ + 2x₂ ≤ 18</p>
+            
+            <h4>🎨 Presets disponíveis</h4>
+            <ul>
+                <li><strong>Produção</strong> - Otimização de mix de produtos</li>
+                <li><strong>Dieta</strong> - Minimização de custos alimentares</li>
+                <li><strong>Transporte</strong> - Distribuição de mercadorias</li>
+            </ul>
+        `;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    function closeModal() {
+        document.getElementById('infoModal').classList.remove('active');
+    }
+    
+    // ============================================================
+    // EVENT LISTENERS
+    // ============================================================
+    
+    document.getElementById('runBtn').addEventListener('click', executeFull);
+    document.getElementById('stepBtn').addEventListener('click', stepSimplex);
+    document.getElementById('resetBtn').addEventListener('click', resetProblem);
+    document.getElementById('infoBtn').addEventListener('click', showInfoModal);
+    document.getElementById('infoHeaderBtn').addEventListener('click', showInfoModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) closeModal(); });
+    
+    document.getElementById('addVarBtn').addEventListener('click', addVariable);
+    document.getElementById('addConstraintBtn').addEventListener('click', addConstraint);
+    
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => setPreset(btn.dataset.preset));
+    });
+    
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+    
+    renderVarList();
+    renderObjective();
+    renderConstraints();
+    renderCode();
+    addHistoryEntry("📊 Simplex Interativo - Crie seu problema de otimização");
+    addHistoryEntry("🎯 Adicione variáveis, defina a função objetivo e as restrições");
+    addHistoryEntry("💡 Use os presets para exemplos prontos!");
+</script>
+</body>
+</html>

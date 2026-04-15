@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>BFS e DFS - Algoritmos de Procura em Árvore/Grafo</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .dev-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 1rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .dev-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .dev-header p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .info-header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .main-header p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .algorithm-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .algo-card {
+            flex: 1;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .algo-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .algo-card.active {
+            border-color: #f39c12;
+            background: linear-gradient(135deg, rgba(243,156,18,0.2), rgba(230,126,34,0.2));
+        }
+
+        .algo-card .emoji { font-size: 2rem; display: block; margin-bottom: 0.5rem; }
+        .algo-card .title { font-weight: bold; color: white; font-size: 1rem; }
+        .algo-card .desc { font-size: 0.65rem; color: rgba(255,255,255,0.7); margin-top: 0.3rem; }
+
+        .graph-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+            display: flex;
+            justify-content: center;
+        }
+
+        svg {
+            width: 100%;
+            height: auto;
+            min-height: 550px;
+            background: #1e2a36;
+            border-radius: 1rem;
+            font-family: monospace;
+        }
+
+        .node {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .node circle {
+            stroke-width: 3px;
+            transition: all 0.3s;
+        }
+
+        .node text {
+            font-size: 14px;
+            font-weight: bold;
+            text-anchor: middle;
+            dominant-baseline: central;
+            fill: white;
+        }
+
+        .node.unvisited circle { fill: #2a3a4a; stroke: #667eea; }
+        .node.visiting circle { fill: #f39c12; stroke: #e67e22; animation: pulse 0.5s ease; }
+        .node.visited circle { fill: #2ecc71; stroke: #27ae60; }
+        .node.current circle { fill: #3498db; stroke: #2980b9; stroke-width: 4px; animation: pulse 0.3s ease; }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .edge {
+            stroke: #a0a0c0;
+            stroke-width: 2px;
+            transition: all 0.3s;
+        }
+
+        .edge.traversed {
+            stroke: #f39c12;
+            stroke-width: 3px;
+        }
+
+        .result-area {
+            background: linear-gradient(135deg, #1e2a36, #2a3a4a);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .traversal-order {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #f39c12;
+            font-family: monospace;
+            word-break: break-all;
+        }
+
+        .distances {
+            margin-top: 1rem;
+            padding: 0.8rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 0.8rem;
+            font-size: 0.85rem;
+            color: #a0a0c0;
+            text-align: left;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .distance-item {
+            background: rgba(0,0,0,0.3);
+            padding: 0.2rem 0.6rem;
+            border-radius: 1rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .start-selector {
+            background: rgba(255,255,255,0.2);
+            padding: 0.3rem 1rem;
+            border-radius: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .start-selector select {
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+            border: none;
+            font-weight: bold;
+            background: #f39c12;
+            color: #1e2a36;
+        }
+
+        button {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-step {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-reset {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-info {
+            background: #667eea;
+            color: white;
+        }
+
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-header span {
+            color: #a0a0c0;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+            color: #c0c0e0;
+        }
+
+        .comment { color: #6a9955; }
+        .keyword { color: #569cd6; }
+
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .footer p {
+            margin: 0.25rem 0;
+            font-size: 0.7rem;
+            color: #ffffff;
+            opacity: 0.8;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #f39c12;
+            padding-bottom: 0.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 700px) {
+            .algo-card .title { font-size: 0.8rem; }
+            .traversal-order { font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dev-header">
+    <div>
+        <h3>🚀 Desenvolvido por Luciano Marafona | LEMM.pt</h3>
+        <p>Plataforma de Ensino de Estruturas de Dados e Algoritmos</p>
+    </div>
+    <button class="info-header-btn" id="infoHeaderBtn">ℹ️ Sobre BFS e DFS</button>
+</div>
+
+<div class="app-container">
+    <div class="main-header">
+        <h1>🌳 BFS e DFS - Algoritmos de Procura em Árvore</h1>
+        <p>Busca em Largura (Queue) vs Busca em Profundidade (Stack)</p>
+    </div>
+
+    <div class="algorithm-selector">
+        <div class="algo-card" data-algo="bfs">
+            <span class="emoji">🔄</span>
+            <div class="title">BFS - Busca em Largura</div>
+            <div class="desc">Fila (Queue) | Explora por níveis</div>
+        </div>
+        <div class="algo-card" data-algo="dfs">
+            <span class="emoji">⬇️</span>
+            <div class="title">DFS - Busca em Profundidade</div>
+            <div class="desc">Pilha (Stack) | Explora até o fim</div>
+        </div>
+    </div>
+
+    <div class="graph-container">
+        <svg id="graphSvg" viewBox="0 0 1000 350"></svg>
+    </div>
+
+    <div class="controls">
+        <div class="start-selector">
+            <span style="color: white;">🎯 Vértice Inicial:</span>
+            <select id="startVertex">
+                <option value="0">0 (Raiz)</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+                <option value="10">10</option>
+                <option value="11">11</option>
+                <option value="12">12</option>
+                <option value="13">13</option>
+                <option value="14">14</option>
+            </select>
+        </div>
+        <button class="btn-primary" id="runBtn">▶ Executar Busca</button>
+        <button class="btn-step" id="stepBtn">⏯️ Passo a Passo</button>
+        <button class="btn-reset" id="resetBtn">🔄 Reiniciar</button>
+        <button class="btn-info" id="infoBtn">ℹ️ Como Funciona</button>
+    </div>
+
+    <div class="result-area" id="resultArea">
+        <div class="traversal-order" id="traversalOrder">—</div>
+        <div class="distances" id="distances"></div>
+    </div>
+
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Código do Algoritmo Atual</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <div class="history-area">
+        <div class="history-log" id="historyLog"></div>
+    </div>
+</div>
+
+<div class="footer">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional - BFS e DFS: Algoritmos de Procura em Árvores</p>
+</div>
+
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>🌳 BFS e DFS - Procura em Árvores</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // BFS E DFS - ÁRVORE BINÁRIA COMPLETA
+    // Desenvolvido por Luciano Marafona | LEMM.pt
+    // ============================================================
+    
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    
+    // Árvore binária quase completa com 15 nós (0 a 14)
+    // Estrutura de árvore: cada nó i tem filhos (2*i+1) e (2*i+2)
+    const vertices = Array.from({ length: 15 }, (_, i) => i);
+    const edges = [];
+    
+    // Cria arestas da árvore (pai -> filho)
+    for (let i = 0; i < vertices.length; i++) {
+        const leftChild = 2 * i + 1;
+        const rightChild = 2 * i + 2;
+        if (leftChild < vertices.length) {
+            edges.push([i, leftChild]);
+        }
+        if (rightChild < vertices.length) {
+            edges.push([i, rightChild]);
+        }
+    }
+    
+    // Posições dos vértices no SVG (layout de árvore)
+    const positions = {
+        // Nível 0
+        0: { x: 500, y: 50 },
+        // Nível 1
+        1: { x: 350, y: 130 },
+        2: { x: 650, y: 130 },
+        // Nível 2
+        3: { x: 250, y: 210 },
+        4: { x: 450, y: 210 },
+        5: { x: 550, y: 210 },
+        6: { x: 750, y: 210 },
+        // Nível 3
+        7: { x: 150, y: 290 },
+        8: { x: 350, y: 290 },
+        9: { x: 400, y: 290 },
+        10: { x: 500, y: 290 },
+        11: { x: 600, y: 290 },
+        12: { x: 650, y: 290 },
+        13: { x: 850, y: 290 },
+        14: { x: 900, y: 290 }
+    };
+    
+    // Ajustes finos de posições para melhor visualização
+    positions[4] = { x: 420, y: 210 };
+    positions[5] = { x: 580, y: 210 };
+    positions[8] = { x: 280, y: 290 };
+    positions[9] = { x: 360, y: 290 };
+    positions[10] = { x: 520, y: 290 };
+    positions[11] = { x: 620, y: 290 };
+    
+    let currentAlgorithm = 'bfs';
+    let startVertex = 0;
+    let steps = [];
+    let currentStep = -1;
+    let isStepMode = false;
+    let historyEntries = [];
+    
+    const codes = {
+        bfs: [
+            { line: "def bfs(arvore, inicio):", isComment: false },
+            { line: "    visitados = set()", isComment: false },
+            { line: "    fila = [inicio]          # Usa uma FILA (FIFO)", isComment: true },
+            { line: "    distancia = {inicio: 0}", isComment: false },
+            { line: "    ", isComment: false },
+            { line: "    while fila:", isComment: false, isKeyword: true },
+            { line: "        vertice = fila.pop(0)  # Remove do início", isComment: true },
+            { line: "        if vertice not in visitados:", isComment: false, isKeyword: true },
+            { line: "            visitados.add(vertice)", isComment: false },
+            { line: "            print(f'Visitando {vertice} (nível {distancia[vertice]})')", isComment: true },
+            { line: "            for vizinho in arvore[vertice]:", isComment: false, isKeyword: true },
+            { line: "                if vizinho not in visitados:", isComment: false, isKeyword: true },
+            { line: "                    distancia[vizinho] = distancia[vertice] + 1", isComment: false },
+            { line: "                    fila.append(vizinho)  # Adiciona no fim", isComment: true },
+            { line: "    return distancia", isComment: false },
+            { line: "}" }
+        ],
+        dfs: [
+            { line: "def dfs(arvore, inicio):", isComment: false },
+            { line: "    visitados = set()", isComment: false },
+            { line: "    pilha = [inicio]          # Usa uma PILHA (LIFO)", isComment: true },
+            { line: "    ", isComment: false },
+            { line: "    while pilha:", isComment: false, isKeyword: true },
+            { line: "        vertice = pilha.pop()   # Remove do topo", isComment: true },
+            { line: "        if vertice not in visitados:", isComment: false, isKeyword: true },
+            { line: "            visitados.add(vertice)", isComment: false },
+            { line: "            print(f'Visitando {vertice}')", isComment: true },
+            { line: "            # Adiciona vizinhos em ordem reversa para manter ordem", isComment: true },
+            { line: "            for vizinho in reversed(arvore[vertice]):", isComment: false, isKeyword: true },
+            { line: "                if vizinho not in visitados:", isComment: false, isKeyword: true },
+            { line: "                    pilha.append(vizinho)  # Adiciona no topo", isComment: true },
+            { line: "    return visitados", isComment: false },
+            { line: "}" }
+        ]
+    };
+    
+    // ============================================================
+    // CONTEÚDO DO MODAL
+    // ============================================================
+    
+    function showInfoModal() {
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>🌳 O que são BFS e DFS em Árvores?</h4>
+            <p>São algoritmos fundamentais para <strong>percorrer árvores e grafos</strong>. Nesta árvore binária, podemos visualizar claramente a diferença entre as duas estratégias.</p>
+            
+            <h4>🔄 BFS (Busca em Largura) - Fila</h4>
+            <p>• Usa uma <strong>FILA (Queue)</strong> - FIFO (First In First Out)<br>
+            • Explora a árvore <strong>por níveis</strong><br>
+            • Visita primeiro a raiz, depois todos os nós do nível 1, depois nível 2...<br>
+            • <strong>Ordem na árvore:</strong> 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14</p>
+            
+            <h4>⬇️ DFS (Busca em Profundidade) - Pilha</h4>
+            <p>• Usa uma <strong>PILHA (Stack)</strong> - LIFO (Last In First Out)<br>
+            • Explora a árvore <strong>até o fim de um caminho</strong> antes de voltar<br>
+            • Visita primeiro a raiz, depois desce pelo lado esquerdo até a folha, depois volta<br>
+            • <strong>Ordem na árvore:</strong> 0, 1, 3, 7, 8, 4, 9, 10, 2, 5, 11, 12, 6, 13, 14</p>
+            
+            <h4>📊 Complexidades</h4>
+            <table style="width:100%; margin:1rem 0; border-collapse:collapse;">
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;"><strong>Tempo:</strong></td><td style="padding:0.5rem; border-bottom:1px solid #eee;">O(V + E) onde V = vértices, E = arestas</p>
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;"><strong>Espaço:</strong></p> <td style="padding:0.5rem; border-bottom:1px solid #eee;">O(V) no pior caso</p>
+            </table>
+            
+            <h4>💡 Visualização</h4>
+            <p>• <span style="color:#2ecc71;">Verde</span> = vértice já visitado<br>
+            • <span style="color:#3498db;">Azul</span> = vértice sendo visitado atualmente<br>
+            • <span style="color:#f39c12;">Amarelo</span> = aresta percorrida</p>
+        `;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    function closeModal() {
+        document.getElementById('infoModal').classList.remove('active');
+    }
+    
+    document.getElementById('infoHeaderBtn').addEventListener('click', showInfoModal);
+    document.getElementById('infoBtn').addEventListener('click', showInfoModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) closeModal(); });
+    
+    // ============================================================
+    // CONSTRUÇÃO DA ÁRVORE
+    // ============================================================
+    
+    function buildAdjacencyList() {
+        const adj = {};
+        for (const v of vertices) {
+            adj[v] = [];
+        }
+        for (const [u, v] of edges) {
+            adj[u].push(v);
+            adj[v].push(u);
+        }
+        // Ordena vizinhos para consistência
+        for (const v of vertices) {
+            adj[v].sort((a, b) => a - b);
+        }
+        return adj;
+    }
+    
+    // ============================================================
+    // ALGORITMOS BFS E DFS
+    // ============================================================
+    
+    function generateBfsSteps(adj, start) {
+        const stepsList = [];
+        const visited = new Set();
+        const queue = [start];
+        const distances = { [start]: 0 };
+        const traversedEdges = [];
+        
+        stepsList.push({ type: 'init', vertex: start, message: `🎬 Iniciando BFS a partir da raiz ${start}`, visited: [], current: start, edges: [] });
+        
+        while (queue.length > 0) {
+            const vertex = queue.shift();
+            
+            if (!visited.has(vertex)) {
+                visited.add(vertex);
+                stepsList.push({ type: 'visit', vertex, message: `📍 Visitando vértice ${vertex} (nível ${distances[vertex]})`, visited: Array.from(visited), current: vertex, edges: [...traversedEdges] });
+                
+                for (const neighbor of adj[vertex]) {
+                    if (!visited.has(neighbor) && distances[neighbor] === undefined) {
+                        distances[neighbor] = distances[vertex] + 1;
+                        queue.push(neighbor);
+                        traversedEdges.push({ u: vertex, v: neighbor });
+                        stepsList.push({ type: 'discover', vertex: neighbor, from: vertex, message: `🔍 Descobrindo vértice ${neighbor} a partir de ${vertex} (nível ${distances[neighbor]})`, visited: Array.from(visited), current: neighbor, edges: [...traversedEdges] });
+                    }
+                }
+            }
+        }
+        
+        stepsList.push({ type: 'complete', message: `✅ BFS concluído!`, visited: Array.from(visited), edges: traversedEdges });
+        return { steps: stepsList, distances };
+    }
+    
+    function generateDfsSteps(adj, start) {
+        const stepsList = [];
+        const visited = new Set();
+        const stack = [start];
+        const traversedEdges = [];
+        
+        stepsList.push({ type: 'init', vertex: start, message: `🎬 Iniciando DFS a partir da raiz ${start}`, visited: [], current: start, edges: [] });
+        
+        while (stack.length > 0) {
+            const vertex = stack.pop();
+            
+            if (!visited.has(vertex)) {
+                visited.add(vertex);
+                stepsList.push({ type: 'visit', vertex, message: `📍 Visitando vértice ${vertex}`, visited: Array.from(visited), current: vertex, edges: [...traversedEdges] });
+                
+                // Adiciona vizinhos em ordem reversa para manter ordem esperada
+                const neighbors = [...adj[vertex]].sort((a, b) => b - a);
+                for (const neighbor of neighbors) {
+                    if (!visited.has(neighbor)) {
+                        stack.push(neighbor);
+                        traversedEdges.push({ u: vertex, v: neighbor });
+                        stepsList.push({ type: 'discover', vertex: neighbor, from: vertex, message: `🔍 Empilhando vértice ${neighbor} a partir de ${vertex}`, visited: Array.from(visited), current: neighbor, edges: [...traversedEdges] });
+                    }
+                }
+            }
+        }
+        
+        stepsList.push({ type: 'complete', message: `✅ DFS concluído!`, visited: Array.from(visited), edges: traversedEdges });
+        return { steps: stepsList };
+    }
+    
+    // ============================================================
+    // RENDERIZAÇÃO
+    // ============================================================
+    
+    function renderGraph(visited = [], currentVertex = null, traversedEdges = []) {
+        const svg = document.getElementById('graphSvg');
+        svg.innerHTML = '';
+        
+        // Desenha arestas
+        for (const [u, v] of edges) {
+            const posU = positions[u];
+            const posV = positions[v];
+            if (!posU || !posV) continue;
+            
+            const isTraversed = traversedEdges.some(e => (e.u === u && e.v === v) || (e.u === v && e.v === u));
+            
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', posU.x);
+            line.setAttribute('y1', posU.y);
+            line.setAttribute('x2', posV.x);
+            line.setAttribute('y2', posV.y);
+            line.setAttribute('class', `edge ${isTraversed ? 'traversed' : ''}`);
+            svg.appendChild(line);
+        }
+        
+        // Desenha vértices
+        for (const v of vertices) {
+            const pos = positions[v];
+            if (!pos) continue;
+            
+            let nodeClass = 'unvisited';
+            if (visited.includes(v)) {
+                nodeClass = 'visited';
+            }
+            if (currentVertex === v) {
+                nodeClass = 'current';
+            }
+            
+            const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            group.setAttribute('class', `node ${nodeClass}`);
+            group.setAttribute('transform', `translate(${pos.x}, ${pos.y})`);
+            
+            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circle.setAttribute('r', '20');
+            circle.setAttribute('fill', 'currentColor');
+            group.appendChild(circle);
+            
+            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            text.setAttribute('y', '5');
+            text.textContent = v;
+            group.appendChild(text);
+            
+            svg.appendChild(group);
+        }
+    }
+    
+    // ============================================================
+    // FUNÇÕES DE EXECUÇÃO
+    // ============================================================
+    
+    function runTraversal() {
+        const adj = buildAdjacencyList();
+        let result;
+        
+        if (currentAlgorithm === 'bfs') {
+            result = generateBfsSteps(adj, startVertex);
+        } else {
+            result = generateDfsSteps(adj, startVertex);
+        }
+        
+        steps = result.steps;
+        isStepMode = false;
+        currentStep = steps.length - 1;
+        updateVisual(currentStep);
+        
+        const finalVisited = steps[steps.length - 1].visited || [];
+        const orderText = finalVisited.join(' → ');
+        document.getElementById('traversalOrder').innerHTML = `📋 Ordem de visita: ${orderText}`;
+        
+        if (currentAlgorithm === 'bfs' && result.distances) {
+            const distancesHtml = Object.entries(result.distances)
+                .sort((a, b) => a[0] - b[0])
+                .map(([v, d]) => `<span class="distance-item"><strong>${v}:</strong> nível ${d}</span>`)
+                .join('');
+            document.getElementById('distances').innerHTML = distancesHtml;
+        } else {
+            document.getElementById('distances').innerHTML = `<span class="distance-item">Ordem: ${orderText}</span>`;
+        }
+        
+        addHistoryEntry(`▶ ${currentAlgorithm.toUpperCase()} concluído a partir do vértice ${startVertex}. Ordem: ${orderText}`);
+    }
+    
+    function stepTraversal() {
+        const adj = buildAdjacencyList();
+        
+        if (!isStepMode) {
+            let result;
+            if (currentAlgorithm === 'bfs') {
+                result = generateBfsSteps(adj, startVertex);
+            } else {
+                result = generateDfsSteps(adj, startVertex);
+            }
+            steps = result.steps;
+            isStepMode = true;
+            currentStep = -1;
+            addHistoryEntry(`⏯️ Iniciando ${currentAlgorithm.toUpperCase()} passo a passo a partir do vértice ${startVertex}`);
+        }
+        
+        if (currentStep + 1 < steps.length) {
+            currentStep++;
+            updateVisual(currentStep);
+            
+            const step = steps[currentStep];
+            addHistoryEntry(step.message);
+            
+            if (step.type === 'complete') {
+                addHistoryEntry(`✅ ${currentAlgorithm.toUpperCase()} concluído!`);
+                const finalVisited = step.visited || [];
+                document.getElementById('traversalOrder').innerHTML = `📋 Ordem de visita: ${finalVisited.join(' → ')}`;
+                isStepMode = false;
+            }
+        }
+    }
+    
+    function updateVisual(stepIndex) {
+        if (stepIndex < 0 || stepIndex >= steps.length) {
+            renderGraph();
+            return;
+        }
+        
+        const step = steps[stepIndex];
+        const visited = step.visited || [];
+        const currentVertex = step.current;
+        const edges = step.edges || [];
+        
+        renderGraph(visited, currentVertex, edges);
+        
+        if (step.message && step.type !== 'complete') {
+            document.getElementById('traversalOrder').innerHTML = `📍 ${step.message}`;
+        } else if (step.type === 'complete') {
+            document.getElementById('traversalOrder').innerHTML = `✅ ${step.message}`;
+        }
+    }
+    
+    function resetTraversal() {
+        isStepMode = false;
+        currentStep = -1;
+        renderGraph();
+        document.getElementById('traversalOrder').innerHTML = '—';
+        document.getElementById('distances').innerHTML = '';
+        addHistoryEntry(`🔄 Visualização reiniciada`);
+    }
+    
+    function renderCode() {
+        const code = codes[currentAlgorithm];
+        let html = '';
+        for (const line of code) {
+            let formatted = line.line;
+            if (line.isComment) formatted = `<span class="comment"># ${escapeHtml(formatted)}</span>`;
+            else if (line.isKeyword) formatted = `<span class="keyword">${escapeHtml(formatted)}</span>`;
+            else formatted = escapeHtml(formatted);
+            html += `<div>${formatted}</div>`;
+        }
+        document.getElementById('codeContent').innerHTML = html;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT');
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 20) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    function setAlgorithm(algo) {
+        currentAlgorithm = algo;
+        resetTraversal();
+        renderCode();
+        
+        document.querySelectorAll('.algo-card').forEach(card => {
+            card.classList.remove('active');
+            if (card.dataset.algo === algo) card.classList.add('active');
+        });
+        
+        addHistoryEntry(`🔄 Alterado para algoritmo ${algo.toUpperCase()}`);
+    }
+    
+    function setStartVertex() {
+        startVertex = parseInt(document.getElementById('startVertex').value, 10);
+        resetTraversal();
+        addHistoryEntry(`🎯 Vértice inicial alterado para ${startVertex}`);
+    }
+    
+    // ============================================================
+    // EVENT LISTENERS
+    // ============================================================
+    
+    document.getElementById('runBtn').addEventListener('click', runTraversal);
+    document.getElementById('stepBtn').addEventListener('click', stepTraversal);
+    document.getElementById('resetBtn').addEventListener('click', resetTraversal);
+    document.getElementById('startVertex').addEventListener('change', setStartVertex);
+    
+    document.querySelectorAll('.algo-card').forEach(card => {
+        card.addEventListener('click', () => setAlgorithm(card.dataset.algo));
+    });
+    
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+    
+    renderCode();
+    renderGraph();
+    addHistoryEntry("🌳 BFS e DFS em Árvore Binária - 15 vértices (0 a 14)");
+    addHistoryEntry("🔄 BFS (Busca em Largura): Explora por níveis, usa FILA");
+    addHistoryEntry("⬇️ DFS (Busca em Profundidade): Explora até o fim, usa PILHA");
+    addHistoryEntry("💡 Compare a ordem de visita entre BFS e DFS!");
+</script>
+</body>
+</html>

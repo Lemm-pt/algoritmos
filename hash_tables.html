@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+
+      <!-- /* ============================================================
+        PROJETO: Estruturas de Dados e Algoritmos - Suite Educacional
+        AUTOR: Luciano Marafona
+        WEBSITE: LEMM.pt
+        LICENÇA: Uso educacional e demonstrativo
+        DESCRIÇÃO: Implementação visual de Hash Tables com passo a passo -->
+        ============================================================ */
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Tabela de Dispersão (Hash Table) - Encadeamento | Sondagem Linear</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .footer {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border-radius: 1rem;
+    padding: 1rem;
+    text-align: center;
+    margin-top: 1rem;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .title-section h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .title-section p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .info-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .info-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .collision-selector {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .collision-btn {
+            flex: 1;
+            padding: 0.7rem;
+            border: none;
+            border-radius: 1rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: rgba(255,255,255,0.15);
+            color: white;
+        }
+
+        .collision-btn.active {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .visualization-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+        }
+
+        .hash-table-view {
+            background: #1e2a36;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            overflow-x: auto;
+        }
+
+        .hash-row {
+            display: flex;
+            border-bottom: 1px solid #2d3e4e;
+            font-family: monospace;
+        }
+
+        .hash-index {
+            width: 70px;
+            padding: 0.8rem;
+            background: #2d3e4e;
+            color: #f39c12;
+            font-weight: bold;
+            text-align: center;
+            border-right: 1px solid #1e2a36;
+        }
+
+        .hash-content {
+            flex: 1;
+            padding: 0.5rem;
+            background: #0f1720;
+            color: #cbd5e6;
+            min-height: 60px;
+        }
+
+        .bucket-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .bucket-item {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            padding: 0.3rem 0.8rem;
+            border-radius: 1.5rem;
+            color: white;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        .empty-bucket {
+            color: #7f8c8d;
+            font-style: italic;
+            font-size: 0.8rem;
+        }
+
+        .deleted-marker {
+            background: #95a5a6;
+            padding: 0.3rem 0.8rem;
+            border-radius: 1.5rem;
+            color: white;
+            font-size: 0.8rem;
+        }
+
+        .info-panel {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+            justify-content: space-between;
+        }
+
+        .info-card {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 0.5rem;
+            border-radius: 0.8rem;
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .info-card label {
+            font-size: 0.7rem;
+            color: #7f8c8d;
+            display: block;
+        }
+
+        .info-card .value {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+            justify-content: center;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.2rem;
+            border-radius: 2rem;
+            align-items: center;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .input-group input {
+            border: 2px solid #e0e0e0;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            width: 100%;
+            text-align: center;
+            outline: none;
+        }
+
+        button {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-header span {
+            color: #a0a0c0;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+        }
+
+        .code-line {
+            color: #c0c0e0;
+            white-space: pre;
+            padding: 0.1rem 0;
+            transition: background 0.1s;
+        }
+
+        .code-line.highlight {
+            background: #3a3a5a;
+            border-left: 3px solid #f39c12;
+            padding-left: 0.5rem;
+            margin-left: -0.5rem;
+        }
+
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-title {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 650px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f39c12;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .complexity-table {
+            width: 100%;
+            margin: 1rem 0;
+            border-collapse: collapse;
+        }
+
+        .complexity-table td {
+            padding: 0.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        @media (max-width: 700px) {
+            .hash-index {
+                width: 50px;
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="main-header">
+        <div class="title-section">
+            <h1 id="structureName">🗂️ Tabela de Dispersão (Hash Table)</h1>
+            <p id="structureBadge">Associa chaves a valores | Resolução por Encadeamento</p>
+        </div>
+        <button class="info-btn" id="infoModalBtn">ℹ️ Info Técnica</button>
+    </div>
+
+    <div class="collision-selector">
+        <button class="collision-btn active" data-type="chaining">🔗 Encadeamento (Separate Chaining)</button>
+        <button class="collision-btn" data-type="linear">📊 Sondagem Linear (Linear Probing)</button>
+    </div>
+
+    <div class="visualization-area">
+        <div class="hash-table-view" id="hashTableView">
+            <div class="empty-message" style="color: white; text-align: center;">📭 Tabela vazia. Adicione elementos!</div>
+        </div>
+        
+        <div class="info-panel">
+            <div class="info-card">
+                <label>📏 Elementos</label>
+                <div class="value" id="sizeValue">0</div>
+            </div>
+            <div class="info-card">
+                <label>🗄️ Capacidade</label>
+                <div class="value" id="capacityValue">7</div>
+            </div>
+            <div class="info-card">
+                <label>📊 Fator Carga</label>
+                <div class="value" id="loadFactorValue">0.00</div>
+            </div>
+            <div class="info-card">
+                <label>⚙️ Colisões</label>
+                <div class="value" id="collisionCount">0</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="input-group">
+                <input type="text" id="keyInput" placeholder="Chave (número)" maxlength="10">
+                <input type="text" id="valueInput" placeholder="Valor (opcional)" maxlength="20">
+                <button class="btn-primary" id="insertBtn">➕ Inserir</button>
+            </div>
+            <div class="input-group">
+                <input type="text" id="searchInput" placeholder="Buscar chave" maxlength="10">
+                <button class="btn-primary" id="searchBtn">🔍 Buscar</button>
+            </div>
+            <button class="btn-danger" id="removeBtn">🗑️ Remover</button>
+            <button class="btn-warning" id="resetBtn">🔄 Reset</button>
+        </div>
+    </div>
+
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Algoritmo da Hash Table</span>
+            <span>⚡ Linha em destaque = operação executada</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <div class="history-area">
+        <div class="history-title">📜 Passo a passo</div>
+        <div class="history-log" id="historyLog">
+            <div class="history-entry">🎓 Sistema pronto. Selecione a técnica de resolução de colisões!</div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle">Tabela de Dispersão - Informações Técnicas</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // IMPLEMENTAÇÃO DA TABELA DE DISPERSÃO (HASH TABLE)
+    // ============================================================
+    // Suporta duas técnicas de resolução de colisões:
+    // 1. Encadeamento (Separate Chaining) - listas ligadas por bucket
+    // 2. Sondagem Linear (Linear Probing) - busca posição livre sequencialmente
+    // ============================================================
+
+    class HashTable {
+        constructor(capacity = 7, collisionType = 'chaining') {
+            this.capacity = capacity;      // Tamanho da tabela (M)
+            this.collisionType = collisionType; // 'chaining' ou 'linear'
+            this.size = 0;                  // Número de elementos inseridos
+            this.collisions = 0;            // Contador de colisões
+            
+            if (collisionType === 'chaining') {
+                // Encadeamento: cada posição é um array (lista)
+                this.table = new Array(capacity);
+                for (let i = 0; i < capacity; i++) {
+                    this.table[i] = [];
+                }
+            } else {
+                // Sondagem Linear: cada posição armazena um par {key, value} ou null
+                this.table = new Array(capacity);
+                for (let i = 0; i < capacity; i++) {
+                    this.table[i] = null;
+                }
+                // Marcador para elementos removidos (DELETED)
+                this.DELETED = { key: 'DELETED', value: null, isDeleted: true };
+            }
+        }
+
+        /**
+         * Função de dispersão (hash function) - método da divisão
+         * h(k) = k mod M, onde M é a capacidade (número primo recomendado)
+         */
+        hash(key) {
+            if (typeof key === 'number') {
+                return key % this.capacity;
+            }
+            // Para strings, converte para número somando códigos ASCII
+            let hashValue = 0;
+            const strKey = String(key);
+            for (let i = 0; i < strKey.length; i++) {
+                hashValue = (hashValue * 31 + strKey.charCodeAt(i)) % this.capacity;
+            }
+            return hashValue;
+        }
+
+        /**
+         * Sondagem Linear: h(k, i) = (h(k) + i) mod M
+         */
+        linearProbe(key, i) {
+            return (this.hash(key) + i) % this.capacity;
+        }
+
+        /**
+         * Insere um par chave-valor na tabela
+         * Complexidade esperada: O(1) (amortizado)
+         */
+        insert(key, value) {
+            if (key === undefined || key === null || key === '') {
+                return { success: false, message: 'Chave inválida' };
+            }
+            
+            const originalHash = this.hash(key);
+            let probeCount = 0;
+            
+            if (this.collisionType === 'chaining') {
+                // ENCADEAMENTO
+                const index = originalHash;
+                const bucket = this.table[index];
+                
+                // Verifica se a chave já existe
+                const existing = bucket.find(item => item.key === key);
+                if (existing) {
+                    existing.value = value;
+                    return { success: true, message: `Chave ${key} atualizada`, collisions: 0 };
+                }
+                
+                // Insere novo elemento
+                bucket.push({ key, value });
+                this.size++;
+                
+                if (bucket.length > 1) {
+                    this.collisions++;
+                    return { success: true, message: `Inserido ${key} (colisão no índice ${index}, ${bucket.length} elementos)`, collisions: bucket.length - 1 };
+                }
+                
+                return { success: true, message: `Inserido ${key} no índice ${index}`, collisions: 0 };
+                
+            } else {
+                // SONDAGEM LINEAR
+                let i = 0;
+                let index = this.linearProbe(key, i);
+                
+                while (i < this.capacity) {
+                    const current = this.table[index];
+                    
+                    // Posição vazia ou marcada como DELETED
+                    if (current === null || current === this.DELETED) {
+                        this.table[index] = { key, value };
+                        this.size++;
+                        if (i > 0) {
+                            this.collisions++;
+                            return { success: true, message: `Inserido ${key} no índice ${index} (${i} sondagens)`, collisions: i };
+                        }
+                        return { success: true, message: `Inserido ${key} no índice ${index}`, collisions: 0 };
+                    }
+                    
+                    // Atualiza se a chave já existe
+                    if (current.key === key) {
+                        current.value = value;
+                        return { success: true, message: `Chave ${key} atualizada no índice ${index}`, collisions: i };
+                    }
+                    
+                    i++;
+                    index = this.linearProbe(key, i);
+                }
+                
+                return { success: false, message: `Tabela cheia! Não foi possível inserir ${key}` };
+            }
+        }
+
+        /**
+         * Busca um elemento pela chave
+         * Complexidade esperada: O(1)
+         */
+        search(key) {
+            if (key === undefined || key === null) return null;
+            
+            const originalHash = this.hash(key);
+            
+            if (this.collisionType === 'chaining') {
+                const bucket = this.table[originalHash];
+                const found = bucket.find(item => item.key === key);
+                return found ? found.value : null;
+                
+            } else {
+                // Sondagem Linear
+                let i = 0;
+                let index = this.linearProbe(key, i);
+                
+                while (i < this.capacity) {
+                    const current = this.table[index];
+                    
+                    // Encontrou posição vazia -> chave não existe
+                    if (current === null) {
+                        return null;
+                    }
+                    
+                    // Encontrou a chave (ignora DELETED)
+                    if (current !== this.DELETED && current.key === key) {
+                        return current.value;
+                    }
+                    
+                    i++;
+                    index = this.linearProbe(key, i);
+                }
+                
+                return null;
+            }
+        }
+
+        /**
+         * Remove um elemento pela chave
+         * Complexidade esperada: O(1)
+         */
+        remove(key) {
+            if (key === undefined || key === null) return false;
+            
+            const originalHash = this.hash(key);
+            
+            if (this.collisionType === 'chaining') {
+                const bucket = this.table[originalHash];
+                const index = bucket.findIndex(item => item.key === key);
+                
+                if (index !== -1) {
+                    bucket.splice(index, 1);
+                    this.size--;
+                    return true;
+                }
+                return false;
+                
+            } else {
+                // Sondagem Linear
+                let i = 0;
+                let index = this.linearProbe(key, i);
+                
+                while (i < this.capacity) {
+                    const current = this.table[index];
+                    
+                    if (current === null) {
+                        return false;
+                    }
+                    
+                    if (current !== this.DELETED && current.key === key) {
+                        // Marca como DELETED em vez de null
+                        this.table[index] = this.DELETED;
+                        this.size--;
+                        return true;
+                    }
+                    
+                    i++;
+                    index = this.linearProbe(key, i);
+                }
+                
+                return false;
+            }
+        }
+
+        /**
+         * Obtém todos os elementos para visualização
+         */
+        getAll() {
+            const result = [];
+            for (let i = 0; i < this.capacity; i++) {
+                if (this.collisionType === 'chaining') {
+                    result.push({
+                        index: i,
+                        items: [...this.table[i]]
+                    });
+                } else {
+                    const item = this.table[i];
+                    if (item === null) {
+                        result.push({ index: i, items: [] });
+                    } else if (item === this.DELETED) {
+                        result.push({ index: i, items: [], isDeleted: true });
+                    } else {
+                        result.push({ index: i, items: [{ key: item.key, value: item.value }] });
+                    }
+                }
+            }
+            return result;
+        }
+
+        /**
+         * Limpa toda a tabela
+         */
+        reset() {
+            this.size = 0;
+            this.collisions = 0;
+            
+            if (this.collisionType === 'chaining') {
+                for (let i = 0; i < this.capacity; i++) {
+                    this.table[i] = [];
+                }
+            } else {
+                for (let i = 0; i < this.capacity; i++) {
+                    this.table[i] = null;
+                }
+            }
+        }
+
+        /**
+         * Calcula o fator de carga (load factor)
+         */
+        getLoadFactor() {
+            return this.size / this.capacity;
+        }
+
+        /**
+         * Retorna informações técnicas para o modal
+         */
+        getTechInfo() {
+            const info = {
+                name: 'Tabela de Dispersão (Hash Table)',
+                principle: 'Associa chaves a valores usando função de dispersão',
+                collisionMethod: this.collisionType === 'chaining' ? 'Encadeamento (Separate Chaining)' : 'Sondagem Linear (Linear Probing)',
+                implementation: `Array de ${this.capacity} posições`,
+                hashFunction: 'h(k) = k mod M (método da divisão)',
+                complexities: {
+                    insert: 'O(1) esperado, O(n) pior caso',
+                    search: 'O(1) esperado, O(n) pior caso',
+                    delete: 'O(1) esperado, O(n) pior caso'
+                },
+                description: `Tabela de dispersão com resolução de colisões por ${this.collisionType === 'chaining' ? 'encadeamento (listas ligadas por bucket)' : 'sondagem linear (busca sequencial de posições livres)'}. 
+                O fator de carga (${this.getLoadFactor().toFixed(2)}) influencia diretamente o desempenho. Recomenda-se rehashing quando > 0.75.`
+            };
+            return info;
+        }
+
+        /**
+         * Retorna o código para exibição com destaque
+         */
+        getCodeSnippet(operation) {
+            const chainingCode = {
+                insert: [
+                    { line: "insert(key, value) {", highlight: false },
+                    { line: "    const index = this.hash(key);", highlight: false },
+                    { line: "    const bucket = this.table[index];", highlight: false },
+                    { line: "    // Verifica se a chave já existe", highlight: false },
+                    { line: "    const existing = bucket.find(item => item.key === key);", highlight: false },
+                    { line: "    if (existing) { existing.value = value; return; }", highlight: false },
+                    { line: "    bucket.push({ key, value });  // Insere no final da lista", highlight: true },
+                    { line: "    this.size++;", highlight: false },
+                    { line: "    if (bucket.length > 1) this.collisions++;", highlight: false },
+                    { line: "}" }
+                ],
+                search: [
+                    { line: "search(key) {", highlight: false },
+                    { line: "    const index = this.hash(key);", highlight: false },
+                    { line: "    const bucket = this.table[index];", highlight: false },
+                    { line: "    const found = bucket.find(item => item.key === key);", highlight: true },
+                    { line: "    return found ? found.value : null;", highlight: false },
+                    { line: "}" }
+                ],
+                remove: [
+                    { line: "remove(key) {", highlight: false },
+                    { line: "    const index = this.hash(key);", highlight: false },
+                    { line: "    const bucket = this.table[index];", highlight: false },
+                    { line: "    const idx = bucket.findIndex(item => item.key === key);", highlight: true },
+                    { line: "    if (idx !== -1) { bucket.splice(idx, 1); this.size--; return true; }", highlight: false },
+                    { line: "    return false;", highlight: false },
+                    { line: "}" }
+                ]
+            };
+            
+            const linearCode = {
+                insert: [
+                    { line: "insert(key, value) {", highlight: false },
+                    { line: "    let i = 0;", highlight: false },
+                    { line: "    let index = this.linearProbe(key, i);", highlight: false },
+                    { line: "    while (i < this.capacity) {", highlight: false },
+                    { line: "        if (this.table[index] === null || this.table[index] === this.DELETED) {", highlight: false },
+                    { line: "            this.table[index] = { key, value };  // Insere na posição livre", highlight: true },
+                    { line: "            this.size++; return;", highlight: false },
+                    { line: "        }", highlight: false },
+                    { line: "        i++; index = this.linearProbe(key, i);", highlight: false },
+                    { line: "    }", highlight: false },
+                    { line: "}" }
+                ],
+                search: [
+                    { line: "search(key) {", highlight: false },
+                    { line: "    let i = 0;", highlight: false },
+                    { line: "    let index = this.linearProbe(key, i);", highlight: false },
+                    { line: "    while (i < this.capacity) {", highlight: false },
+                    { line: "        const current = this.table[index];", highlight: false },
+                    { line: "        if (current === null) return null;", highlight: false },
+                    { line: "        if (current !== this.DELETED && current.key === key) {", highlight: true },
+                    { line: "            return current.value;", highlight: false },
+                    { line: "        }", highlight: false },
+                    { line: "        i++; index = this.linearProbe(key, i);", highlight: false },
+                    { line: "    }", highlight: false },
+                    { line: "    return null;", highlight: false },
+                    { line: "}" }
+                ],
+                remove: [
+                    { line: "remove(key) {", highlight: false },
+                    { line: "    let i = 0;", highlight: false },
+                    { line: "    let index = this.linearProbe(key, i);", highlight: false },
+                    { line: "    while (i < this.capacity) {", highlight: false },
+                    { line: "        const current = this.table[index];", highlight: false },
+                    { line: "        if (current === null) return false;", highlight: false },
+                    { line: "        if (current !== this.DELETED && current.key === key) {", highlight: true },
+                    { line: "            this.table[index] = this.DELETED;  // Marca como DELETED", highlight: false },
+                    { line: "            this.size--; return true;", highlight: false },
+                    { line: "        }", highlight: false },
+                    { line: "        i++; index = this.linearProbe(key, i);", highlight: false },
+                    { line: "    }", highlight: false },
+                    { line: "    return false;", highlight: false },
+                    { line: "}" }
+                ]
+            };
+            
+            const codeSet = this.collisionType === 'chaining' ? chainingCode : linearCode;
+            
+            if (operation === 'insert') return codeSet.insert;
+            if (operation === 'search') return codeSet.search;
+            if (operation === 'remove') return codeSet.remove;
+            
+            // Default: mostrar métodos principais
+            return [
+                { line: "// ===== INSERIR =====", highlight: false },
+                ...codeSet.insert.map(l => ({ ...l, highlight: false })),
+                { line: "", highlight: false },
+                { line: "// ===== BUSCAR =====", highlight: false },
+                ...codeSet.search.map(l => ({ ...l, highlight: false })),
+                { line: "", highlight: false },
+                { line: "// ===== REMOVER =====", highlight: false },
+                ...codeSet.remove.map(l => ({ ...l, highlight: false }))
+            ];
+        }
+    }
+
+    // ============================================================
+    // GERENCIADOR DA INTERFACE
+    // ============================================================
+    
+    let hashTable = null;
+    let currentType = 'chaining';
+    let historyEntries = [];
+    
+    function initHashTable(type) {
+        hashTable = new HashTable(7, type);
+        currentType = type;
+        updateUI();
+        updateCodeDisplay(null);
+        addHistoryEntry(`🔄 Tabela inicializada com ${type === 'chaining' ? 'Encadeamento' : 'Sondagem Linear'}`);
+        addHistoryEntry(`📊 Capacidade: 7 | Função hash: h(k) = k mod 7`);
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 25) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    function updateCodeDisplay(operation) {
+        const codeLines = hashTable.getCodeSnippet(operation);
+        const codeHtml = codeLines.map(line => 
+            `<div class="code-line ${line.highlight ? 'highlight' : ''}">${escapeHtml(line.line)}</div>`
+        ).join('');
+        document.getElementById('codeContent').innerHTML = codeHtml;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function renderHashTable() {
+        const data = hashTable.getAll();
+        const container = document.getElementById('hashTableView');
+        
+        if (data.length === 0 || hashTable.size === 0 && data.every(d => d.items.length === 0)) {
+            container.innerHTML = '<div class="empty-message" style="color: white; text-align: center;">📭 Tabela vazia. Adicione elementos!</div>';
+            return;
+        }
+        
+        let html = '<div style="display: flex; flex-direction: column;">';
+        
+        for (const bucket of data) {
+            const hasItems = bucket.items && bucket.items.length > 0;
+            const isDeleted = bucket.isDeleted;
+            
+            html += `
+                <div class="hash-row">
+                    <div class="hash-index">[${bucket.index}]</div>
+                    <div class="hash-content">
+                        <div class="bucket-list">
+            `;
+            
+            if (hasItems) {
+                for (const item of bucket.items) {
+                    html += `<div class="bucket-item">${item.key}${item.value !== item.key ? `:${item.value}` : ''}</div>`;
+                }
+            } else if (isDeleted) {
+                html += `<div class="deleted-marker">🗑️ DELETED</div>`;
+            } else {
+                html += `<div class="empty-bucket">∅ vazio</div>`;
+            }
+            
+            html += `
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        html += '</div>';
+        container.innerHTML = html;
+    }
+    
+    function updateUI() {
+        if (!hashTable) return;
+        
+        const size = hashTable.size;
+        const capacity = hashTable.capacity;
+        const loadFactor = hashTable.getLoadFactor();
+        const collisions = hashTable.collisions;
+        
+        document.getElementById('sizeValue').innerText = size;
+        document.getElementById('capacityValue').innerText = capacity;
+        document.getElementById('loadFactorValue').innerText = loadFactor.toFixed(2);
+        document.getElementById('collisionCount').innerText = collisions;
+        
+        const typeName = currentType === 'chaining' ? 'Encadeamento' : 'Sondagem Linear';
+        document.getElementById('structureName').innerHTML = '🗂️ Tabela de Dispersão (Hash Table)';
+        document.getElementById('structureBadge').innerHTML = `Associa chaves a valores | Resolução: ${typeName}`;
+        
+        renderHashTable();
+    }
+    
+    function handleInsert() {
+        const keyInput = document.getElementById('keyInput');
+        const valueInput = document.getElementById('valueInput');
+        let key = keyInput.value.trim();
+        let value = valueInput.value.trim();
+        
+        if (key === "") {
+            addHistoryEntry("⚠️ Digite uma chave para inserir");
+            return;
+        }
+        
+        // Converte para número se possível
+        let finalKey = !isNaN(key) && key !== "" ? Number(key) : key;
+        let finalValue = value === "" ? finalKey : (!isNaN(value) ? Number(value) : value);
+        
+        updateCodeDisplay('insert');
+        
+        const result = hashTable.insert(finalKey, finalValue);
+        addHistoryEntry(result.message);
+        
+        if (result.success) {
+            keyInput.value = '';
+            valueInput.value = '';
+            keyInput.focus();
+            updateUI();
+        }
+        
+        setTimeout(() => updateCodeDisplay(null), 800);
+    }
+    
+    function handleSearch() {
+        const searchInput = document.getElementById('searchInput');
+        let key = searchInput.value.trim();
+        
+        if (key === "") {
+            addHistoryEntry("⚠️ Digite uma chave para buscar");
+            return;
+        }
+        
+        let finalKey = !isNaN(key) && key !== "" ? Number(key) : key;
+        
+        updateCodeDisplay('search');
+        
+        const result = hashTable.search(finalKey);
+        if (result !== null) {
+            addHistoryEntry(`🔍 Chave ${finalKey} encontrada → Valor: ${result}`);
+        } else {
+            addHistoryEntry(`❌ Chave ${finalKey} não encontrada na tabela`);
+        }
+        
+        updateUI();
+        setTimeout(() => updateCodeDisplay(null), 800);
+    }
+    
+    function handleRemove() {
+        const searchInput = document.getElementById('searchInput');
+        let key = searchInput.value.trim();
+        
+        if (key === "") {
+            addHistoryEntry("⚠️ Digite uma chave para remover");
+            return;
+        }
+        
+        let finalKey = !isNaN(key) && key !== "" ? Number(key) : key;
+        
+        updateCodeDisplay('remove');
+        
+        const result = hashTable.remove(finalKey);
+        if (result) {
+            addHistoryEntry(`🗑️ Chave ${finalKey} removida da tabela`);
+            document.getElementById('searchInput').value = '';
+        } else {
+            addHistoryEntry(`❌ Chave ${finalKey} não encontrada para remoção`);
+        }
+        
+        updateUI();
+        setTimeout(() => updateCodeDisplay(null), 800);
+    }
+    
+    function handleReset() {
+        hashTable.reset();
+        addHistoryEntry(`🔄 Tabela reiniciada`);
+        document.getElementById('keyInput').value = '';
+        document.getElementById('valueInput').value = '';
+        document.getElementById('searchInput').value = '';
+        updateUI();
+        updateCodeDisplay(null);
+    }
+    
+    function showTechInfo() {
+        const info = hashTable.getTechInfo();
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>📌 ${info.name}</h4>
+            <p><strong>Princípio:</strong> ${info.principle}</p>
+            <p><strong>Resolução de Colisões:</strong> ${info.collisionMethod}</p>
+            <p><strong>Implementação:</strong> ${info.implementation}</p>
+            <p><strong>Função de Dispersão:</strong> ${info.hashFunction}</p>
+            <p><strong>Descrição:</strong> ${info.description}</p>
+            
+            <h5>⏱️ Complexidades (Tempo Esperado):</h5>
+            <table class="complexity-table">
+                <tr><td><strong>🔹 Inserir:</strong></td><td>${info.complexities.insert}</td></tr>
+                <tr><td><strong>🔸 Buscar:</strong></td><td>${info.complexities.search}</td></tr>
+                <tr><td><strong>🗑️ Remover:</strong></td><td>${info.complexities.delete}</td></tr>
+            </table>
+            
+            <h5>📐 Fator de Carga (Load Factor):</h5>
+            <p>α = n / M = ${hashTable.getLoadFactor().toFixed(2)}<br>
+            Recomenda-se manter α < 0.75 para bom desempenho. Quando α atinge este valor, deve-se fazer rehashing (aumentar a tabela).</p>
+            
+            <h5>🔬 Detalhes da Técnica:</h5>
+            ${currentType === 'chaining' ? `
+                <p><strong>Encadeamento:</strong> Cada posição da tabela contém uma lista ligada. 
+                Colisões são resolvidas adicionando o elemento à lista. 
+                A busca percorre a lista até encontrar a chave.</p>
+            ` : `
+                <p><strong>Sondagem Linear:</strong> Quando ocorre colisão, procura-se a próxima posição livre sequencialmente.
+                A remoção usa marcador DELETED para não interromper a busca de outros elementos.
+                Fórmula: h(k, i) = (h(k) + i) mod M</p>
+            `}
+        `;
+        document.getElementById('modalTitle').innerHTML = info.name;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    // Event Listeners
+    document.getElementById('insertBtn').addEventListener('click', handleInsert);
+    document.getElementById('searchBtn').addEventListener('click', handleSearch);
+    document.getElementById('removeBtn').addEventListener('click', handleRemove);
+    document.getElementById('resetBtn').addEventListener('click', handleReset);
+    
+    document.getElementById('keyInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') handleInsert(); });
+    document.getElementById('searchInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') handleSearch(); });
+    
+    document.getElementById('infoModalBtn').addEventListener('click', showTechInfo);
+    document.getElementById('closeModalBtn').addEventListener('click', () => document.getElementById('infoModal').classList.remove('active'));
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) document.getElementById('infoModal').classList.remove('active'); });
+    
+    document.querySelectorAll('.collision-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.collision-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            initHashTable(btn.dataset.type);
+        });
+    });
+    
+    // Inicializar
+    initHashTable('chaining');
+    addHistoryEntry("🎯 Digite uma chave (número ou texto) e clique em Inserir!");
+    addHistoryEntry("📚 Exemplo: chave=70, valor=70 (ou valor diferente para associar)");
+    addHistoryEntry("🔗 Técnica atual: Encadeamento - colisões criam listas no mesmo bucket");
+</script>
+<!-- ============================================================
+     RODAPÉ COM COPYRIGHT (Ano Dinâmico e Letras Brancas)
+     ============================================================ -->
+<div class="footer" style="color:white">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional de Estruturas de Dados e Algoritmos</p>
+</div>
+
+<script>
+    // ============================================================
+    // ANO DINÂMICO PARA O COPYRIGHT
+    // ============================================================
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

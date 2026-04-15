@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Árvores Binárias - Percursos Personalizados e DFS/BFS</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Cabeçalho */
+        .dev-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 1rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .dev-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .dev-header p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .info-header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .main-header p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        /* Seletor de percurso */
+        .traversal-selector {
+            display: flex;
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .traversal-card {
+            flex: 1;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 0.8rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .traversal-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .traversal-card.active {
+            border-color: #f39c12;
+            background: linear-gradient(135deg, rgba(243,156,18,0.2), rgba(230,126,34,0.2));
+        }
+
+        .traversal-card .emoji { font-size: 1.5rem; display: block; margin-bottom: 0.3rem; }
+        .traversal-card .title { font-weight: bold; color: white; font-size: 0.85rem; }
+        .traversal-card .order { font-size: 0.6rem; color: rgba(255,255,255,0.7); margin-top: 0.2rem; }
+
+        /* Área da árvore */
+        .tree-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+            display: flex;
+            justify-content: center;
+        }
+
+        .tree-wrapper {
+            display: inline-block;
+            padding: 1rem;
+        }
+
+        .tree-node {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .tree-children {
+            display: flex;
+            gap: 2rem;
+            margin-top: 0.5rem;
+            justify-content: center;
+        }
+
+        .node-circle {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            z-index: 2;
+        }
+
+        .node-circle.visited {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            animation: pulse 0.3s ease;
+        }
+
+        .node-circle.current {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            transform: scale(1.1);
+            box-shadow: 0 0 0 3px #f39c12;
+            animation: pulse 0.3s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        /* Resultado */
+        .result-area {
+            background: linear-gradient(135deg, #1e2a36, #2a3a4a);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .traversal-result {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #f39c12;
+            font-family: monospace;
+            word-break: break-all;
+        }
+
+        .traversal-steps {
+            margin-top: 0.8rem;
+            padding: 0.8rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 0.8rem;
+            font-size: 0.8rem;
+            color: #a0a0c0;
+            text-align: left;
+        }
+
+        /* Controles */
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        button {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-step {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-reset {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-info {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-build {
+            background: #2ecc71;
+            color: white;
+        }
+
+        /* Input de elementos */
+        .input-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .input-area input {
+            padding: 0.5rem 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        /* Código */
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-header span {
+            color: #a0a0c0;
+            font-size: 0.7rem;
+            font-family: monospace;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.7rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+            color: #c0c0e0;
+        }
+
+        .comment { color: #6a9955; }
+        .keyword { color: #569cd6; }
+
+        /* Histórico */
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .footer p {
+            margin: 0.25rem 0;
+            font-size: 0.7rem;
+            color: #ffffff;
+            opacity: 0.8;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #f39c12;
+            padding-bottom: 0.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 700px) {
+            .node-circle { width: 40px; height: 40px; font-size: 0.85rem; }
+            .tree-children { gap: 1rem; }
+            .traversal-card .title { font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dev-header">
+    <div>
+        <h3>🚀 Desenvolvido por Luciano Marafona | LEMM.pt</h3>
+        <p>Plataforma de Ensino de Estruturas de Dados e Algoritmos</p>
+    </div>
+    <button class="info-header-btn" id="infoHeaderBtn">ℹ️ Sobre Percursos</button>
+</div>
+
+<div class="app-container">
+    <div class="main-header">
+        <h1>🌳 Árvores Binárias - Percursos Personalizados</h1>
+        <p>Pré-ordem | Em-ordem | Pós-ordem | Largura (BFS) | Profundidade (DFS)</p>
+    </div>
+
+    <!-- Input para elementos personalizados -->
+    <div class="input-area">
+        <input type="text" id="elementsInput" placeholder="Ex: 50,30,20,40,70,80" value="50,30,20,40,70,80">
+        <button class="btn-build" id="buildTreeBtn">🌲 Construir Árvore</button>
+        <button class="btn-reset" id="resetTreeBtn">🔄 Reset Padrão</button>
+    </div>
+
+    <!-- Seletores de percurso -->
+    <div class="traversal-selector">
+        <div class="traversal-card" data-traversal="preorder">
+            <span class="emoji">🔴</span>
+            <div class="title">Pré-ordem</div>
+            <div class="order">Raiz → Esquerda → Direita</div>
+        </div>
+        <div class="traversal-card" data-traversal="inorder">
+            <span class="emoji">🟢</span>
+            <div class="title">Em-ordem</div>
+            <div class="order">Esquerda → Raiz → Direita</div>
+        </div>
+        <div class="traversal-card" data-traversal="postorder">
+            <span class="emoji">🔵</span>
+            <div class="title">Pós-ordem</div>
+            <div class="order">Esquerda → Direita → Raiz</div>
+        </div>
+        <div class="traversal-card" data-traversal="levelorder">
+            <span class="emoji">🟡</span>
+            <div class="title">Largura (BFS)</div>
+            <div class="order">Por níveis (fila)</div>
+        </div>
+        <div class="traversal-card" data-traversal="dfs">
+            <span class="emoji">🔵</span>
+            <div class="title">Profundidade (DFS)</div>
+            <div class="order">Stack → explora até o fim</div>
+        </div>
+    </div>
+
+    <div class="tree-container">
+        <div class="tree-wrapper" id="treeWrapper">
+            <div id="treeRoot"></div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-primary" id="runBtn">▶ Executar Percurso</button>
+        <button class="btn-step" id="stepBtn">⏯️ Passo a Passo</button>
+        <button class="btn-reset" id="resetBtn">🔄 Reiniciar</button>
+        <button class="btn-info" id="infoBtn">ℹ️ Como Funciona</button>
+    </div>
+
+    <div class="result-area" id="resultArea">
+        <div class="traversal-result" id="traversalResult">—</div>
+        <div class="traversal-steps" id="traversalSteps">Clique em "Executar Percurso" para começar</div>
+    </div>
+
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Código do Percurso Atual</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <div class="history-area">
+        <div class="history-log" id="historyLog"></div>
+    </div>
+</div>
+
+<div class="footer">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional - Percursos em Árvores Binárias (BFS/DFS)</p>
+</div>
+
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>🌳 Percursos em Árvores Binárias</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // PERCURSOS EM ÁRVORES BINÁRIAS - COM INPUT PERSONALIZADO
+    // Desenvolvido por Luciano Marafona | LEMM.pt
+    // ============================================================
+    
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    
+    // Estrutura da árvore padrão
+    const defaultTree = {
+        value: 50,
+        left: {
+            value: 30,
+            left: { value: 20, left: null, right: null },
+            right: { value: 40, left: null, right: null }
+        },
+        right: {
+            value: 70,
+            left: null,
+            right: { value: 80, left: null, right: null }
+        }
+    };
+    
+    let treeData = JSON.parse(JSON.stringify(defaultTree));
+    let currentTraversal = 'preorder';
+    let visitedNodes = [];
+    let stepIndex = 0;
+    let steps = [];
+    let isStepMode = false;
+    let historyEntries = [];
+    
+    // Códigos por tipo de percurso
+    const codes = {
+        preorder: [
+            { line: "def preorder(node):", isComment: false },
+            { line: "    if node is None: return", isComment: false, isKeyword: true },
+            { line: "    print(node.value)      # Visita a raiz primeiro", isComment: true },
+            { line: "    preorder(node.left)    # Depois subárvore esquerda", isComment: true },
+            { line: "    preorder(node.right)   # Depois subárvore direita", isComment: true }
+        ],
+        inorder: [
+            { line: "def inorder(node):", isComment: false },
+            { line: "    if node is None: return", isComment: false, isKeyword: true },
+            { line: "    inorder(node.left)     # Primeiro subárvore esquerda", isComment: true },
+            { line: "    print(node.value)      # Depois a raiz", isComment: true },
+            { line: "    inorder(node.right)    # Depois subárvore direita", isComment: true }
+        ],
+        postorder: [
+            { line: "def postorder(node):", isComment: false },
+            { line: "    if node is None: return", isComment: false, isKeyword: true },
+            { line: "    postorder(node.left)   # Primeiro subárvore esquerda", isComment: true },
+            { line: "    postorder(node.right)  # Depois subárvore direita", isComment: true },
+            { line: "    print(node.value)      # Por fim a raiz", isComment: true }
+        ],
+        levelorder: [
+            { line: "def levelorder(root):", isComment: false },
+            { line: "    if root is None: return", isComment: false, isKeyword: true },
+            { line: "    queue = [root]         # Fila para BFS", isComment: true },
+            { line: "    while queue:", isComment: false, isKeyword: true },
+            { line: "        node = queue.pop(0) # Remove do início", isComment: true },
+            { line: "        print(node.value)   # Visita o nó", isComment: true },
+            { line: "        if node.left: queue.append(node.left)", isComment: true },
+            { line: "        if node.right: queue.append(node.right)", isComment: true }
+        ],
+        dfs: [
+            { line: "def dfs(root):", isComment: false },
+            { line: "    if root is None: return", isComment: false, isKeyword: true },
+            { line: "    stack = [root]         # Pilha para DFS", isComment: true },
+            { line: "    while stack:", isComment: false, isKeyword: true },
+            { line: "        node = stack.pop()  # Remove do topo", isComment: true },
+            { line: "        print(node.value)   # Visita o nó", isComment: true },
+            { line: "        if node.right: stack.append(node.right) # Direita primeiro", isComment: true },
+            { line: "        if node.left: stack.append(node.left)   # Depois esquerda", isComment: true }
+        ]
+    };
+    
+    // ============================================================
+    // CONSTRUÇÃO DA ÁRVORE A PARTIR DO INPUT
+    // ============================================================
+    
+    function buildTreeFromArray(values) {
+        if (!values || values.length === 0) return null;
+        
+        // Cria nós em ordem de nível (BFS)
+        const nodes = values.map(val => ({ value: val, left: null, right: null }));
+        
+        for (let i = 0; i < nodes.length; i++) {
+            const leftIndex = 2 * i + 1;
+            const rightIndex = 2 * i + 2;
+            if (leftIndex < nodes.length) nodes[i].left = nodes[leftIndex];
+            if (rightIndex < nodes.length) nodes[i].right = nodes[rightIndex];
+        }
+        
+        return nodes[0];
+    }
+    
+    function buildTreeFromInput() {
+        const input = document.getElementById('elementsInput').value;
+        let values = input.split(',').map(v => {
+            const num = parseInt(v.trim(), 10);
+            return isNaN(num) ? null : num;
+        }).filter(v => v !== null);
+        
+        if (values.length === 0) {
+            addHistoryEntry("⚠️ Por favor, insira números válidos separados por vírgula");
+            return false;
+        }
+        
+        treeData = buildTreeFromArray(values);
+        if (!treeData) {
+            addHistoryEntry("⚠️ Não foi possível construir a árvore");
+            return false;
+        }
+        
+        resetTraversal();
+        addHistoryEntry(`🌲 Árvore construída com ${values.length} nós: [${values.join(', ')}]`);
+        return true;
+    }
+    
+    function resetToDefaultTree() {
+        treeData = JSON.parse(JSON.stringify(defaultTree));
+        document.getElementById('elementsInput').value = "50,30,20,40,70,80";
+        resetTraversal();
+        addHistoryEntry(`🔄 Árvore reiniciada para o padrão`);
+    }
+    
+    // ============================================================
+    // FUNÇÕES DE PERCURSO
+    // ============================================================
+    
+    function generateStepsPreorder(node, stepsList) {
+        if (!node) return;
+        stepsList.push({ type: 'visit', value: node.value });
+        generateStepsPreorder(node.left, stepsList);
+        generateStepsPreorder(node.right, stepsList);
+    }
+    
+    function generateStepsInorder(node, stepsList) {
+        if (!node) return;
+        generateStepsInorder(node.left, stepsList);
+        stepsList.push({ type: 'visit', value: node.value });
+        generateStepsInorder(node.right, stepsList);
+    }
+    
+    function generateStepsPostorder(node, stepsList) {
+        if (!node) return;
+        generateStepsPostorder(node.left, stepsList);
+        generateStepsPostorder(node.right, stepsList);
+        stepsList.push({ type: 'visit', value: node.value });
+    }
+    
+    function generateStepsLevelorder(root, stepsList) {
+        if (!root) return;
+        const queue = [root];
+        while (queue.length > 0) {
+            const node = queue.shift();
+            stepsList.push({ type: 'visit', value: node.value });
+            if (node.left) queue.push(node.left);
+            if (node.right) queue.push(node.right);
+        }
+    }
+    
+    function generateStepsDFS(root, stepsList) {
+        if (!root) return;
+        const stack = [root];
+        while (stack.length > 0) {
+            const node = stack.pop();
+            stepsList.push({ type: 'visit', value: node.value });
+            if (node.right) stack.push(node.right);
+            if (node.left) stack.push(node.left);
+        }
+    }
+    
+    function getTraversalOrder() {
+        const stepsList = [];
+        if (!treeData) return stepsList;
+        
+        if (currentTraversal === 'preorder') {
+            generateStepsPreorder(treeData, stepsList);
+        } else if (currentTraversal === 'inorder') {
+            generateStepsInorder(treeData, stepsList);
+        } else if (currentTraversal === 'postorder') {
+            generateStepsPostorder(treeData, stepsList);
+        } else if (currentTraversal === 'levelorder') {
+            generateStepsLevelorder(treeData, stepsList);
+        } else if (currentTraversal === 'dfs') {
+            generateStepsDFS(treeData, stepsList);
+        }
+        return stepsList;
+    }
+    
+    // ============================================================
+    // RENDERIZAÇÃO DA ÁRVORE
+    // ============================================================
+    
+    function renderTree(node, visitedSet = new Set(), currentNode = null) {
+        if (!node) return '';
+        
+        const isVisited = visitedSet.has(node.value);
+        const isCurrent = currentNode === node.value;
+        
+        let nodeClass = 'node-circle';
+        if (isVisited) nodeClass += ' visited';
+        if (isCurrent) nodeClass += ' current';
+        
+        const hasLeft = node.left !== null;
+        const hasRight = node.right !== null;
+        
+        let childrenHtml = '';
+        if (hasLeft || hasRight) {
+            childrenHtml = '<div class="tree-children">';
+            if (hasLeft) {
+                childrenHtml += `<div class="tree-node">${renderTree(node.left, visitedSet, currentNode)}</div>`;
+            } else {
+                childrenHtml += '<div class="tree-node"><div class="node-circle" style="opacity:0;">—</div></div>';
+            }
+            if (hasRight) {
+                childrenHtml += `<div class="tree-node">${renderTree(node.right, visitedSet, currentNode)}</div>`;
+            } else {
+                childrenHtml += '<div class="tree-node"><div class="node-circle" style="opacity:0;">—</div></div>';
+            }
+            childrenHtml += '</div>';
+        }
+        
+        return `
+            <div class="tree-node">
+                <div class="${nodeClass}">${node.value}</div>
+                ${childrenHtml}
+            </div>
+        `;
+    }
+    
+    function updateTreeVisual(step = null) {
+        if (!treeData) {
+            document.getElementById('treeRoot').innerHTML = '<div style="color: white;">Árvore vazia. Construa uma árvore primeiro!</div>';
+            return;
+        }
+        
+        const visitedSet = new Set();
+        let currentNode = null;
+        
+        if (step !== null && steps[step]) {
+            for (let i = 0; i <= step; i++) {
+                visitedSet.add(steps[i].value);
+            }
+            currentNode = steps[step]?.value;
+        }
+        
+        const treeHtml = renderTree(treeData, visitedSet, currentNode);
+        document.getElementById('treeRoot').innerHTML = treeHtml;
+        
+        // Atualiza resultado
+        if (step !== null && steps[step]) {
+            const resultDiv = document.getElementById('traversalResult');
+            const stepsDiv = document.getElementById('traversalSteps');
+            
+            const visitedValues = steps.slice(0, step + 1).map(s => s.value);
+            resultDiv.innerHTML = `📋 ${visitedValues.join(' → ')}`;
+            
+            if (step === steps.length - 1) {
+                stepsDiv.innerHTML = `✅ Percurso concluído! Ordem final: ${visitedValues.join(' → ')}`;
+            } else {
+                stepsDiv.innerHTML = `📍 Passo ${step + 1}/${steps.length}: Visitando nó ${steps[step].value}`;
+            }
+        }
+    }
+    
+    // ============================================================
+    // FUNÇÕES DE EXECUÇÃO
+    // ============================================================
+    
+    function runTraversal() {
+        if (!treeData) {
+            addHistoryEntry("⚠️ Construa uma árvore primeiro!");
+            return;
+        }
+        steps = getTraversalOrder();
+        isStepMode = false;
+        stepIndex = steps.length - 1;
+        updateTreeVisual(stepIndex);
+        addHistoryEntry(`▶ Percurso ${getTraversalName()} concluído. Ordem: ${steps.map(s => s.value).join(' → ')}`);
+    }
+    
+    function stepTraversal() {
+        if (!treeData) {
+            addHistoryEntry("⚠️ Construa uma árvore primeiro!");
+            return;
+        }
+        
+        if (!isStepMode) {
+            steps = getTraversalOrder();
+            isStepMode = true;
+            stepIndex = -1;
+        }
+        
+        if (stepIndex + 1 < steps.length) {
+            stepIndex++;
+            updateTreeVisual(stepIndex);
+            if (stepIndex === 0) {
+                addHistoryEntry(`⏯️ Iniciando percurso ${getTraversalName()}`);
+            }
+        }
+        
+        if (stepIndex === steps.length - 1 && steps.length > 0) {
+            addHistoryEntry(`✅ Percurso ${getTraversalName()} concluído!`);
+        }
+    }
+    
+    function resetTraversal() {
+        isStepMode = false;
+        stepIndex = -1;
+        updateTreeVisual(null);
+        document.getElementById('traversalResult').innerHTML = '—';
+        document.getElementById('traversalSteps').innerHTML = 'Clique em "Executar Percurso" ou "Passo a Passo" para começar';
+        addHistoryEntry(`🔄 Percurso reiniciado`);
+    }
+    
+    function getTraversalName() {
+        const names = { preorder: 'Pré-ordem', inorder: 'Em-ordem', postorder: 'Pós-ordem', levelorder: 'Largura (BFS)', dfs: 'Profundidade (DFS)' };
+        return names[currentTraversal];
+    }
+    
+    function renderCode() {
+        const code = codes[currentTraversal];
+        let html = '';
+        for (const line of code) {
+            let formatted = line.line;
+            if (line.isComment) formatted = `<span class="comment"># ${escapeHtml(formatted)}</span>`;
+            else if (line.isKeyword) formatted = `<span class="keyword">${escapeHtml(formatted)}</span>`;
+            else formatted = escapeHtml(formatted);
+            html += `<div>${formatted}</div>`;
+        }
+        document.getElementById('codeContent').innerHTML = html;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT');
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 20) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    function setTraversal(traversal) {
+        currentTraversal = traversal;
+        resetTraversal();
+        renderCode();
+        
+        document.querySelectorAll('.traversal-card').forEach(card => {
+            card.classList.remove('active');
+            if (card.dataset.traversal === traversal) card.classList.add('active');
+        });
+        
+        addHistoryEntry(`🔄 Alterado para percurso ${getTraversalName()}`);
+    }
+    
+    // ============================================================
+    // CONTEÚDO DO MODAL
+    // ============================================================
+    
+    function showInfoModal() {
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>🌳 O que são Percursos em Árvores Binárias?</h4>
+            <p>Percorrer uma árvore significa <strong>visitar todos os nós</strong> de forma sistemática. Existem 5 tipos principais de percurso:</p>
+            
+            <h4>🔴 Pré-ordem (Root → Left → Right)</h4>
+            <p>1. Visita a raiz<br>2. Percorre subárvore esquerda<br>3. Percorre subárvore direita</p>
+            
+            <h4>🟢 Em-ordem (Left → Root → Right)</h4>
+            <p>1. Percorre subárvore esquerda<br>2. Visita a raiz<br>3. Percorre subárvore direita<br><strong>Em BST, produz valores ordenados!</strong></p>
+            
+            <h4>🔵 Pós-ordem (Left → Right → Root)</h4>
+            <p>1. Percorre subárvore esquerda<br>2. Percorre subárvore direita<br>3. Visita a raiz<br><strong>Útil para deletar árvores!</strong></p>
+            
+            <h4>🟡 Largura (BFS - Breadth-First Search)</h4>
+            <p>1. Usa uma <strong>fila (queue)</strong><br>2. Visita nós por níveis<br>3. Da esquerda para a direita<br><strong>Encontra o caminho mais curto!</strong></p>
+            
+            <h4>🔵 Profundidade (DFS - Depth-First Search)</h4>
+            <p>1. Usa uma <strong>pilha (stack)</strong><br>2. Explora até o fim antes de voltar<br>3. Pode ser implementado recursivamente<br><strong>Explora todo o caminho antes de retroceder!</strong></p>
+            
+            <h4>⏱️ Complexidades</h4>
+            <table style="width:100%; margin:1rem 0; border-collapse:collapse;">
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;"><strong>Tempo:</strong></td><td style="padding:0.5rem; border-bottom:1px solid #eee;">O(n) - cada nó visitado uma vez</td></tr>
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;"><strong>Espaço (recursivo):</strong></td><td style="padding:0.5rem; border-bottom:1px solid #eee;">O(h) - altura da árvore</td></tr>
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;"><strong>Espaço (BFS):</strong></td><td style="padding:0.5rem; border-bottom:1px solid #eee;">O(w) - largura máxima</td></tr>
+            </table>
+            
+            <h4>🎯 Diferença entre BFS e DFS</h4>
+            <p><strong>BFS (Largura):</strong> Explora todos os nós de um nível antes de descer. Usa FILA.<br>
+            <strong>DFS (Profundidade):</strong> Explora até o fim de um caminho antes de voltar. Usa PILHA.</p>
+            
+            <h4>💡 Como usar</h4>
+            <p>1. Digite os valores da árvore (ex: 50,30,20,40,70,80)<br>
+            2. Clique em "Construir Árvore"<br>
+            3. Selecione o tipo de percurso<br>
+            4. Clique em "Executar Percurso" ou "Passo a Passo"</p>
+        `;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    function closeModal() {
+        document.getElementById('infoModal').classList.remove('active');
+    }
+    
+    // ============================================================
+    // EVENT LISTENERS
+    // ============================================================
+    
+    document.getElementById('runBtn').addEventListener('click', runTraversal);
+    document.getElementById('stepBtn').addEventListener('click', stepTraversal);
+    document.getElementById('resetBtn').addEventListener('click', resetTraversal);
+    document.getElementById('buildTreeBtn').addEventListener('click', () => { buildTreeFromInput(); resetTraversal(); });
+    document.getElementById('resetTreeBtn').addEventListener('click', () => { resetToDefaultTree(); resetTraversal(); });
+    document.getElementById('infoHeaderBtn').addEventListener('click', showInfoModal);
+    document.getElementById('infoBtn').addEventListener('click', showInfoModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) closeModal(); });
+    
+    document.querySelectorAll('.traversal-card').forEach(card => {
+        card.addEventListener('click', () => setTraversal(card.dataset.traversal));
+    });
+    
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+    
+    renderCode();
+    resetTraversal();
+    addHistoryEntry("🌳 Percursos em Árvores Binárias - Personalize sua árvore!");
+    addHistoryEntry("🔴 Pré-ordem: Raiz → Esquerda → Direita");
+    addHistoryEntry("🟢 Em-ordem: Esquerda → Raiz → Direita");
+    addHistoryEntry("🔵 Pós-ordem: Esquerda → Direita → Raiz");
+    addHistoryEntry("🟡 Largura (BFS): Por níveis usando FILA");
+    addHistoryEntry("🔵 Profundidade (DFS): Usando PILHA (stack)");
+</script>
+</body>
+</html>

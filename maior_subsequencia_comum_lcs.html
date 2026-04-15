@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Maior Subsequência Comum (LCS) - Programação Dinâmica</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Cabeçalho */
+        .dev-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 1rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .dev-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .dev-header p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .info-header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .main-header p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        /* Cards de presets */
+        .preset-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .preset-card {
+            flex: 1;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .preset-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .preset-card.active {
+            border-color: #f39c12;
+            background: linear-gradient(135deg, rgba(243,156,18,0.2), rgba(230,126,34,0.2));
+        }
+
+        .preset-card .emoji { font-size: 2rem; display: block; margin-bottom: 0.5rem; }
+        .preset-card .title { font-weight: bold; color: white; font-size: 1rem; }
+        .preset-card .strings { font-size: 0.65rem; color: rgba(255,255,255,0.7); margin-top: 0.3rem; }
+
+        /* Strings de entrada */
+        .strings-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .string-input {
+            margin-bottom: 1rem;
+        }
+
+        .string-input label {
+            display: block;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .string-input input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 1rem;
+            font-size: 1rem;
+            font-family: monospace;
+            transition: all 0.2s;
+        }
+
+        .string-input input:focus {
+            border-color: #f39c12;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(243,156,18,0.2);
+        }
+
+        /* Tabela DP */
+        .dp-container {
+            background: #1e2a36;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            overflow-x: auto;
+            margin-bottom: 1rem;
+        }
+
+        .dp-title {
+            color: #a0a0c0;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .lcs-table {
+            margin: 0 auto;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .lcs-table th, .lcs-table td {
+            border: 1px solid #3d4a5a;
+            padding: 0.6rem;
+            text-align: center;
+            min-width: 55px;
+            color: white;
+        }
+
+        .lcs-table th {
+            background: #2a3a4a;
+            color: #f39c12;
+        }
+
+        .lcs-table td.current {
+            background: #f39c12;
+            color: #1e2a36;
+            font-weight: bold;
+            animation: pulse 0.3s ease;
+        }
+
+        .lcs-table td.diagonal {
+            background: #2ecc71;
+            animation: bounce 0.3s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); background: #f39c12; }
+            50% { transform: scale(1.05); background: #e67e22; }
+        }
+
+        @keyframes bounce {
+            0% { transform: scale(0.9); opacity: 0; }
+            80% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Resultado */
+        .result-area {
+            background: linear-gradient(135deg, #1e2a36, #2a3a4a);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #f39c12;
+        }
+
+        .lcs-sequence {
+            background: rgba(46,204,113,0.2);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-family: monospace;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            color: #2ecc71;
+            word-break: break-all;
+        }
+
+        /* Controles */
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        button {
+            padding: 0.6rem 1.5rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-reset {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-info {
+            background: #3498db;
+            color: white;
+        }
+
+        /* Código */
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-header span {
+            color: #a0a0c0;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+            color: #c0c0e0;
+        }
+
+        .comment { color: #6a9955; }
+        .keyword { color: #569cd6; }
+
+        /* Histórico */
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .footer p {
+            margin: 0.25rem 0;
+            font-size: 0.7rem;
+            color: #ffffff;
+            opacity: 0.8;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #f39c12;
+            padding-bottom: 0.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 700px) {
+            .lcs-table th, .lcs-table td { padding: 0.3rem; min-width: 40px; font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dev-header">
+    <div>
+        <h3>🚀 Desenvolvido por Luciano Marafona | LEMM.pt</h3>
+        <p>Plataforma de Ensino de Estruturas de Dados e Algoritmos</p>
+    </div>
+    <button class="info-header-btn" id="infoHeaderBtn">ℹ️ Sobre LCS</button>
+</div>
+
+<div class="app-container">
+    <div class="main-header">
+        <h1>🔤 Maior Subsequência Comum (LCS) - Programação Dinâmica</h1>
+        <p>Encontre a maior subsequência comum entre duas strings</p>
+    </div>
+
+    <div class="preset-selector">
+        <div class="preset-card" data-preset="classic">
+            <span class="emoji">📝</span>
+            <div class="title">Clássico</div>
+            <div class="strings">"ABCDGH" | "AEDFHR"</div>
+        </div>
+        <div class="preset-card" data-preset="dna">
+            <span class="emoji">🧬</span>
+            <div class="title">DNA</div>
+            <div class="strings">"AGGTAB" | "GXTXAYB"</div>
+        </div>
+        <div class="preset-card" data-preset="programming">
+            <span class="emoji">💻</span>
+            <div class="title">Programação</div>
+            <div class="strings">"PROGRAMACAO" | "PRODIGI"</div>
+        </div>
+    </div>
+
+    <div class="strings-container">
+        <div class="string-input">
+            <label>📌 String 1 (X):</label>
+            <input type="text" id="str1Input" placeholder="Ex: ABCDEF" value="ABCDGH">
+        </div>
+        <div class="string-input">
+            <label>📌 String 2 (Y):</label>
+            <input type="text" id="str2Input" placeholder="Ex: FBDAMN" value="AEDFHR">
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-primary" id="calculateBtn">🔍 Calcular LCS</button>
+        <button class="btn-reset" id="resetBtn">🔄 Reset</button>
+        <button class="btn-info" id="infoBtn">ℹ️ Como Funciona</button>
+    </div>
+
+    <!-- Tabela DP -->
+    <div class="dp-container" id="dpContainer" style="display: none;">
+        <div class="dp-title">📊 Tabela de Programação Dinâmica (LCS)</div>
+        <div style="overflow-x: auto;">
+            <table class="lcs-table" id="lcsTable"></tr>
+        </div>
+    </div>
+
+    <!-- Resultado -->
+    <div class="result-area" id="resultArea" style="display: none;">
+        <div class="result-value" id="resultValue">—</div>
+        <div class="lcs-sequence" id="lcsSequence"></div>
+    </div>
+
+    <!-- Código do algoritmo -->
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Algoritmo LCS - Programação Dinâmica</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <!-- Histórico -->
+    <div class="history-area">
+        <div class="history-log" id="historyLog"></div>
+    </div>
+</div>
+
+<div class="footer">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional - Programação Dinâmica: Maior Subsequência Comum (LCS)</p>
+</div>
+
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>🔤 Maior Subsequência Comum (LCS)</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // MAIOR SUBSEQUÊNCIA COMUM (LCS) - PROGRAMAÇÃO DINÂMICA
+    // Desenvolvido por Luciano Marafona | LEMM.pt
+    // ============================================================
+    
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    
+    // Estado global
+    let str1 = "ABCDGH";
+    let str2 = "AEDFHR";
+    let historyEntries = [];
+    
+    // Presets
+    const presets = {
+        classic: { str1: "ABCDGH", str2: "AEDFHR", name: "Clássico" },
+        dna: { str1: "AGGTAB", str2: "GXTXAYB", name: "DNA" },
+        programming: { str1: "PROGRAMACAO", str2: "PRODIGI", name: "Programação" }
+    };
+    
+    // ============================================================
+    // CONTEÚDO DO MODAL
+    // ============================================================
+    
+    function showInfoModal() {
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>🔤 O que é a Maior Subsequência Comum (LCS)?</h4>
+            <p>A <strong>Maior Subsequência Comum (Longest Common Subsequence - LCS)</strong> é um problema clássico de programação dinâmica que encontra a <strong>maior sequência de caracteres</strong> que aparece em duas strings <strong>na mesma ordem</strong>, mas não necessariamente de forma contígua.</p>
+            
+            <div class="formula" style="background:#f0f0f0; padding:0.5rem; border-radius:0.5rem; text-align:center; margin:1rem 0;">
+                <strong>📐 Relação de Recorrência:</strong><br>
+                Se X[i] == Y[j]: LCS[i][j] = 1 + LCS[i-1][j-1]<br>
+                Se X[i] != Y[j]: LCS[i][j] = max(LCS[i-1][j], LCS[i][j-1])
+            </div>
+            
+            <h4>📊 Como funciona a Programação Dinâmica?</h4>
+            <p>1. Criamos uma tabela DP com dimensões (m+1) × (n+1), onde m e n são os comprimentos das strings<br>
+            2. Preenchemos a tabela linha por linha seguindo a relação de recorrência<br>
+            3. O valor em dp[m][n] é o <strong>tamanho da LCS</strong><br>
+            4. Reconstruímos a sequência voltando da célula dp[m][n] até dp[0][0]</p>
+            
+            <h4>🔄 Reconstrução da LCS</h4>
+            <p>Para reconstruir a subsequência:<br>
+            - Se X[i-1] == Y[j-1], o caractere faz parte da LCS<br>
+            - Se dp[i-1][j] > dp[i][j-1], vamos para cima<br>
+            - Caso contrário, vamos para a esquerda</p>
+            
+            <h4>⏱️ Complexidades</h4>
+            <table style="width:100%; margin:1rem 0; border-collapse:collapse;">
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;"><strong>Tempo:</strong></td><td style="padding:0.5rem; border-bottom:1px solid #eee;">O(m × n) onde m e n são os comprimentos das strings</td></tr>
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;"><strong>Espaço:</strong></td><td style="padding:0.5rem; border-bottom:1px solid #eee;">O(m × n) (pode ser otimizado para O(min(m,n)))</td></tr>
+            </table>
+            
+            <h4>🎯 Aplicações Reais</h4>
+            <ul>
+                <li>Comparação de arquivos (diff)</li>
+                <li>Bioinformática (alinhamento de DNA)</li>
+                <li>Plágio em textos</li>
+                <li>Corretores ortográficos</li>
+                <li>Controle de versões (Git)</li>
+            </ul>
+            
+            <h4>🎨 Como usar esta ferramenta</h4>
+            <p>1. <strong>Digite duas strings</strong> nos campos acima<br>
+            2. <strong>Escolha um preset</strong> para exemplos prontos<br>
+            3. <strong>Clique em "Calcular LCS"</strong> para ver a tabela DP<br>
+            4. <strong>Veja a subsequência comum</strong> e seu tamanho</p>
+            
+            <h4>💡 Exemplo</h4>
+            <p>Strings: "ABCDGH" e "AEDFHR"<br>
+            LCS: "ADH" (tamanho 3)<br>
+            A subsequência "ADH" aparece em ambas na mesma ordem!</p>
+        `;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    function closeModal() {
+        document.getElementById('infoModal').classList.remove('active');
+    }
+    
+    document.getElementById('infoHeaderBtn').addEventListener('click', showInfoModal);
+    document.getElementById('infoBtn').addEventListener('click', showInfoModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) closeModal(); });
+    
+    // ============================================================
+    // ALGORITMO LCS (DP)
+    // ============================================================
+    
+    function solveLCS(s1, s2) {
+        const m = s1.length;
+        const n = s2.length;
+        
+        // Cria tabela DP
+        const dp = Array(m + 1).fill().map(() => Array(n + 1).fill(0));
+        
+        // Preenche a tabela
+        for (let i = 1; i <= m; i++) {
+            for (let j = 1; j <= n; j++) {
+                if (s1[i - 1] === s2[j - 1]) {
+                    dp[i][j] = dp[i - 1][j - 1] + 1;
+                } else {
+                    dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+                }
+            }
+        }
+        
+        // Reconstrói a LCS
+        let lcs = [];
+        let i = m, j = n;
+        while (i > 0 && j > 0) {
+            if (s1[i - 1] === s2[j - 1]) {
+                lcs.unshift(s1[i - 1]);
+                i--;
+                j--;
+            } else if (dp[i - 1][j] > dp[i][j - 1]) {
+                i--;
+            } else {
+                j--;
+            }
+        }
+        
+        const lcsString = lcs.join('');
+        
+        return { dp, lcsString, length: lcsString.length };
+    }
+    
+    // ============================================================
+    // FUNÇÕES DE RENDERIZAÇÃO
+    // ============================================================
+    
+    function renderDPTable(dp, s1, s2, highlightI = null, highlightJ = null) {
+        const container = document.getElementById('dpContainer');
+        const tableDiv = document.getElementById('lcsTable');
+        
+        if (!dp || dp.length === 0) {
+            container.style.display = 'none';
+            return;
+        }
+        
+        container.style.display = 'block';
+        
+        const m = s1.length;
+        const n = s2.length;
+        
+        let html = '<thead><tr><th></th><th></th>';
+        for (let j = 0; j < n; j++) {
+            html += `<th style="background:#f39c12; color:#1e2a36;">${s2[j]}</th>`;
+        }
+        html += '<th style="background:#2a3a4a;">0</th></tr></thead><tbody>';
+        
+        for (let i = 0; i <= m; i++) {
+            html += '<tr>';
+            if (i === 0) {
+                html += '<td style="background:#2a3a4a; color:#f39c12;">0</td>';
+            } else {
+                html += `<td style="background:#f39c12; color:#1e2a36;">${s1[i-1]}</td>`;
+            }
+            html += `<td style="background:#2a3a4a; color:#f39c12;">${i}</td>`;
+            
+            for (let j = 0; j <= n; j++) {
+                let cellClass = '';
+                if (highlightI === i && highlightJ === j) cellClass = 'current';
+                if (i > 0 && j > 0 && s1[i-1] === s2[j-1] && dp[i][j] === dp[i-1][j-1] + 1) {
+                    cellClass = 'diagonal';
+                }
+                html += `<td class="${cellClass}">${dp[i][j]}</td>`;
+            }
+            html += '</tr>';
+        }
+        html += '</tbody>';
+        
+        tableDiv.innerHTML = html;
+    }
+    
+    function renderResult(lcsString, length) {
+        const resultArea = document.getElementById('resultArea');
+        const resultValue = document.getElementById('resultValue');
+        const lcsSequence = document.getElementById('lcsSequence');
+        
+        resultArea.style.display = 'block';
+        resultValue.innerHTML = `📏 Tamanho da LCS: ${length}`;
+        
+        if (lcsString.length > 0) {
+            lcsSequence.innerHTML = `🔤 Subsequência Comum: <strong style="color:#f39c12; font-size:1.3rem;">${lcsString}</strong>`;
+        } else {
+            lcsSequence.innerHTML = '⚠️ Nenhuma subsequência comum encontrada';
+        }
+    }
+    
+    function renderCode() {
+        const code = [
+            { line: "function LCS(str1, str2) {", isComment: false },
+            { line: "    const m = str1.length, n = str2.length;", isComment: false },
+            { line: "    const dp = Array(m + 1).fill().map(() => Array(n + 1).fill(0));", isComment: false },
+            { line: "    ", isComment: false },
+            { line: "    // Preenche a tabela DP", isComment: true },
+            { line: "    for (let i = 1; i <= m; i++) {", isComment: false, isKeyword: true },
+            { line: "        for (let j = 1; j <= n; j++) {", isComment: false, isKeyword: true },
+            { line: "            if (str1[i-1] === str2[j-1]) {", isComment: false, isKeyword: true },
+            { line: "                dp[i][j] = dp[i-1][j-1] + 1;", isComment: false },
+            { line: "            } else {", isComment: false, isKeyword: true },
+            { line: "                dp[i][j] = Math.max(dp[i-1][j], dp[i][j-1]);", isComment: false },
+            { line: "            }", isComment: false },
+            { line: "        }", isComment: false },
+            { line: "    }", isComment: false },
+            { line: "    ", isComment: false },
+            { line: "    // Reconstrói a LCS", isComment: true },
+            { line: "    let lcs = [];", isComment: false },
+            { line: "    let i = m, j = n;", isComment: false },
+            { line: "    while (i > 0 && j > 0) {", isComment: false, isKeyword: true },
+            { line: "        if (str1[i-1] === str2[j-1]) {", isComment: false, isKeyword: true },
+            { line: "            lcs.unshift(str1[i-1]);", isComment: false },
+            { line: "            i--; j--;", isComment: false },
+            { line: "        } else if (dp[i-1][j] > dp[i][j-1]) {", isComment: false, isKeyword: true },
+            { line: "            i--;", isComment: false },
+            { line: "        } else {", isComment: false, isKeyword: true },
+            { line: "            j--;", isComment: false },
+            { line: "        }", isComment: false },
+            { line: "    }", isComment: false },
+            { line: "    return { lcs: lcs.join(''), length: lcs.length };", isComment: false },
+            { line: "}" }
+        ];
+        
+        let html = '';
+        for (const line of code) {
+            let formatted = line.line;
+            if (line.isComment) formatted = `<span class="comment">// ${escapeHtml(formatted)}</span>`;
+            else if (line.isKeyword) formatted = `<span class="keyword">${escapeHtml(formatted)}</span>`;
+            else formatted = escapeHtml(formatted);
+            html += `<div>${formatted}</div>`;
+        }
+        document.getElementById('codeContent').innerHTML = html;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT');
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 20) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    // ============================================================
+    // FUNÇÃO PRINCIPAL
+    // ============================================================
+    
+    function calculate() {
+        const str1Input = document.getElementById('str1Input');
+        const str2Input = document.getElementById('str2Input');
+        
+        let s1 = str1Input.value.trim().toUpperCase();
+        let s2 = str2Input.value.trim().toUpperCase();
+        
+        if (s1 === "") s1 = "";
+        if (s2 === "") s2 = "";
+        
+        str1 = s1;
+        str2 = s2;
+        
+        if (s1.length === 0 || s2.length === 0) {
+            addHistoryEntry("⚠️ Por favor, insira duas strings válidas");
+            document.getElementById('resultArea').style.display = 'none';
+            document.getElementById('dpContainer').style.display = 'none';
+            return;
+        }
+        
+        const startTime = performance.now();
+        const { dp, lcsString, length } = solveLCS(s1, s2);
+        const endTime = performance.now();
+        const timeMs = (endTime - startTime).toFixed(2);
+        
+        renderDPTable(dp, s1, s2);
+        renderResult(lcsString, length);
+        
+        addHistoryEntry(`📊 LCS("${s1}", "${s2}") = "${lcsString}" (tamanho ${length}) - ${timeMs}ms`);
+    }
+    
+    function reset() {
+        str1 = "ABCDGH";
+        str2 = "AEDFHR";
+        document.getElementById('str1Input').value = str1;
+        document.getElementById('str2Input').value = str2;
+        calculate();
+        addHistoryEntry(`🔄 Valores reiniciados para o padrão`);
+        
+        document.querySelectorAll('.preset-card').forEach(card => {
+            card.classList.remove('active');
+        });
+    }
+    
+    function setPreset(presetName) {
+        const preset = presets[presetName];
+        if (preset) {
+            str1 = preset.str1;
+            str2 = preset.str2;
+            document.getElementById('str1Input').value = str1;
+            document.getElementById('str2Input').value = str2;
+            calculate();
+            addHistoryEntry(`🎯 Preset carregado: ${preset.name} - "${str1}" | "${str2}"`);
+            
+            document.querySelectorAll('.preset-card').forEach(card => {
+                card.classList.remove('active');
+                if (card.dataset.preset === presetName) card.classList.add('active');
+            });
+        }
+    }
+    
+    // ============================================================
+    // EVENT LISTENERS
+    // ============================================================
+    
+    document.getElementById('calculateBtn').addEventListener('click', calculate);
+    document.getElementById('resetBtn').addEventListener('click', reset);
+    document.getElementById('str1Input').addEventListener('keypress', (e) => { if (e.key === 'Enter') calculate(); });
+    document.getElementById('str2Input').addEventListener('keypress', (e) => { if (e.key === 'Enter') calculate(); });
+    
+    document.querySelectorAll('.preset-card').forEach(card => {
+        card.addEventListener('click', () => setPreset(card.dataset.preset));
+    });
+    
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+    
+    renderCode();
+    calculate();
+    addHistoryEntry("🔤 Maior Subsequência Comum (LCS) - Programação Dinâmica");
+    addHistoryEntry("📊 A tabela DP mostra o tamanho da LCS para cada prefixo das strings");
+    addHistoryEntry("💡 As células verdes indicam caracteres iguais que fazem parte da LCS!");
+</script>
+</body>
+</html>

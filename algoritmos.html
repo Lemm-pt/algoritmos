@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Repositório de Algoritmos</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --text: #1e293b;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0;
+            background: linear-gradient(135deg, #1e293b, #334155);
+            color: white;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .category-title {
+            border-left: 5px solid var(--primary);
+            padding-left: 15px;
+            margin: 40px 0 20px;
+            font-size: 1.5rem;
+            color: #334155;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            align-items: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary);
+        }
+
+        .icon {
+            margin-right: 15px;
+            font-size: 1.2rem;
+        }
+
+        .file-name {
+            font-weight: 500;
+            font-size: 0.95rem;
+            word-break: break-all;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Índice de Algoritmos e IA</h1>
+        <p>Acesso rápido aos ficheiros de estudo e implementação</p>
+    </header>
+
+    <h2 class="category-title">🧠 Inteligência Artificial e Busca</h2>
+    <div class="grid">
+        <a href="A_estrela.html" class="card"><span class="icon">⭐</span><span class="file-name">A* (A-Estrela)</span></a>
+        <a href="algoritmo_dijkstra.html" class="card"><span class="icon">📍</span><span class="file-name">Dijkstra</span></a>
+        <a href="algoritmos_largura_BFS_profundidade_DFS.html" class="card"><span class="icon">🌳</span><span class="file-name">BFS & DFS</span></a>
+        <a href="Busca_custo_uniforme_UCS.html" class="card"><span class="icon">💰</span><span class="file-name">Busca Custo Uniforme (UCS)</span></a>
+        <a href="greedy_best_first.html" class="card"><span class="icon">🎯</span><span class="file-name">Greedy Best-First</span></a>
+        <a href="hill_climbing.html" class="card"><span class="icon">⛰️</span><span class="file-name">Hill Climbing</span></a>
+        <a href="minimax.html" class="card"><span class="icon">🎮</span><span class="file-name">Minimax</span></a>
+        <a href="minimax_jogo_velha.html" class="card"><span class="icon">❌</span><span class="file-name">Minimax - Jogo da Velha</span></a>
+        <a href="poda_alfa_beta.html" class="card"><span class="icon">✂️</span><span class="file-name">Poda Alfa-Beta</span></a>
+    </div>
+
+    <h2 class="category-title">📊 Ordenação e Estruturas de Dados</h2>
+    <div class="grid">
+        <a href="bubble_sort.html" class="card"><span class="icon">🫧</span><span class="file-name">Bubble Sort</span></a>
+        <a href="insertion_sort.html" class="card"><span class="icon">📥</span><span class="file-name">Insertion Sort</span></a>
+        <a href="mergesort.html" class="card"><span class="icon">🧩</span><span class="file-name">Merge Sort</span></a>
+        <a href="heapsort.html" class="card"><span class="icon">📐</span><span class="file-name">Heap Sort</span></a>
+        <a href="selection_sort.html" class="card"><span class="icon">🖱️</span><span class="file-name">Selection Sort</span></a>
+        <a href="counting_sort.html" class="card"><span class="icon">🔢</span><span class="file-name">Counting Sort</span></a>
+        <a href="arvore_AVL.html" class="card"><span class="icon">⚖️</span><span class="file-name">Árvore AVL</span></a>
+        <a href="binary_heaps.html" class="card"><span class="icon">💎</span><span class="file-name">Binary Heaps</span></a>
+        <a href="hash_tables.html" class="card"><span class="icon">🔑</span><span class="file-name">Hash Tables</span></a>
+        <a href="pilha_fila_queue.html" class="card"><span class="icon">🥞</span><span class="file-name">Pilhas e Filas</span></a>
+    </div>
+
+    <h2 class="category-title">📉 Otimização e Matemática</h2>
+    <div class="grid">
+        <a href="simplex.html" class="card"><span class="icon">📈</span><span class="file-name">Simplex</span></a>
+        <a href="simplex_interativo.html" class="card"><span class="icon">🖱️</span><span class="file-name">Simplex Interativo</span></a>
+        <a href="metodo_newton_raphson.html" class="card"><span class="icon">📉</span><span class="file-name">Newton-Raphson</span></a>
+        <a href="modelo_lotka_volterra.html" class="card"><span class="icon">🐺</span><span class="file-name">Lotka-Volterra</span></a>
+        <a href="Problema_mochila_knapsack.html" class="card"><span class="icon">🎒</span><span class="file-name">Knapsack Problem</span></a>
+        <a href="trocos_programacao_dinamica.html" class="card"><span class="icon">🪙</span><span class="file-name">Trocos (P. Dinâmica)</span></a>
+        <a href="corte_cumprijmentos_cabos_First-Fit_Decreasing.html" class="card"><span class="icon">✂️</span><span class="file-name">Bin Packing (First-Fit)</span></a>
+    </div>
+
+    <h2 class="category-title">📂 Outros Implementações</h2>
+    <div class="grid">
+        <a href="distancia_edicao_levenshtein.html" class="card"><span class="icon">📝</span><span class="file-name">Distância Levenshtein</span></a>
+        <a href="Fibonacci_programacao_dinamica.html" class="card"><span class="icon">🐚</span><span class="file-name">Fibonacci Dinâmico</span></a>
+        <a href="maior_subsequencia_comum_lcs.html" class="card"><span class="icon">🔗</span><span class="file-name">LCS (Subsequência Comum)</span></a>
+        <a href="teoria.html" class="card"><span class="icon">📖</span><span class="file-name">Notas de Teoria</span></a>
+    </div>
+
+    <footer>
+        Repositório Pessoal de Algoritmos - 2026
+    </footer>
+</div>
+
+</body>
+</html>

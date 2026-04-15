@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Algoritmo de Dijkstra - Caminho Mais Curto</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .dev-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 1rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .dev-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .dev-header p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .info-header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .main-header p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .preset-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .preset-card {
+            flex: 1;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 0.8rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .preset-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .preset-card.active {
+            border-color: #f39c12;
+            background: linear-gradient(135deg, rgba(243,156,18,0.2), rgba(230,126,34,0.2));
+        }
+
+        .preset-card .emoji { font-size: 1.5rem; display: block; margin-bottom: 0.3rem; }
+        .preset-card .title { font-weight: bold; color: white; font-size: 0.9rem; }
+
+        .graph-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+            display: flex;
+            justify-content: center;
+        }
+
+        svg {
+            width: 100%;
+            height: auto;
+            min-height: 450px;
+            background: #1e2a36;
+            border-radius: 1rem;
+        }
+
+        .node circle {
+            stroke-width: 3px;
+            transition: all 0.3s;
+        }
+
+        .node text {
+            font-size: 14px;
+            font-weight: bold;
+            text-anchor: middle;
+            dominant-baseline: central;
+            fill: white;
+        }
+
+        .node.unvisited circle { fill: #2a3a4a; stroke: #667eea; }
+        .node.visited circle { fill: #2ecc71; stroke: #27ae60; }
+        .node.current circle { fill: #3498db; stroke: #2980b9; stroke-width: 4px; }
+
+        .edge {
+            stroke: #a0a0c0;
+            stroke-width: 2px;
+        }
+
+        .edge-text {
+            font-size: 12px;
+            fill: #a0a0c0;
+            font-weight: bold;
+        }
+
+        .result-area {
+            background: linear-gradient(135deg, #1e2a36, #2a3a4a);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .distances {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-top: 0.5rem;
+        }
+
+        .distance-item {
+            background: rgba(0,0,0,0.3);
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+        }
+
+        .distance-item .vertex { font-weight: bold; color: #f39c12; }
+        .distance-item .dist { color: #2ecc71; }
+
+        .path-info {
+            margin-top: 1rem;
+            padding: 0.8rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 0.8rem;
+            font-size: 0.85rem;
+            font-family: monospace;
+            text-align: left;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .start-selector {
+            background: rgba(255,255,255,0.2);
+            padding: 0.3rem 1rem;
+            border-radius: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .start-selector select {
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+            border: none;
+            font-weight: bold;
+            background: #f39c12;
+            color: #1e2a36;
+        }
+
+        button {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-reset {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-info {
+            background: #667eea;
+            color: white;
+        }
+
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-header span {
+            color: #a0a0c0;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+            color: #c0c0e0;
+        }
+
+        .comment { color: #6a9955; }
+        .keyword { color: #569cd6; }
+
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .footer p {
+            margin: 0.25rem 0;
+            font-size: 0.7rem;
+            color: #ffffff;
+            opacity: 0.8;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #f39c12;
+            padding-bottom: 0.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 700px) {
+            .distance-item { font-size: 0.7rem; }
+            .path-info { font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dev-header">
+    <div>
+        <h3>🚀 Desenvolvido por Luciano Marafona | LEMM.pt</h3>
+        <p>Plataforma de Ensino de Estruturas de Dados e Algoritmos</p>
+    </div>
+    <button class="info-header-btn" id="infoHeaderBtn">ℹ️ Sobre Dijkstra</button>
+</div>
+
+<div class="app-container">
+    <div class="main-header">
+        <h1>🗺️ Algoritmo de Dijkstra - Caminho Mais Curto</h1>
+        <p>Encontra o caminho mais curto em grafos com pesos não negativos</p>
+    </div>
+
+    <div class="preset-selector">
+        <div class="preset-card" data-preset="classic">
+            <span class="emoji">📚</span>
+            <div class="title">Clássico</div>
+        </div>
+        <div class="preset-card" data-preset="city">
+            <span class="emoji">🏙️</span>
+            <div class="title">Mapa da Cidade</div>
+        </div>
+        <div class="preset-card" data-preset="complex">
+            <span class="emoji">🔗</span>
+            <div class="title">Grafo Complexo</div>
+        </div>
+    </div>
+
+    <div class="graph-container">
+        <svg id="graphSvg" viewBox="0 0 900 500"></svg>
+    </div>
+
+    <div class="controls">
+        <div class="start-selector">
+            <span style="color: white;">🎯 Vértice de Origem:</span>
+            <select id="startVertex">
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+            </select>
+        </div>
+        <button class="btn-primary" id="runBtn">▶ Executar Dijkstra</button>
+        <button class="btn-reset" id="resetBtn">🔄 Reiniciar</button>
+        <button class="btn-info" id="infoBtn">ℹ️ Como Funciona</button>
+    </div>
+
+    <div class="result-area" id="resultArea">
+        <div class="distances" id="distances"></div>
+        <div class="path-info" id="pathInfo"></div>
+    </div>
+
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Algoritmo de Dijkstra (Caminho Mais Curto)</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <div class="history-area">
+        <div class="history-log" id="historyLog"></div>
+    </div>
+</div>
+
+<div class="footer">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional - Algoritmo de Dijkstra: Caminho Mais Curto</p>
+</div>
+
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>🗺️ Algoritmo de Dijkstra</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // ALGORITMO DE DIJKSTRA - VERSÃO OTIMIZADA (SEM TRAVAMENTO)
+    // Desenvolvido por Luciano Marafona | LEMM.pt
+    // ============================================================
+    
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    
+    // Grafos com pesos (não orientados)
+    const graphs = {
+        classic: {
+            vertices: [0, 1, 2, 3, 4, 5, 6, 7],
+            edges: [
+                [0, 1, 4], [0, 3, 2], [0, 5, 5],
+                [1, 2, 3], [1, 3, 1],
+                [2, 4, 2], [2, 7, 4],
+                [3, 4, 6], [3, 5, 3], [3, 6, 7],
+                [4, 6, 2], [4, 7, 5],
+                [5, 6, 1],
+                [6, 7, 3]
+            ],
+            positions: {
+                0: { x: 150, y: 200 },
+                1: { x: 300, y: 120 },
+                2: { x: 500, y: 100 },
+                3: { x: 350, y: 280 },
+                4: { x: 550, y: 250 },
+                5: { x: 250, y: 380 },
+                6: { x: 450, y: 400 },
+                7: { x: 650, y: 380 }
+            },
+            name: "Clássico"
+        },
+        city: {
+            vertices: [0, 1, 2, 3, 4, 5, 6, 7],
+            edges: [
+                [0, 1, 5], [0, 3, 8],
+                [1, 2, 4], [1, 3, 3], [1, 4, 7],
+                [2, 4, 2], [2, 6, 6],
+                [3, 4, 5], [3, 5, 10],
+                [4, 5, 4], [4, 6, 3],
+                [5, 6, 2], [5, 7, 8],
+                [6, 7, 5]
+            ],
+            positions: {
+                0: { x: 100, y: 200 },
+                1: { x: 250, y: 150 },
+                2: { x: 400, y: 100 },
+                3: { x: 300, y: 300 },
+                4: { x: 500, y: 250 },
+                5: { x: 400, y: 400 },
+                6: { x: 600, y: 350 },
+                7: { x: 750, y: 300 }
+            },
+            name: "Mapa da Cidade"
+        },
+        complex: {
+            vertices: [0, 1, 2, 3, 4, 5, 6, 7],
+            edges: [
+                [0, 1, 2], [0, 2, 4], [0, 3, 1],
+                [1, 2, 1], [1, 4, 7],
+                [2, 3, 2], [2, 4, 3], [2, 5, 5],
+                [3, 5, 8], [3, 6, 6],
+                [4, 5, 2], [4, 6, 4], [4, 7, 5],
+                [5, 6, 1], [5, 7, 3],
+                [6, 7, 2]
+            ],
+            positions: {
+                0: { x: 120, y: 250 },
+                1: { x: 250, y: 150 },
+                2: { x: 350, y: 220 },
+                3: { x: 200, y: 380 },
+                4: { x: 480, y: 180 },
+                5: { x: 550, y: 300 },
+                6: { x: 680, y: 250 },
+                7: { x: 750, y: 380 }
+            },
+            name: "Grafo Complexo"
+        }
+    };
+    
+    let currentGraph = 'classic';
+    let graphData = graphs.classic;
+    let startVertex = 3;
+    let historyEntries = [];
+    
+    // ============================================================
+    // CONTEÚDO DO MODAL
+    // ============================================================
+    
+    function showInfoModal() {
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>🗺️ O que é o Algoritmo de Dijkstra?</h4>
+            <p>É um algoritmo <strong>guloso (greedy)</strong> que encontra o <strong>caminho mais curto</strong> entre um vértice de origem e todos os outros vértices em um <strong>grafo com pesos não negativos</strong>.</p>
+            
+            <h4>📐 Como funciona?</h4>
+            <p>1. Inicializa distâncias: ∞ para todos, 0 para a origem<br>
+            2. Usa uma <strong>fila de prioridade (min-heap)</strong> para sempre expandir o vértice com menor distância conhecida<br>
+            3. Para cada vizinho, calcula nova distância = dist[atual] + peso<br>
+            4. Se nova distância for menor que a atual, atualiza e insere na fila<br>
+            5. Repete até que todos os vértices sejam visitados</p>
+            
+            <h4>⚡ Complexidades</h4>
+            <table style="width:100%; margin:1rem 0; border-collapse:collapse;">
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;"><strong>Tempo:</strong></td><td style="padding:0.5rem; border-bottom:1px solid #eee;">O((V + E) log V) com heap</p>
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;"><strong>Espaço:</strong></td><td style="padding:0.5rem; border-bottom:1px solid #eee;">O(V)</p>
+            </table>
+            
+            <h4>🎯 Aplicações Reais</h4>
+            <ul>
+                <li><strong>GPS e mapas:</strong> Rota mais rápida entre dois pontos</li>
+                <li><strong>Redes de computadores:</strong> Roteamento OSPF</li>
+                <li><strong>Jogos:</strong> Pathfinding de personagens</li>
+                <li><strong>Logística:</strong> Rotas de entrega mais curtas</li>
+            </ul>
+            
+            <h4>💡 Diferença para BFS</h4>
+            <p>Enquanto BFS encontra o caminho com <strong>menos arestas</strong>, Dijkstra encontra o caminho com <strong>menor peso total</strong>.</p>
+        `;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    function closeModal() {
+        document.getElementById('infoModal').classList.remove('active');
+    }
+    
+    document.getElementById('infoHeaderBtn').addEventListener('click', showInfoModal);
+    document.getElementById('infoBtn').addEventListener('click', showInfoModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) closeModal(); });
+    
+    // ============================================================
+    // ALGORITMO DE DIJKSTRA OTIMIZADO
+    // ============================================================
+    
+    function dijkstra(graph, start) {
+        const vertices = graph.vertices;
+        const edges = graph.edges;
+        
+        // Constroi lista de adjacências
+        const adj = {};
+        for (const v of vertices) {
+            adj[v] = [];
+        }
+        for (const [u, v, w] of edges) {
+            adj[u].push({ vertex: v, weight: w });
+            adj[v].push({ vertex: u, weight: w });
+        }
+        
+        // Inicialização
+        const dist = {};
+        const prev = {};
+        const visited = new Set();
+        
+        for (const v of vertices) {
+            dist[v] = Infinity;
+            prev[v] = null;
+        }
+        dist[start] = 0;
+        
+        // Fila de prioridade simplificada (array com ordenação simples, mas eficiente para V pequeno)
+        const priorityQueue = [{ vertex: start, dist: 0 }];
+        
+        while (priorityQueue.length > 0) {
+            // Ordena para obter o de menor distância (V é pequeno, então OK)
+            priorityQueue.sort((a, b) => a.dist - b.dist);
+            const { vertex: u } = priorityQueue.shift();
+            
+            if (visited.has(u)) continue;
+            visited.add(u);
+            
+            for (const neighbor of adj[u]) {
+                const v = neighbor.vertex;
+                const weight = neighbor.weight;
+                const newDist = dist[u] + weight;
+                
+                if (newDist < dist[v]) {
+                    dist[v] = newDist;
+                    prev[v] = u;
+                    priorityQueue.push({ vertex: v, dist: newDist });
+                }
+            }
+        }
+        
+        return { dist, prev };
+    }
+    
+    function reconstructPath(prev, start, target) {
+        if (prev[target] === null && target !== start) return null;
+        const path = [target];
+        let current = target;
+        while (current !== start && prev[current] !== null) {
+            current = prev[current];
+            path.unshift(current);
+        }
+        return path[0] === start ? path : null;
+    }
+    
+    // ============================================================
+    // RENDERIZAÇÃO
+    // ============================================================
+    
+    function renderGraph(highlightVertex = null, highlightPath = null) {
+        const svg = document.getElementById('graphSvg');
+        svg.innerHTML = '';
+        
+        const pathSet = highlightPath ? new Set(highlightPath.map((_, i) => `${highlightPath[i]},${highlightPath[i+1]}`)) : new Set();
+        
+        // Desenha arestas
+        for (const [u, v, w] of graphData.edges) {
+            const posU = graphData.positions[u];
+            const posV = graphData.positions[v];
+            if (!posU || !posV) continue;
+            
+            const isOnPath = pathSet.has(`${u},${v}`) || pathSet.has(`${v},${u}`);
+            
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', posU.x);
+            line.setAttribute('y1', posU.y);
+            line.setAttribute('x2', posV.x);
+            line.setAttribute('y2', posV.y);
+            line.setAttribute('stroke', isOnPath ? '#f39c12' : '#a0a0c0');
+            line.setAttribute('stroke-width', isOnPath ? '3' : '2');
+            svg.appendChild(line);
+            
+            // Peso
+            const midX = (posU.x + posV.x) / 2;
+            const midY = (posU.y + posV.y) / 2;
+            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            text.setAttribute('x', midX);
+            text.setAttribute('y', midY - 5);
+            text.setAttribute('class', 'edge-text');
+            text.textContent = w;
+            svg.appendChild(text);
+        }
+        
+        // Desenha vértices
+        for (const v of graphData.vertices) {
+            const pos = graphData.positions[v];
+            if (!pos) continue;
+            
+            let nodeClass = 'unvisited';
+            if (highlightVertex === v) {
+                nodeClass = 'current';
+            }
+            
+            const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            group.setAttribute('class', `node ${nodeClass}`);
+            group.setAttribute('transform', `translate(${pos.x}, ${pos.y})`);
+            
+            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circle.setAttribute('r', '20');
+            circle.setAttribute('fill', highlightVertex === v ? '#3498db' : '#2a3a4a');
+            circle.setAttribute('stroke', '#667eea');
+            group.appendChild(circle);
+            
+            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            text.setAttribute('y', '5');
+            text.textContent = v;
+            group.appendChild(text);
+            
+            svg.appendChild(group);
+        }
+    }
+    
+    function renderResults(dist, prev) {
+        const distancesDiv = document.getElementById('distances');
+        const pathInfoDiv = document.getElementById('pathInfo');
+        
+        // Distâncias
+        const sortedVertices = [...graphData.vertices].sort((a, b) => a - b);
+        distancesDiv.innerHTML = sortedVertices.map(v => {
+            const distText = dist[v] === Infinity ? '∞' : dist[v];
+            return `<div class="distance-item"><span class="vertex">${v}</span>: <span class="dist">${distText}</span></div>`;
+        }).join('');
+        
+        // Caminhos
+        let pathHtml = '<strong>🔍 Caminhos mais curtos a partir da origem:</strong><br>';
+        for (const v of sortedVertices) {
+            if (v !== startVertex) {
+                const path = reconstructPath(prev, startVertex, v);
+                if (path && dist[v] !== Infinity) {
+                    pathHtml += `→ Para ${v}: ${path.join(' → ')} (distância: ${dist[v]})<br>`;
+                } else if (dist[v] === Infinity) {
+                    pathHtml += `→ Para ${v}: Não atingível<br>`;
+                }
+            }
+        }
+        pathInfoDiv.innerHTML = pathHtml;
+    }
+    
+    function renderCode() {
+        const code = [
+            { line: "def dijkstra(grafo, origem):", isComment: false },
+            { line: "    dist = {v: float('inf') for v in grafo.vertices}", isComment: false },
+            { line: "    dist[origem] = 0", isComment: false },
+            { line: "    prev = {v: None for v in grafo.vertices}", isComment: false },
+            { line: "    visitados = set()", isComment: false },
+            { line: "    heap = [(0, origem)]  # (distância, vértice)", isComment: true },
+            { line: "    ", isComment: false },
+            { line: "    while heap:", isComment: false, isKeyword: true },
+            { line: "        dist_atual, u = heapq.heappop(heap)", isComment: false },
+            { line: "        if u in visitados: continue", isComment: false, isKeyword: true },
+            { line: "        visitados.add(u)", isComment: false },
+            { line: "        for v, peso in grafo.vizinhos[u]:", isComment: false, isKeyword: true },
+            { line: "            nova_dist = dist[u] + peso", isComment: false },
+            { line: "            if nova_dist < dist[v]:", isComment: false, isKeyword: true },
+            { line: "                dist[v] = nova_dist", isComment: false },
+            { line: "                prev[v] = u", isComment: false },
+            { line: "                heapq.heappush(heap, (nova_dist, v))", isComment: false },
+            { line: "    return dist, prev", isComment: false },
+            { line: "}" }
+        ];
+        
+        let html = '';
+        for (const line of code) {
+            let formatted = line.line;
+            if (line.isComment) formatted = `<span class="comment"># ${escapeHtml(formatted)}</span>`;
+            else if (line.isKeyword) formatted = `<span class="keyword">${escapeHtml(formatted)}</span>`;
+            else formatted = escapeHtml(formatted);
+            html += `<div>${formatted}</div>`;
+        }
+        document.getElementById('codeContent').innerHTML = html;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT');
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 15) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    // ============================================================
+    // EXECUÇÃO PRINCIPAL
+    // ============================================================
+    
+    function runDijkstra() {
+        // Mostra loading visual
+        const runBtn = document.getElementById('runBtn');
+        const originalText = runBtn.textContent;
+        runBtn.textContent = '⏳ Calculando...';
+        runBtn.disabled = true;
+        
+        // Usa setTimeout para não travar a UI
+        setTimeout(() => {
+            try {
+                const { dist, prev } = dijkstra(graphData, startVertex);
+                
+                renderGraph();
+                renderResults(dist, prev);
+                
+                addHistoryEntry(`✅ Dijkstra concluído a partir do vértice ${startVertex}`);
+                
+                // Destaca o caminho mais curto para um vértice aleatório (opcional)
+                const reachableVertices = graphData.vertices.filter(v => v !== startVertex && dist[v] !== Infinity);
+                if (reachableVertices.length > 0) {
+                    const randomTarget = reachableVertices[Math.floor(Math.random() * reachableVertices.length)];
+                    const path = reconstructPath(prev, startVertex, randomTarget);
+                    if (path) {
+                        renderGraph(randomTarget, path);
+                        addHistoryEntry(`📍 Caminho mais curto para ${randomTarget}: ${path.join(' → ')} (distância: ${dist[randomTarget]})`);
+                    }
+                }
+            } catch (error) {
+                console.error(error);
+                addHistoryEntry(`❌ Erro ao executar Dijkstra`);
+            } finally {
+                runBtn.textContent = originalText;
+                runBtn.disabled = false;
+            }
+        }, 10);
+    }
+    
+    function resetVisualization() {
+        renderGraph();
+        document.getElementById('distances').innerHTML = '';
+        document.getElementById('pathInfo').innerHTML = '';
+        addHistoryEntry(`🔄 Visualização reiniciada`);
+    }
+    
+    function setGraph(presetName) {
+        currentGraph = presetName;
+        graphData = graphs[presetName];
+        resetVisualization();
+        
+        document.querySelectorAll('.preset-card').forEach(card => {
+            card.classList.remove('active');
+            if (card.dataset.preset === presetName) card.classList.add('active');
+        });
+        
+        addHistoryEntry(`🔄 Grafo alterado para: ${graphData.name}`);
+    }
+    
+    function setStartVertex() {
+        startVertex = parseInt(document.getElementById('startVertex').value, 10);
+        resetVisualization();
+        addHistoryEntry(`🎯 Vértice de origem alterado para ${startVertex}`);
+    }
+    
+    // ============================================================
+    // EVENT LISTENERS
+    // ============================================================
+    
+    document.getElementById('runBtn').addEventListener('click', runDijkstra);
+    document.getElementById('resetBtn').addEventListener('click', resetVisualization);
+    document.getElementById('startVertex').addEventListener('change', setStartVertex);
+    
+    document.querySelectorAll('.preset-card').forEach(card => {
+        card.addEventListener('click', () => setGraph(card.dataset.preset));
+    });
+    
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+    
+    renderCode();
+    renderGraph();
+    addHistoryEntry("🗺️ Algoritmo de Dijkstra - Caminho Mais Curto em Grafos Pesados");
+    addHistoryEntry("📊 O algoritmo usa uma fila de prioridade (min-heap)");
+    addHistoryEntry("🎯 Selecione um preset, a origem e clique em 'Executar Dijkstra'!");
+    addHistoryEntry("💡 Dica: Pesos nas arestas representam distâncias ou custos");
+</script>
+</body>
+</html>

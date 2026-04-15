@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Programação Dinâmica - Sequência de Fibonacci</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Cabeçalho do desenvolvedor */
+        .dev-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 1rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .dev-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .dev-header p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .info-header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .info-header-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.02);
+        }
+
+        /* Cabeçalho principal */
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .main-header p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        /* Seletor de abordagem - cards modernos */
+        .approach-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .approach-card {
+            flex: 1;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .approach-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .approach-card.active {
+            border-color: #f39c12;
+            background: linear-gradient(135deg, rgba(243,156,18,0.2), rgba(230,126,34,0.2));
+        }
+
+        .approach-card .emoji {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .approach-card .title {
+            font-weight: bold;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .approach-card .complexity {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.7);
+            margin-top: 0.3rem;
+        }
+
+        /* Área de conteúdo */
+        .content-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Visualização da árvore de recursão */
+        .tree-container {
+            background: #1e2a36;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            overflow-x: auto;
+            margin-bottom: 1rem;
+        }
+
+        .tree-view {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 300px;
+        }
+
+        .tree-level {
+            display: flex;
+            justify-content: center;
+            margin: 0.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .tree-node {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            margin: 0.2rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 2rem;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-align: center;
+            min-width: 60px;
+            transition: all 0.2s;
+        }
+
+        .tree-node.calculated {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+        }
+
+        .tree-node.cached {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            animation: pulse 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Tabela de memorização */
+        .table-container {
+            background: #1e2a36;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            overflow-x: auto;
+            margin-bottom: 1rem;
+        }
+
+        .memo-table {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .memo-cell {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            min-width: 70px;
+            color: white;
+            transition: all 0.2s;
+        }
+
+        .memo-cell .index {
+            font-size: 0.6rem;
+            opacity: 0.8;
+        }
+
+        .memo-cell .value {
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .memo-cell.filled {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Resultado */
+        .result-area {
+            background: linear-gradient(135deg, #1e2a36, #2a3a4a);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .result-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #f39c12;
+        }
+
+        .result-stats {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: rgba(255,255,255,0.1);
+            padding: 0.3rem 0.8rem;
+            border-radius: 1rem;
+            font-size: 0.8rem;
+            color: white;
+        }
+
+        /* Painel de informações */
+        .info-panel {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+            justify-content: space-between;
+        }
+
+        .info-card {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 0.5rem;
+            border-radius: 0.8rem;
+            text-align: center;
+        }
+
+        .info-card label {
+            font-size: 0.7rem;
+            color: #7f8c8d;
+            display: block;
+        }
+
+        .info-card .value {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        /* Controles */
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.2rem;
+            border-radius: 2rem;
+            align-items: center;
+        }
+
+        .input-group input {
+            border: 2px solid #e0e0e0;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            width: 100px;
+            text-align: center;
+            outline: none;
+        }
+
+        button {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-reset {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-info {
+            background: #3498db;
+            color: white;
+        }
+
+        /* Código */
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-header span {
+            color: #a0a0c0;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+        }
+
+        .code-line {
+            color: #c0c0e0;
+            white-space: pre;
+            padding: 0.1rem 0;
+        }
+
+        .code-line.highlight {
+            background: #3a3a5a;
+            border-left: 3px solid #f39c12;
+            padding-left: 0.5rem;
+            margin-left: -0.5rem;
+        }
+
+        .comment { color: #6a9955; }
+        .keyword { color: #569cd6; }
+
+        /* Histórico */
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        /* Rodapé */
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .footer p {
+            margin: 0.25rem 0;
+            font-size: 0.7rem;
+            color: #ffffff;
+            opacity: 0.8;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f39c12;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: #1a1a2e;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .modal-body {
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .modal-body h4 {
+            color: #f39c12;
+            margin-top: 1rem;
+        }
+
+        .formula {
+            background: #f0f0f0;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            text-align: center;
+            margin: 0.5rem 0;
+        }
+
+        .comparison-table {
+            width: 100%;
+            margin: 1rem 0;
+            border-collapse: collapse;
+        }
+
+        .comparison-table td {
+            padding: 0.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        @media (max-width: 700px) {
+            .tree-node { min-width: 45px; font-size: 0.65rem; }
+            .memo-cell { min-width: 55px; }
+            .approach-card .title { font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dev-header">
+    <div>
+        <h3>🚀 Desenvolvido por Luciano Marafona | LEMM.pt</h3>
+        <p>Plataforma de Ensino de Estruturas de Dados e Algoritmos</p>
+    </div>
+    <button class="info-header-btn" id="infoHeaderBtn">ℹ️ Sobre Programação Dinâmica</button>
+</div>
+
+<div class="app-container">
+    <div class="main-header">
+        <h1>🧠 Programação Dinâmica - Sequência de Fibonacci</h1>
+        <p>Compare as abordagens: Recursiva Ingênua | Top-Down (Memorização) | Bottom-Up (Tabulação)</p>
+    </div>
+
+    <!-- Cards de seleção de abordagem -->
+    <div class="approach-selector">
+        <div class="approach-card" data-approach="recursive">
+            <span class="emoji">🐢</span>
+            <div class="title">Recursiva Ingênua</div>
+            <div class="complexity">O(2ⁿ) - Exponencial</div>
+        </div>
+        <div class="approach-card" data-approach="topdown">
+            <span class="emoji">💾</span>
+            <div class="title">Top-Down</div>
+            <div class="complexity">O(n) - Memorização</div>
+        </div>
+        <div class="approach-card" data-approach="bottomup">
+            <span class="emoji">⚡</span>
+            <div class="title">Bottom-Up</div>
+            <div class="complexity">O(n) - Tabulação</div>
+        </div>
+    </div>
+
+    <div class="content-area">
+        <!-- Árvore de recursão (visível apenas na abordagem recursiva) -->
+        <div class="tree-container" id="treeContainer">
+            <div class="tree-view" id="treeView">🌳 Aguardando cálculo...</div>
+        </div>
+
+        <!-- Tabela de memorização/tabulação -->
+        <div class="table-container" id="tableContainer" style="display: none;">
+            <div style="color: #a0a0c0; margin-bottom: 0.5rem; text-align: center;">
+                📊 Tabela de Valores Calculados
+            </div>
+            <div class="memo-table" id="memoTable"></div>
+        </div>
+
+        <!-- Resultado -->
+        <div class="result-area">
+            <div class="result-value" id="resultValue">—</div>
+            <div class="result-stats" id="resultStats"></div>
+        </div>
+
+        <!-- Painel de informações -->
+        <div class="info-panel">
+            <div class="info-card">
+                <label>🔢 Posição (n)</label>
+                <div class="value" id="nValue">0</div>
+            </div>
+            <div class="info-card">
+                <label>📊 Chamadas/Operações</label>
+                <div class="value" id="callsValue">0</div>
+            </div>
+            <div class="info-card">
+                <label>💾 Memória Utilizada</label>
+                <div class="value" id="memoryValue">0</div>
+            </div>
+            <div class="info-card">
+                <label>⚡ Complexidade</label>
+                <div class="value" id="complexityValue">O(2ⁿ)</div>
+            </div>
+        </div>
+
+        <!-- Controles -->
+        <div class="controls">
+            <div class="input-group">
+                <label style="padding-left:0.5rem;">F(n) = </label>
+                <input type="number" id="nInput" min="0" max="40" value="10">
+                <button class="btn-primary" id="calculateBtn">🔍 Calcular</button>
+            </div>
+            <button class="btn-reset" id="resetBtn">🔄 Reset</button>
+            <button class="btn-info" id="infoBtn">ℹ️ Como Funciona</button>
+        </div>
+    </div>
+
+    <!-- Código da abordagem atual -->
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Código da Abordagem Atual</span>
+            <span>⚡ Acompanhe a execução passo a passo</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <!-- Histórico -->
+    <div class="history-area">
+        <div class="history-log" id="historyLog">
+            <div class="history-entry">🎓 Programação Dinâmica - Selecione uma abordagem e calcule!</div>
+        </div>
+    </div>
+</div>
+
+<div class="footer">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional - Programação Dinâmica: Sequência de Fibonacci</p>
+</div>
+
+<!-- Modal de informações -->
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>📚 Programação Dinâmica - Fibonacci</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // PROGRAMAÇÃO DINÂMICA - SEQUÊNCIA DE FIBONACCI
+    // Desenvolvido por Luciano Marafona | LEMM.pt
+    // ============================================================
+    
+    // Ano dinâmico
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    
+    // Variáveis globais
+    let currentApproach = 'recursive';
+    let historyEntries = [];
+    
+    // ============================================================
+    // CONTEÚDO DO MODAL
+    // ============================================================
+    
+    function showInfoModal() {
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>🧠 O que é Programação Dinâmica?</h4>
+            <p>A <strong>Programação Dinâmica</strong> é uma técnica de otimização que resolve problemas complexos dividindo-os em <strong>subproblemas menores</strong>, guardando as soluções para evitar recálculos. É aplicada quando há <strong>sobreposição de subproblemas</strong> e <strong>subestrutura ótima</strong>.</p>
+            
+            <h4>🔢 Sequência de Fibonacci</h4>
+            <p>A sequência de Fibonacci é definida como: <br> <strong>F(0) = 0, F(1) = 1, F(n) = F(n-1) + F(n-2)</strong> para n ≥ 2.</p>
+            <p>Exemplo: 0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55...</p>
+            
+            <div class="formula">
+                <strong>📐 Relação de Recorrência:</strong><br>
+                F(n) = F(n-1) + F(n-2)<br>
+                Casos base: F(0) = 0, F(1) = 1
+            </div>
+            
+            <h4>🎯 Três Abordagens Comparadas</h4>
+            <table class="comparison-table">
+                <tr><td style="background:#e74c3c; color:white; font-weight:bold;">🐢 Recursiva Ingênua</td>
+                    <td>Chama recursivamente sem guardar resultados. F(n) é calculado várias vezes! Complexidade O(2ⁿ).</td>
+                </tr>
+                <tr><td style="background:#3498db; color:white; font-weight:bold;">💾 Top-Down (Memorização)</td>
+                    <td>Recursiva mas guarda resultados em um array (memo). Cada valor é calculado apenas uma vez. Complexidade O(n).</td>
+                </tr>
+                <tr><td style="background:#2ecc71; color:white; font-weight:bold;">⚡ Bottom-Up (Tabulação)</td>
+                    <td>Iterativa, preenche uma tabela dos casos base até o valor desejado. Complexidade O(n) e pode ser otimizada para O(1) de memória.</td>
+                </tr>
+            </table>
+            
+            <h4>📊 Por que Programação Dinâmica é melhor?</h4>
+            <p>Para calcular F(40):<br>
+            • <strong>Recursiva Ingênua:</strong> ~2⁴⁰ ≈ 1 trilhão de chamadas!<br>
+            • <strong>Top-Down/Bottom-Up:</strong> apenas 40 operações!<br>
+            A diferença é imensa: de <strong>milênios para microssegundos</strong>.</p>
+            
+            <h4>🎨 Como usar esta ferramenta</h4>
+            <p>1. <strong>Escolha uma abordagem</strong> nos cards acima<br>
+            2. <strong>Digite um valor</strong> (recomendado n ≤ 40 para recursiva)<br>
+            3. <strong>Observe a árvore de recursão</strong> (na abordagem recursiva)<br>
+            4. <strong>Veja a tabela de valores calculados</strong> (nas abordagens otimizadas)<br>
+            5. <strong>Compare o número de chamadas e tempo</strong> entre as abordagens!</p>
+            
+            <h4>💡 Dica</h4>
+            <p>Experimente calcular F(40) nas três abordagens para ver a <strong>diferença de performance</strong>! A recursiva ingênua será muito lenta, enquanto as outras serão instantâneas.</p>
+        `;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    function closeModal() {
+        document.getElementById('infoModal').classList.remove('active');
+    }
+    
+    // Eventos do modal
+    document.getElementById('infoHeaderBtn').addEventListener('click', showInfoModal);
+    document.getElementById('infoBtn').addEventListener('click', showInfoModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) closeModal(); });
+    
+    // ============================================================
+    // CÓDIGOS DAS ABORDAGENS
+    // ============================================================
+    
+    const codes = {
+        recursive: [
+            { line: "function fib(n) {", highlight: false },
+            { line: "    // Casos base", highlight: false, isComment: true },
+            { line: "    if (n === 0) return 0;", highlight: false, isKeyword: true },
+            { line: "    if (n === 1) return 1;", highlight: false, isKeyword: true },
+            { line: "    ", highlight: false },
+            { line: "    // Chamada recursiva (subproblemas sobrepostos!)", highlight: false, isComment: true },
+            { line: "    return fib(n - 1) + fib(n - 2);", highlight: false },
+            { line: "}", highlight: false }
+        ],
+        topdown: [
+            { line: "const memo = [];", highlight: false },
+            { line: "", highlight: false },
+            { line: "function fib(n) {", highlight: false },
+            { line: "    // Casos base", highlight: false, isComment: true },
+            { line: "    if (n === 0) return 0;", highlight: false, isKeyword: true },
+            { line: "    if (n === 1) return 1;", highlight: false, isKeyword: true },
+            { line: "    ", highlight: false },
+            { line: "    // Verifica se já foi calculado (cache)", highlight: false, isComment: true },
+            { line: "    if (memo[n] !== undefined) return memo[n];", highlight: false, isKeyword: true },
+            { line: "    ", highlight: false },
+            { line: "    // Calcula e guarda o resultado (memorização)", highlight: false, isComment: true },
+            { line: "    memo[n] = fib(n - 1) + fib(n - 2);", highlight: false },
+            { line: "    return memo[n];", highlight: false },
+            { line: "}", highlight: false }
+        ],
+        bottomup: [
+            { line: "function fib(n) {", highlight: false },
+            { line: "    if (n === 0) return 0;", highlight: false, isKeyword: true },
+            { line: "    if (n === 1) return 1;", highlight: false, isKeyword: true },
+            { line: "    ", highlight: false },
+            { line: "    // Tabela para tabulação", highlight: false, isComment: true },
+            { line: "    const dp = new Array(n + 1);", highlight: false },
+            { line: "    dp[0] = 0;  // Caso base", highlight: false },
+            { line: "    dp[1] = 1;  // Caso base", highlight: false },
+            { line: "    ", highlight: false },
+            { line: "    // Preenche a tabela iterativamente (bottom-up)", highlight: false, isComment: true },
+            { line: "    for (let i = 2; i <= n; i++) {", highlight: false, isKeyword: true },
+            { line: "        dp[i] = dp[i - 1] + dp[i - 2];", highlight: false },
+            { line: "    }", highlight: false },
+            { line: "    return dp[n];", highlight: false },
+            { line: "}", highlight: false }
+        ]
+    };
+    
+    // ============================================================
+    // IMPLEMENTAÇÕES DOS ALGORITMOS
+    // ============================================================
+    
+    function fibRecursive(n, callLog = []) {
+        callLog.push(n);
+        if (n === 0) return 0;
+        if (n === 1) return 1;
+        return fibRecursive(n - 1, callLog) + fibRecursive(n - 2, callLog);
+    }
+    
+    function fibTopDown(n, memo = {}, callLog = []) {
+        callLog.push(n);
+        if (n === 0) return 0;
+        if (n === 1) return 1;
+        if (memo[n] !== undefined) {
+            callLog.push(`cache:${n}`);
+            return memo[n];
+        }
+        memo[n] = fibTopDown(n - 1, memo, callLog) + fibTopDown(n - 2, memo, callLog);
+        return memo[n];
+    }
+    
+    function fibBottomUp(n, callLog = []) {
+        if (n === 0) return 0;
+        if (n === 1) return 1;
+        
+        const dp = new Array(n + 1);
+        dp[0] = 0;
+        dp[1] = 1;
+        callLog.push(0, 1);
+        
+        for (let i = 2; i <= n; i++) {
+            dp[i] = dp[i - 1] + dp[i - 2];
+            callLog.push(i);
+        }
+        return dp[n];
+    }
+    
+    // ============================================================
+    // FUNÇÕES DE RENDERIZAÇÃO
+    // ============================================================
+    
+    function renderTree(n, calls, approach) {
+        const container = document.getElementById('treeView');
+        
+        if (approach !== 'recursive') {
+            container.innerHTML = '<div style="color: white; text-align: center;">📊 Esta abordagem não utiliza árvore de recursão. Veja a tabela de valores calculados abaixo.</div>';
+            return;
+        }
+        
+        if (!calls || calls.length === 0) {
+            container.innerHTML = '<div style="color: white; text-align: center;">🌳 Aguardando cálculo...</div>';
+            return;
+        }
+        
+        const freq = {};
+        calls.forEach(c => {
+            if (typeof c === 'number') freq[c] = (freq[c] || 0) + 1;
+        });
+        
+        let html = '<div class="tree-view">';
+        
+        for (let level = 0; level <= Math.ceil(Math.log2(n)) + 2; level++) {
+            html += '<div class="tree-level">';
+            const nodesAtLevel = Math.pow(2, level);
+            
+            for (let i = 0; i < nodesAtLevel && i < n * 2; i++) {
+                const value = n - level;
+                if (value >= 0) {
+                    const count = freq[value] || 0;
+                    let nodeClass = 'tree-node';
+                    if (count > 1) nodeClass += ' cached';
+                    if (count === 1) nodeClass += ' calculated';
+                    
+                    html += `<div class="${nodeClass}" title="Chamado ${count} vez(es)">F(${value})</div>`;
+                }
+            }
+            html += '</div>';
+            if (Math.pow(2, level) > n * 2) break;
+        }
+        
+        html += '<div style="color: #a0a0c0; font-size: 0.7rem; margin-top: 0.5rem;">🔵 Verde = calculado | 🟡 Amarelo = reutilizado (cache)</div>';
+        html += '</div>';
+        container.innerHTML = html;
+    }
+    
+    function renderTable(memo, approach) {
+        const container = document.getElementById('memoTable');
+        const tableDiv = document.getElementById('tableContainer');
+        
+        if (!memo || (approach !== 'topdown' && approach !== 'bottomup')) {
+            tableDiv.style.display = 'none';
+            return;
+        }
+        
+        tableDiv.style.display = 'block';
+        
+        let html = '<div class="memo-table">';
+        const keys = Object.keys(memo).filter(k => !isNaN(k)).sort((a,b) => a - b);
+        
+        for (const key of keys) {
+            html += `
+                <div class="memo-cell ${memo[key] !== undefined ? 'filled' : ''}">
+                    <div class="index">F(${key})</div>
+                    <div class="value">${memo[key] !== undefined ? memo[key] : '?'}</div>
+                </div>
+            `;
+        }
+        
+        html += '</div>';
+        container.innerHTML = html;
+    }
+    
+    function renderCode(approach) {
+        const code = codes[approach];
+        let html = '';
+        
+        for (const line of code) {
+            let formatted = line.line;
+            if (line.isComment) formatted = `<span class="comment">${escapeHtml(formatted)}</span>`;
+            else if (line.isKeyword) formatted = `<span class="keyword">${escapeHtml(formatted)}</span>`;
+            else formatted = escapeHtml(formatted);
+            
+            html += `<div class="code-line ${line.highlight ? 'highlight' : ''}">${formatted}</div>`;
+        }
+        
+        document.getElementById('codeContent').innerHTML = html;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT');
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 20) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    // ============================================================
+    // FUNÇÃO PRINCIPAL DE CÁLCULO
+    // ============================================================
+    
+    function calculate() {
+        const nInput = document.getElementById('nInput');
+        let n = parseInt(nInput.value, 10);
+        
+        if (isNaN(n) || n < 0) {
+            addHistoryEntry("⚠️ Por favor, insira um número válido (n ≥ 0)");
+            return;
+        }
+        
+        if (n > 35 && currentApproach === 'recursive') {
+            addHistoryEntry("⚠️ Para n > 35, a abordagem recursiva pode ser muito lenta. Considere usar Top-Down ou Bottom-Up.");
+        }
+        
+        const startTime = performance.now();
+        let result, calls = [];
+        
+        if (currentApproach === 'recursive') {
+            result = fibRecursive(n, calls);
+        } else if (currentApproach === 'topdown') {
+            result = fibTopDown(n, {}, calls);
+        } else {
+            result = fibBottomUp(n, calls);
+        }
+        
+        const endTime = performance.now();
+        const timeMs = (endTime - startTime).toFixed(2);
+        
+        document.getElementById('resultValue').innerHTML = result;
+        document.getElementById('nValue').innerHTML = n;
+        
+        let complexity = '', callsCount = 0, memory = '';
+        
+        if (currentApproach === 'recursive') {
+            complexity = 'O(2ⁿ) - Exponencial';
+            callsCount = calls.filter(c => typeof c === 'number').length;
+            memory = 'O(n) - Pilha de recursão';
+        } else if (currentApproach === 'topdown') {
+            complexity = 'O(n) - Linear';
+            callsCount = calls.filter(c => typeof c === 'number').length;
+            memory = 'O(n) - Array de memorização';
+        } else {
+            complexity = 'O(n) - Linear';
+            callsCount = n + 1;
+            memory = 'O(n) - Tabela DP';
+        }
+        
+        document.getElementById('complexityValue').innerHTML = complexity;
+        document.getElementById('callsValue').innerHTML = callsCount;
+        document.getElementById('memoryValue').innerHTML = memory;
+        
+        // Estatísticas adicionais
+        const statsDiv = document.getElementById('resultStats');
+        statsDiv.innerHTML = `
+            <div class="stat">⏱️ Tempo: ${timeMs}ms</div>
+            <div class="stat">🔄 Operações: ${callsCount}</div>
+            <div class="stat">📐 Resultado: ${result}</div>
+        `;
+        
+        renderTree(n, calls, currentApproach);
+        
+        if (currentApproach === 'topdown') {
+            const memo = {};
+            fibTopDown(n, memo);
+            renderTable(memo, currentApproach);
+        } else if (currentApproach === 'bottomup') {
+            const dp = { 0: 0, 1: 1 };
+            for (let i = 2; i <= n; i++) dp[i] = dp[i-1] + dp[i-2];
+            renderTable(dp, currentApproach);
+        } else {
+            renderTable(null, currentApproach);
+        }
+        
+        addHistoryEntry(`📊 F(${n}) = ${result} | Abordagem: ${getApproachName(currentApproach)} | Tempo: ${timeMs}ms | Operações: ${callsCount}`);
+    }
+    
+    function getApproachName(approach) {
+        const names = { recursive: 'Recursiva Ingênua', topdown: 'Top-Down (Memorização)', bottomup: 'Bottom-Up (Tabulação)' };
+        return names[approach];
+    }
+    
+    function reset() {
+        document.getElementById('resultValue').innerHTML = '—';
+        document.getElementById('nValue').innerHTML = '0';
+        document.getElementById('callsValue').innerHTML = '0';
+        document.getElementById('memoryValue').innerHTML = '0';
+        document.getElementById('resultStats').innerHTML = '';
+        document.getElementById('treeView').innerHTML = '<div style="color: white; text-align: center;">🌳 Aguardando cálculo...</div>';
+        document.getElementById('tableContainer').style.display = 'none';
+        addHistoryEntry(`🔄 Estado reiniciado. Selecione uma abordagem e calcule!`);
+    }
+    
+    function setApproach(approach) {
+        currentApproach = approach;
+        
+        document.querySelectorAll('.approach-card').forEach(card => {
+            card.classList.remove('active');
+            if (card.dataset.approach === approach) card.classList.add('active');
+        });
+        
+        renderCode(approach);
+        
+        document.getElementById('treeView').innerHTML = '<div style="color: white; text-align: center;">🌳 Aguardando cálculo...</div>';
+        document.getElementById('tableContainer').style.display = 'none';
+        
+        let complexity = '';
+        if (approach === 'recursive') complexity = 'O(2ⁿ) - Exponencial';
+        else complexity = 'O(n) - Linear';
+        document.getElementById('complexityValue').innerHTML = complexity;
+        
+        addHistoryEntry(`🔄 Abordagem alterada para: ${getApproachName(approach)}`);
+    }
+    
+    // ============================================================
+    // EVENT LISTENERS
+    // ============================================================
+    
+    document.getElementById('calculateBtn').addEventListener('click', calculate);
+    document.getElementById('resetBtn').addEventListener('click', reset);
+    document.getElementById('nInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') calculate(); });
+    
+    document.querySelectorAll('.approach-card').forEach(card => {
+        card.addEventListener('click', () => setApproach(card.dataset.approach));
+    });
+    
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+    
+    setApproach('recursive');
+    addHistoryEntry("🎯 Selecione uma abordagem e calcule o N-ésimo número de Fibonacci!");
+    addHistoryEntry("📚 Recursiva Ingênua: O(2ⁿ) - demonstra a sobreposição de subproblemas");
+    addHistoryEntry("💾 Top-Down: O(n) - usa memorização para evitar recálculos");
+    addHistoryEntry("⚡ Bottom-Up: O(n) - usa tabulação iterativa");
+    addHistoryEntry("ℹ️ Clique no botão 'Como Funciona' para entender a Programação Dinâmica!");
+</script>
+</body>
+</html>

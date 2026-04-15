@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Árvores AVL - Inserção, Remoção e Rotações (LL, RR, LR, RL)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .dev-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 1rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .dev-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .dev-header p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .info-header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .main-header p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .rotation-legend {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 1rem;
+            padding: 0.5rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.7rem;
+            color: white;
+            padding: 0.2rem 0.8rem;
+            border-radius: 1rem;
+        }
+
+        .legend-item.ll { background: rgba(52,152,219,0.3); }
+        .legend-item.rr { background: rgba(46,204,113,0.3); }
+        .legend-item.lr { background: rgba(243,156,18,0.3); }
+        .legend-item.rl { background: rgba(231,76,60,0.3); }
+
+        .tree-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+            display: flex;
+            justify-content: center;
+            min-height: 500px;
+        }
+
+        .tree-wrapper {
+            display: inline-block;
+            padding: 1rem;
+        }
+
+        .tree-node {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .tree-children {
+            display: flex;
+            gap: 2rem;
+            margin-top: 0.5rem;
+            justify-content: center;
+        }
+
+        .node-circle {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .node-circle .value {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .node-circle .balance {
+            font-size: 0.6rem;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+
+        .node-circle.balanced { background: linear-gradient(135deg, #2ecc71, #27ae60); }
+        .node-circle.unbalanced { background: linear-gradient(135deg, #e74c3c, #c0392b); animation: shake 0.5s ease; }
+        .node-circle.rotating { background: linear-gradient(135deg, #f39c12, #e67e22); animation: rotatePulse 0.5s ease; }
+        .node-circle.ll { background: linear-gradient(135deg, #3498db, #2980b9); box-shadow: 0 0 0 3px #3498db; }
+        .node-circle.rr { background: linear-gradient(135deg, #2ecc71, #27ae60); box-shadow: 0 0 0 3px #2ecc71; }
+        .node-circle.lr { background: linear-gradient(135deg, #f39c12, #e67e22); box-shadow: 0 0 0 3px #f39c12; }
+        .node-circle.rl { background: linear-gradient(135deg, #e74c3c, #c0392b); box-shadow: 0 0 0 3px #e74c3c; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes rotatePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        .info-panel {
+            background: linear-gradient(135deg, #1e2a36, #2a3a4a);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: space-around;
+        }
+
+        .info-card {
+            text-align: center;
+            color: white;
+        }
+
+        .info-card label {
+            font-size: 0.7rem;
+            opacity: 0.7;
+        }
+
+        .info-card .value {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #f39c12;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.2rem;
+            border-radius: 2rem;
+            align-items: center;
+        }
+
+        .input-group input {
+            border: 2px solid #e0e0e0;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            width: 100px;
+            text-align: center;
+            outline: none;
+        }
+
+        button {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-reset {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-info {
+            background: #667eea;
+            color: white;
+        }
+
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-header span {
+            color: #a0a0c0;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+            color: #c0c0e0;
+        }
+
+        .comment { color: #6a9955; }
+        .keyword { color: #569cd6; }
+
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .footer p {
+            margin: 0.25rem 0;
+            font-size: 0.7rem;
+            color: #ffffff;
+            opacity: 0.8;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 650px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #f39c12;
+            padding-bottom: 0.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .rotation-demo {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .demo-btn {
+            background: rgba(255,255,255,0.2);
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .demo-btn:hover {
+            background: rgba(255,255,255,0.4);
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 700px) {
+            .node-circle { width: 50px; height: 50px; font-size: 0.8rem; }
+            .tree-children { gap: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dev-header">
+    <div>
+        <h3>🚀 Desenvolvido por Luciano Marafona | LEMM.pt</h3>
+        <p>Plataforma de Ensino de Estruturas de Dados e Algoritmos</p>
+    </div>
+    <button class="info-header-btn" id="infoHeaderBtn">ℹ️ Sobre Árvores AVL</button>
+</div>
+
+<div class="app-container">
+    <div class="main-header">
+        <h1>🌳 Árvores AVL - Balanceamento com Rotações</h1>
+        <p>Inserção | Remoção | Rotações LL, RR, LR, RL | Fator de Balanceamento</p>
+    </div>
+
+    <div class="rotation-legend">
+        <div class="legend-item ll">🔄 LL - Rotação Direita</div>
+        <div class="legend-item rr">🔄 RR - Rotação Esquerda</div>
+        <div class="legend-item lr">🔄 LR - Esquerda + Direita</div>
+        <div class="legend-item rl">🔄 RL - Direita + Esquerda</div>
+        <div class="legend-item" style="background: rgba(46,204,113,0.3);">✅ Balanceado (FB: -1,0,1)</div>
+        <div class="legend-item" style="background: rgba(231,76,60,0.3);">⚠️ Desbalanceado (FB: ±2)</div>
+    </div>
+
+    <div class="tree-container">
+        <div class="tree-wrapper" id="treeWrapper">
+            <div id="treeRoot"></div>
+        </div>
+    </div>
+
+    <div class="info-panel">
+        <div class="info-card">
+            <label>📏 Altura da Árvore</label>
+            <div class="value" id="heightValue">0</div>
+        </div>
+        <div class="info-card">
+            <label>🔢 Número de Nós</label>
+            <div class="value" id="nodeCount">0</div>
+        </div>
+        <div class="info-card">
+            <label>⚖️ FB da Raiz</label>
+            <div class="value" id="rootBalance">—</div>
+        </div>
+        <div class="info-card">
+            <label>🔄 Última Rotação</label>
+            <div class="value" id="lastRotation">—</div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="input-group">
+            <input type="number" id="valueInput" placeholder="Valor" min="-999" max="999">
+            <button class="btn-primary" id="insertBtn">➕ Inserir</button>
+        </div>
+        <div class="input-group">
+            <input type="number" id="removeInput" placeholder="Remover" min="-999" max="999">
+            <button class="btn-danger" id="removeBtn">🗑️ Remover</button>
+        </div>
+        <button class="btn-reset" id="resetBtn">🔄 Limpar Árvore</button>
+        <button class="btn-info" id="infoBtn">ℹ️ Como Funciona</button>
+    </div>
+
+    <div class="rotation-demo">
+        <span style="color: white; font-size: 0.7rem;">🎯 Testar rotações:</span>
+        <div class="demo-btn" data-demo="ll">LL (30,20,10)</div>
+        <div class="demo-btn" data-demo="rr">RR (10,20,30)</div>
+        <div class="demo-btn" data-demo="lr">LR (30,10,20)</div>
+        <div class="demo-btn" data-demo="rl">RL (10,30,20)</div>
+    </div>
+
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Código de Balanceamento AVL</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <div class="history-area">
+        <div class="history-log" id="historyLog"></div>
+    </div>
+</div>
+
+<div class="footer">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional - Árvores AVL: Balanceamento com Rotações LL, RR, LR, RL</p>
+</div>
+
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>🌳 Árvores AVL - Guia Completo</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // ÁRVORES AVL - INSERÇÃO, REMOÇÃO E ROTAÇÕES
+    // Desenvolvido por Luciano Marafona | LEMM.pt
+    // ============================================================
+    
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    
+    // ============================================================
+    // CLASSE DO NÓ AVL
+    // ============================================================
+    
+    class AVLNode {
+        constructor(value) {
+            this.value = value;
+            this.left = null;
+            this.right = null;
+            this.height = 1;
+        }
+    }
+    
+    // ============================================================
+    // CLASSE DA ÁRVORE AVL
+    // ============================================================
+    
+    class AVLTree {
+        constructor() {
+            this.root = null;
+            this.lastRotation = null;
+            this.lastRotationType = null;
+        }
+        
+        // Retorna a altura de um nó
+        getHeight(node) {
+            return node ? node.height : 0;
+        }
+        
+        // Atualiza a altura de um nó
+        updateHeight(node) {
+            if (node) {
+                node.height = 1 + Math.max(this.getHeight(node.left), this.getHeight(node.right));
+            }
+        }
+        
+        // Calcula o fator de balanceamento
+        getBalance(node) {
+            return node ? this.getHeight(node.left) - this.getHeight(node.right) : 0;
+        }
+        
+        // Verifica se a árvore está balanceada (para visualização)
+        isBalanced(node) {
+            if (!node) return true;
+            const balance = this.getBalance(node);
+            return Math.abs(balance) <= 1 && this.isBalanced(node.left) && this.isBalanced(node.right);
+        }
+        
+        // ============================================================
+        // ROTAÇÕES SIMPLES
+        // ============================================================
+        
+        // Rotação à direita (LL)
+        rotateRight(y) {
+            const x = y.left;
+            const T2 = x.right;
+            
+            x.right = y;
+            y.left = T2;
+            
+            this.updateHeight(y);
+            this.updateHeight(x);
+            
+            this.lastRotation = `Rotação LL (Direita) no nó ${y.value}`;
+            this.lastRotationType = 'LL';
+            return x;
+        }
+        
+        // Rotação à esquerda (RR)
+        rotateLeft(x) {
+            const y = x.right;
+            const T2 = y.left;
+            
+            y.left = x;
+            x.right = T2;
+            
+            this.updateHeight(x);
+            this.updateHeight(y);
+            
+            this.lastRotation = `Rotação RR (Esquerda) no nó ${x.value}`;
+            this.lastRotationType = 'RR';
+            return y;
+        }
+        
+        // ============================================================
+        // ROTAÇÕES DUPLAS
+        // ============================================================
+        
+        // Rotação LR (Esquerda + Direita)
+        rotateLR(node) {
+            this.lastRotation = `Rotação LR (Esquerda+Direita) no nó ${node.value}`;
+            this.lastRotationType = 'LR';
+            node.left = this.rotateLeft(node.left);
+            return this.rotateRight(node);
+        }
+        
+        // Rotação RL (Direita + Esquerda)
+        rotateRL(node) {
+            this.lastRotation = `Rotação RL (Direita+Esquerda) no nó ${node.value}`;
+            this.lastRotationType = 'RL';
+            node.right = this.rotateRight(node.right);
+            return this.rotateLeft(node);
+        }
+        
+        // ============================================================
+        // INSERÇÃO
+        // ============================================================
+        
+        insert(node, value) {
+            if (!node) {
+                return new AVLNode(value);
+            }
+            
+            if (value < node.value) {
+                node.left = this.insert(node.left, value);
+            } else if (value > node.value) {
+                node.right = this.insert(node.right, value);
+            } else {
+                return node;
+            }
+            
+            this.updateHeight(node);
+            
+            const balance = this.getBalance(node);
+            
+            // Caso LL: rotação à direita
+            if (balance > 1 && value < node.left.value) {
+                return this.rotateRight(node);
+            }
+            
+            // Caso RR: rotação à esquerda
+            if (balance < -1 && value > node.right.value) {
+                return this.rotateLeft(node);
+            }
+            
+            // Caso LR: rotação esquerda + direita
+            if (balance > 1 && value > node.left.value) {
+                return this.rotateLR(node);
+            }
+            
+            // Caso RL: rotação direita + esquerda
+            if (balance < -1 && value < node.right.value) {
+                return this.rotateRL(node);
+            }
+            
+            return node;
+        }
+        
+        insertValue(value) {
+            if (this.search(value)) {
+                return { success: false, message: `Valor ${value} já existe na árvore` };
+            }
+            this.lastRotation = null;
+            this.lastRotationType = null;
+            this.root = this.insert(this.root, value);
+            return { success: true, message: `Valor ${value} inserido com sucesso` };
+        }
+        
+        // ============================================================
+        // REMOÇÃO
+        // ============================================================
+        
+        findMin(node) {
+            while (node.left) {
+                node = node.left;
+            }
+            return node;
+        }
+        
+        deleteNode(node, value) {
+            if (!node) {
+                return null;
+            }
+            
+            if (value < node.value) {
+                node.left = this.deleteNode(node.left, value);
+            } else if (value > node.value) {
+                node.right = this.deleteNode(node.right, value);
+            } else {
+                // Nó encontrado
+                if (!node.left || !node.right) {
+                    const temp = node.left ? node.left : node.right;
+                    if (!temp) {
+                        return null;
+                    } else {
+                        return temp;
+                    }
+                } else {
+                    const temp = this.findMin(node.right);
+                    node.value = temp.value;
+                    node.right = this.deleteNode(node.right, temp.value);
+                }
+            }
+            
+            this.updateHeight(node);
+            
+            const balance = this.getBalance(node);
+            
+            // Caso LL
+            if (balance > 1 && this.getBalance(node.left) >= 0) {
+                this.lastRotation = `Rotação LL (Direita) após remoção no nó ${node.value}`;
+                this.lastRotationType = 'LL';
+                return this.rotateRight(node);
+            }
+            
+            // Caso LR
+            if (balance > 1 && this.getBalance(node.left) < 0) {
+                this.lastRotation = `Rotação LR (Esquerda+Direita) após remoção no nó ${node.value}`;
+                this.lastRotationType = 'LR';
+                return this.rotateLR(node);
+            }
+            
+            // Caso RR
+            if (balance < -1 && this.getBalance(node.right) <= 0) {
+                this.lastRotation = `Rotação RR (Esquerda) após remoção no nó ${node.value}`;
+                this.lastRotationType = 'RR';
+                return this.rotateLeft(node);
+            }
+            
+            // Caso RL
+            if (balance < -1 && this.getBalance(node.right) > 0) {
+                this.lastRotation = `Rotação RL (Direita+Esquerda) após remoção no nó ${node.value}`;
+                this.lastRotationType = 'RL';
+                return this.rotateRL(node);
+            }
+            
+            return node;
+        }
+        
+        removeValue(value) {
+            if (!this.search(value)) {
+                return { success: false, message: `Valor ${value} não encontrado na árvore` };
+            }
+            this.lastRotation = null;
+            this.lastRotationType = null;
+            this.root = this.deleteNode(this.root, value);
+            return { success: true, message: `Valor ${value} removido com sucesso` };
+        }
+        
+        // ============================================================
+        // UTILITÁRIOS
+        // ============================================================
+        
+        search(value, node = this.root) {
+            if (!node) return false;
+            if (value === node.value) return true;
+            if (value < node.value) return this.search(value, node.left);
+            return this.search(value, node.right);
+        }
+        
+        countNodes(node = this.root) {
+            if (!node) return 0;
+            return 1 + this.countNodes(node.left) + this.countNodes(node.right);
+        }
+        
+        getTreeHeight() {
+            return this.getHeight(this.root);
+        }
+        
+        getRootBalance() {
+            return this.getBalance(this.root);
+        }
+        
+        clear() {
+            this.root = null;
+            this.lastRotation = null;
+            this.lastRotationType = null;
+        }
+        
+        inorder(node = this.root, result = []) {
+            if (node) {
+                this.inorder(node.left, result);
+                result.push(node.value);
+                this.inorder(node.right, result);
+            }
+            return result;
+        }
+        
+        getRotationType() {
+            return this.lastRotationType;
+        }
+    }
+    
+    // ============================================================
+    // RENDERIZAÇÃO DA ÁRVORE
+    // ============================================================
+    
+    let avlTree = new AVLTree();
+    let historyEntries = [];
+    
+    function getNodeClass(balance, rotationType, isRotatingNode = false) {
+        if (isRotatingNode && rotationType) {
+            return rotationType.toLowerCase();
+        }
+        if (Math.abs(balance) > 1) {
+            return 'unbalanced';
+        }
+        return 'balanced';
+    }
+    
+    function renderTree(node, rotatingValue = null, rotationType = null) {
+        if (!node) return '';
+        
+        const balance = avlTree.getBalance(node);
+        const isRotating = rotatingValue === node.value;
+        const nodeClass = getNodeClass(balance, rotationType, isRotating);
+        
+        const balanceText = balance !== undefined ? `${balance > 0 ? '+' : ''}${balance}` : '?';
+        
+        const hasLeft = node.left !== null;
+        const hasRight = node.right !== null;
+        
+        let childrenHtml = '';
+        if (hasLeft || hasRight) {
+            childrenHtml = '<div class="tree-children">';
+            if (hasLeft) {
+                childrenHtml += `<div class="tree-node">${renderTree(node.left, rotatingValue, rotationType)}</div>`;
+            } else {
+                childrenHtml += '<div class="tree-node"><div class="node-circle balanced" style="opacity:0;">—</div></div>';
+            }
+            if (hasRight) {
+                childrenHtml += `<div class="tree-node">${renderTree(node.right, rotatingValue, rotationType)}</div>`;
+            } else {
+                childrenHtml += '<div class="tree-node"><div class="node-circle balanced" style="opacity:0;">—</div></div>';
+            }
+            childrenHtml += '</div>';
+        }
+        
+        return `
+            <div class="tree-node">
+                <div class="node-circle ${nodeClass}" title="Valor: ${node.value} | Altura: ${node.height} | Balance: ${balanceText}">
+                    <span class="value">${node.value}</span>
+                    <span class="balance">(${balanceText})</span>
+                </div>
+                ${childrenHtml}
+            </div>
+        `;
+    }
+    
+    function updateTreeVisual(rotatingValue = null, rotationType = null) {
+        const treeHtml = renderTree(avlTree.root, rotatingValue, rotationType);
+        document.getElementById('treeRoot').innerHTML = treeHtml || '<div style="color: #a0a0c0; text-align: center;">🌱 Árvore vazia. Insira valores!</div>';
+        
+        document.getElementById('heightValue').innerText = avlTree.getTreeHeight();
+        document.getElementById('nodeCount').innerText = avlTree.countNodes();
+        
+        const rootBalance = avlTree.getRootBalance();
+        const balanceColor = Math.abs(rootBalance) > 1 ? '#e74c3c' : '#2ecc71';
+        document.getElementById('rootBalance').innerHTML = `<span style="color: ${balanceColor}">${rootBalance !== undefined ? rootBalance : '—'}</span>`;
+        
+        document.getElementById('lastRotation').innerHTML = avlTree.lastRotation || '—';
+    }
+    
+    // ============================================================
+    // FUNÇÕES DE INTERAÇÃO
+    // ============================================================
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT');
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 20) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    function insertValue() {
+        const input = document.getElementById('valueInput');
+        const value = parseInt(input.value, 10);
+        
+        if (isNaN(value)) {
+            addHistoryEntry("⚠️ Por favor, insira um número válido");
+            return;
+        }
+        
+        const result = avlTree.insertValue(value);
+        addHistoryEntry(result.message);
+        
+        if (avlTree.lastRotation) {
+            addHistoryEntry(`🔄 ${avlTree.lastRotation}`);
+            updateTreeVisual(value, avlTree.getRotationType());
+            setTimeout(() => {
+                updateTreeVisual();
+            }, 600);
+        } else {
+            updateTreeVisual();
+        }
+        
+        input.value = '';
+        input.focus();
+        
+        const inorder = avlTree.inorder();
+        if (inorder.length > 0) {
+            addHistoryEntry(`📋 Em-ordem: [${inorder.join(', ')}]`);
+        }
+    }
+    
+    function removeValue() {
+        const input = document.getElementById('removeInput');
+        const value = parseInt(input.value, 10);
+        
+        if (isNaN(value)) {
+            addHistoryEntry("⚠️ Por favor, insira um número válido para remover");
+            return;
+        }
+        
+        const result = avlTree.removeValue(value);
+        addHistoryEntry(result.message);
+        
+        if (avlTree.lastRotation) {
+            addHistoryEntry(`🔄 ${avlTree.lastRotation}`);
+            updateTreeVisual(value, avlTree.getRotationType());
+            setTimeout(() => {
+                updateTreeVisual();
+            }, 600);
+        } else {
+            updateTreeVisual();
+        }
+        
+        input.value = '';
+        
+        const inorder = avlTree.inorder();
+        if (inorder.length > 0) {
+            addHistoryEntry(`📋 Em-ordem: [${inorder.join(', ')}]`);
+        } else {
+            addHistoryEntry(`🌱 Árvore vazia`);
+        }
+    }
+    
+    function clearTree() {
+        avlTree.clear();
+        updateTreeVisual();
+        addHistoryEntry(`🌱 Árvore limpa`);
+    }
+    
+    function demoRotation(type) {
+        avlTree.clear();
+        
+        if (type === 'll') {
+            avlTree.insertValue(30);
+            avlTree.insertValue(20);
+            avlTree.insertValue(10);
+            addHistoryEntry(`🔄 Demonstração LL: Inserção [30,20,10] - causa rotação direita`);
+        } else if (type === 'rr') {
+            avlTree.insertValue(10);
+            avlTree.insertValue(20);
+            avlTree.insertValue(30);
+            addHistoryEntry(`🔄 Demonstração RR: Inserção [10,20,30] - causa rotação esquerda`);
+        } else if (type === 'lr') {
+            avlTree.insertValue(30);
+            avlTree.insertValue(10);
+            avlTree.insertValue(20);
+            addHistoryEntry(`🔄 Demonstração LR: Inserção [30,10,20] - causa rotação esquerda+direita`);
+        } else if (type === 'rl') {
+            avlTree.insertValue(10);
+            avlTree.insertValue(30);
+            avlTree.insertValue(20);
+            addHistoryEntry(`🔄 Demonstração RL: Inserção [10,30,20] - causa rotação direita+esquerda`);
+        }
+        
+        updateTreeVisual();
+    }
+    
+    function renderCode() {
+        const code = [
+            { line: "def get_balance(node):", isComment: false },
+            { line: "    return height(node.left) - height(node.right)", isComment: false },
+            { line: "", isComment: false },
+            { line: "# ROTAÇÕES SIMPLES", isComment: true },
+            { line: "def rotate_right(y):  # LL", isComment: false },
+            { line: "    x = y.left", isComment: false },
+            { line: "    T2 = x.right", isComment: false },
+            { line: "    x.right = y", isComment: false },
+            { line: "    y.left = T2", isComment: false },
+            { line: "    update_height(y); update_height(x)", isComment: false },
+            { line: "    return x", isComment: false },
+            { line: "", isComment: false },
+            { line: "def rotate_left(x):   # RR", isComment: false },
+            { line: "    y = x.right", isComment: false },
+            { line: "    T2 = y.left", isComment: false },
+            { line: "    y.left = x", isComment: false },
+            { line: "    x.right = T2", isComment: false },
+            { line: "    update_height(x); update_height(y)", isComment: false },
+            { line: "    return y", isComment: false },
+            { line: "", isComment: false },
+            { line: "# ROTAÇÕES DUPLAS", isComment: true },
+            { line: "def rotate_lr(node):  # LR", isComment: false },
+            { line: "    node.left = rotate_left(node.left)", isComment: false },
+            { line: "    return rotate_right(node)", isComment: false },
+            { line: "", isComment: false },
+            { line: "def rotate_rl(node):  # RL", isComment: false },
+            { line: "    node.right = rotate_right(node.right)", isComment: false },
+            { line: "    return rotate_left(node)", isComment: false },
+            { line: "", isComment: false },
+            { line: "# INSERÇÃO COM BALANCEAMENTO", isComment: true },
+            { line: "def insert(node, value):", isComment: false },
+            { line: "    if not node: return AVLNode(value)", isComment: false, isKeyword: true },
+            { line: "    if value < node.value:", isComment: false, isKeyword: true },
+            { line: "        node.left = insert(node.left, value)", isComment: false },
+            { line: "    elif value > node.value:", isComment: false, isKeyword: true },
+            { line: "        node.right = insert(node.right, value)", isComment: false },
+            { line: "    update_height(node)", isComment: false },
+            { line: "    balance = get_balance(node)", isComment: false },
+            { line: "    ", isComment: false },
+            { line: "    # Caso LL", isComment: true },
+            { line: "    if balance > 1 and value < node.left.value:", isComment: false, isKeyword: true },
+            { line: "        return rotate_right(node)", isComment: false },
+            { line: "    # Caso RR", isComment: true },
+            { line: "    if balance < -1 and value > node.right.value:", isComment: false, isKeyword: true },
+            { line: "        return rotate_left(node)", isComment: false },
+            { line: "    # Caso LR", isComment: true },
+            { line: "    if balance > 1 and value > node.left.value:", isComment: false, isKeyword: true },
+            { line: "        return rotate_lr(node)", isComment: false },
+            { line: "    # Caso RL", isComment: true },
+            { line: "    if balance < -1 and value < node.right.value:", isComment: false, isKeyword: true },
+            { line: "        return rotate_rl(node)", isComment: false },
+            { line: "    return node", isComment: false }
+        ];
+        
+        let html = '';
+        for (const line of code) {
+            let formatted = line.line;
+            if (line.isComment) formatted = `<span class="comment"># ${escapeHtml(formatted)}</span>`;
+            else if (line.isKeyword) formatted = `<span class="keyword">${escapeHtml(formatted)}</span>`;
+            else formatted = escapeHtml(formatted);
+            html += `<div>${formatted}</div>`;
+        }
+        document.getElementById('codeContent').innerHTML = html;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    // ============================================================
+    // CONTEÚDO DO MODAL
+    // ============================================================
+    
+    function showInfoModal() {
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>🌳 O que são Árvores AVL?</h4>
+            <p>Árvores AVL (Adelson-Velsky e Landis) são <strong>árvores binárias de busca autobalanceadas</strong> onde a diferença de altura entre as subárvores esquerda e direita de qualquer nó é no máximo 1.</p>
+            
+            <h4>⚖️ Fator de Balanceamento (FB)</h4>
+            <p>FB = altura(esquerda) - altura(direita)<br>
+            Valores permitidos: <strong>-1, 0, 1</strong><br>
+            <span style="color:#2ecc71;">✅ Verde</span> = balanceado | <span style="color:#e74c3c;">🔴 Vermelho</span> = desbalanceado (precisa de rotação)</p>
+            
+            <h4>🔄 Tipos de Rotação</h4>
+            <table style="width:100%; margin:1rem 0; border-collapse:collapse;">
+                <tr><td style="background:#3498db; color:white; padding:0.5rem; text-align:center;">LL</td>
+                    <td style="padding:0.5rem;">FB = 2, inserção na subárvore esquerda ESQUERDA</td>
+                    <td style="padding:0.5rem;">Rotação Direita</td>
+                </tr>
+                <tr><td style="background:#2ecc71; color:white; padding:0.5rem; text-align:center;">RR</td>
+                    <td style="padding:0.5rem;">FB = -2, inserção na subárvore direita DIREITA</td>
+                    <td style="padding:0.5rem;">Rotação Esquerda</td>
+                </tr>
+                <tr><td style="background:#f39c12; color:white; padding:0.5rem; text-align:center;">LR</td>
+                    <td style="padding:0.5rem;">FB = 2, inserção na subárvore esquerda DIREITA</td>
+                    <td style="padding:0.5rem;">Rotação Esquerda + Direita</td>
+                </tr>
+                <tr><td style="background:#e74c3c; color:white; padding:0.5rem; text-align:center;">RL</td>
+                    <td style="padding:0.5rem;">FB = -2, inserção na subárvore direita ESQUERDA</td>
+                    <td style="padding:0.5rem;">Rotação Direita + Esquerda</td>
+                </tr>
+            </table>
+            
+            <h4>📊 Complexidades</h4>
+            <table style="width:100%; margin:1rem 0; border-collapse:collapse;">
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;"><strong>Inserção:</strong></td><td>O(log n)</td> </tr>
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;"><strong>Remoção:</strong></td><td>O(log n)</td> </tr>
+                <tr><td style="padding:0.5rem; border-bottom:1px solid #eee;"><strong>Busca:</strong></td><td>O(log n)</td> </tr>
+            </table>
+            
+            <h4>🎯 Demonstração</h4>
+            <p><strong>LL (30,20,10):</strong> Insira 30,20,10 - causa rotação direita<br>
+            <strong>RR (10,20,30):</strong> Insira 10,20,30 - causa rotação esquerda<br>
+            <strong>LR (30,10,20):</strong> Insira 30,10,20 - causa rotação esquerda+direita<br>
+            <strong>RL (10,30,20):</strong> Insira 10,30,20 - causa rotação direita+esquerda</p>
+            
+            <h4>💡 Dica</h4>
+            <p>Use os botões de demonstração para ver cada tipo de rotação em ação! O fator de balanceamento de cada nó é mostrado entre parênteses.</p>
+        `;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    function closeModal() {
+        document.getElementById('infoModal').classList.remove('active');
+    }
+    
+    // ============================================================
+    // EVENT LISTENERS
+    // ============================================================
+    
+    document.getElementById('insertBtn').addEventListener('click', insertValue);
+    document.getElementById('removeBtn').addEventListener('click', removeValue);
+    document.getElementById('resetBtn').addEventListener('click', clearTree);
+    document.getElementById('infoBtn').addEventListener('click', showInfoModal);
+    document.getElementById('infoHeaderBtn').addEventListener('click', showInfoModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) closeModal(); });
+    
+    document.getElementById('valueInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') insertValue(); });
+    document.getElementById('removeInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') removeValue(); });
+    
+    document.querySelectorAll('.demo-btn').forEach(btn => {
+        btn.addEventListener('click', () => demoRotation(btn.dataset.demo));
+    });
+    
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+    
+    renderCode();
+    updateTreeVisual();
+    addHistoryEntry("🌳 Árvores AVL - Balanceamento com Rotações LL, RR, LR, RL");
+    addHistoryEntry("⚖️ Cada nó mostra seu fator de balanceamento entre parênteses");
+    addHistoryEntry("🟢 Verde = balanceado | 🔴 Vermelho = desbalanceado");
+    addHistoryEntry("💡 Experimente os botões de demonstração para ver cada rotação!");
+</script>
+</body>
+</html>

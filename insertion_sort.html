@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+
+      <!-- /* ============================================================
+        PROJETO: Estruturas de Dados e Algoritmos - Suite Educacional
+        AUTOR: Luciano Marafona
+        WEBSITE: LEMM.pt
+        LICENÇA: Uso educacional e demonstrativo
+        DESCRIÇÃO: Implementação visual do Insertion Sort com passo a passo
+        ============================================================ */ -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Insertion Sort - Algoritmo de Ordenação Visual</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .footer {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border-radius: 1rem;
+    padding: 1rem;
+    text-align: center;
+    margin-top: 1rem;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+        .app-container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .title-section h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .title-section p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .info-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .info-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.02);
+        }
+
+        /* Área de visualização do array */
+        .visualization-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .array-container {
+            background: #1e2a36;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            overflow-x: auto;
+        }
+
+        .array-view {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .array-element {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            width: 70px;
+            height: 70px;
+            border-radius: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .array-element .index {
+            font-size: 0.6rem;
+            opacity: 0.8;
+            margin-top: 0.2rem;
+        }
+
+        .array-element.current {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            transform: scale(1.05);
+            box-shadow: 0 0 0 3px #f39c12;
+        }
+
+        .array-element.comparing {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .array-element.sorted {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+        }
+
+        .array-element.shifting {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            animation: pulse 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Info panel */
+        .info-panel {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+            justify-content: space-between;
+        }
+
+        .info-card {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 0.5rem;
+            border-radius: 0.8rem;
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .info-card label {
+            font-size: 0.7rem;
+            color: #7f8c8d;
+            display: block;
+        }
+
+        .info-card .value {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        /* Controles */
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+            justify-content: center;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.2rem;
+            border-radius: 2rem;
+            align-items: center;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .input-group input {
+            border: 2px solid #e0e0e0;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            width: 100%;
+            text-align: center;
+            outline: none;
+        }
+
+        button {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #95a5a6;
+            color: white;
+        }
+
+        /* Passo a passo animado */
+        .step-controls {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+
+        .step-btn {
+            background: #2c3e50;
+            color: white;
+            padding: 0.4rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        /* Área de código */
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-header span {
+            color: #a0a0c0;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+        }
+
+        .code-line {
+            color: #c0c0e0;
+            white-space: pre;
+            padding: 0.1rem 0;
+            transition: background 0.2s;
+        }
+
+        .code-line.highlight {
+            background: #3a3a5a;
+            border-left: 3px solid #f39c12;
+            padding-left: 0.5rem;
+            margin-left: -0.5rem;
+        }
+
+        .code-line.current-line {
+            background: #4a4a6a;
+            border-left: 3px solid #2ecc71;
+        }
+
+        .comment {
+            color: #6a9955;
+        }
+
+        .keyword {
+            color: #569cd6;
+        }
+
+        /* Histórico */
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-title {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f39c12;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .complexity-table {
+            width: 100%;
+            margin: 1rem 0;
+            border-collapse: collapse;
+        }
+
+        .complexity-table td {
+            padding: 0.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        @media (max-width: 700px) {
+            .array-element {
+                width: 50px;
+                height: 50px;
+                font-size: 0.9rem;
+            }
+            .array-element .index {
+                font-size: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="main-header">
+        <div class="title-section">
+            <h1>🔄 Insertion Sort (Ordenação por Inserção)</h1>
+            <p>Algoritmo de ordenação estável | Insere cada elemento na posição correta</p>
+        </div>
+        <button class="info-btn" id="infoModalBtn">ℹ️ Info Técnica</button>
+    </div>
+
+    <div class="visualization-area">
+        <div class="array-container">
+            <div class="array-view" id="arrayView">
+                <!-- Elementos do array serão inseridos dinamicamente -->
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <div class="info-card">
+                <label>📏 Tamanho</label>
+                <div class="value" id="sizeValue">0</div>
+            </div>
+            <div class="info-card">
+                <label>📍 Posição Atual</label>
+                <div class="value" id="currentPos">—</div>
+            </div>
+            <div class="info-card">
+                <label>🔢 Valor Sendo Inserido</label>
+                <div class="value" id="currentValue">—</div>
+            </div>
+            <div class="info-card">
+                <label>✅ Elementos Ordenados</label>
+                <div class="value" id="sortedCount">0</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="input-group">
+                <input type="text" id="arrayInput" placeholder="Ex: 10,8,15,5,6" value="10,8,15,5,6">
+                <button class="btn-primary" id="loadArrayBtn">📥 Carregar Array</button>
+            </div>
+            <button class="btn-success" id="resetArrayBtn">🔄 Reset Array Original</button>
+        </div>
+
+        <div class="step-controls">
+            <button class="step-btn" id="prevStepBtn" disabled>◀ Passo Anterior</button>
+            <button class="step-btn" id="nextStepBtn">Próximo Passo ▶</button>
+            <button class="step-btn" id="playBtn">▶ Executar Tudo</button>
+            <button class="step-btn" id="stopBtn" disabled>⏹️ Parar</button>
+        </div>
+    </div>
+
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Algoritmo Insertion Sort (Python/JavaScript)</span>
+            <span>⚡ Linha destacada = operação atual</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <div class="history-area">
+        <div class="history-title">📜 Passo a passo</div>
+        <div class="history-log" id="historyLog">
+            <div class="history-entry">🎓 Insertion Sort carregado. Clique em "Próximo Passo" para ver o algoritmo em ação!</div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Insertion Sort - Informações Técnicas</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // IMPLEMENTAÇÃO DO INSERTION SORT COM PASSO A PASSO
+    // ============================================================
+    // Insertion Sort: Algoritmo de ordenação que constrói a lista final
+    // um elemento de cada vez, inserindo cada elemento na posição correta
+    // dentro da sublista já ordenada à esquerda.
+    // ============================================================
+
+    class InsertionSortVisualizer {
+        constructor(initialArray = [10, 8, 15, 5, 6]) {
+            this.originalArray = [...initialArray];
+            this.reset();
+            this.steps = [];      // Armazena todos os passos da execução
+            this.currentStep = 0;
+            this.isPlaying = false;
+            this.playInterval = null;
+        }
+
+        /**
+         * Reinicia o estado do algoritmo
+         */
+        reset() {
+            this.array = [...this.originalArray];
+            this.sortedBoundary = 0;  // Índice até onde está ordenado (0 = primeiro elemento já está ordenado)
+            this.currentI = 1;         // Próximo índice a ser inserido
+            this.currentJ = 0;         // Índice atual na sublista esquerda
+            this.currentValue = null;   // Valor sendo inserido (v)
+            this.status = 'idle';       // idle, comparing, shifting, inserting
+            this.steps = [];
+            this.currentStep = 0;
+            this.recordInitialState();
+            this.generateAllSteps();
+        }
+
+        /**
+         * Grava o estado atual como um passo
+         */
+        recordState(description, highlightIndex = null, compareIndex = null, shiftIndex = null) {
+            this.steps.push({
+                array: [...this.array],
+                sortedBoundary: this.sortedBoundary,
+                currentI: this.currentI,
+                currentJ: this.currentJ,
+                currentValue: this.currentValue,
+                status: this.status,
+                description: description,
+                highlightIndex: highlightIndex,
+                compareIndex: compareIndex,
+                shiftIndex: shiftIndex
+            });
+        }
+
+        /**
+         * Grava o estado inicial
+         */
+        recordInitialState() {
+            this.recordState("🎬 Estado inicial: primeiro elemento (índice 0) já está ordenado por definição.", 0);
+        }
+
+        /**
+         * Gera todos os passos do algoritmo (simula a execução completa)
+         */
+        generateAllSteps() {
+            // Guarda o array original para simulação
+            const simArray = [...this.originalArray];
+            const n = simArray.length;
+            
+            // Limpa os passos existentes (mantém apenas o inicial)
+            const initialStep = this.steps[0];
+            this.steps = [initialStep];
+            
+            // Simula cada iteração do algoritmo
+            for (let i = 1; i < n; i++) {
+                const value = simArray[i];
+                let j = i - 1;
+                
+                // Grava passo: início da iteração
+                this.steps.push({
+                    array: [...simArray],
+                    sortedBoundary: i,
+                    currentI: i,
+                    currentJ: j,
+                    currentValue: value,
+                    status: 'comparing',
+                    description: `🔍 Iteração ${i}: Selecionando elemento ${value} na posição ${i} para inserir na sublista ordenada.`,
+                    highlightIndex: i,
+                    compareIndex: j
+                });
+                
+                // Desloca elementos enquanto necessário
+                let shiftCount = 0;
+                while (j >= 0 && simArray[j] > value) {
+                    // Grava passo: comparação
+                    this.steps.push({
+                        array: [...simArray],
+                        sortedBoundary: i,
+                        currentI: i,
+                        currentJ: j,
+                        currentValue: value,
+                        status: 'comparing',
+                        description: `⚖️ Comparando ${value} com ${simArray[j]} na posição ${j}: ${simArray[j]} > ${value}, então vamos deslocar.`,
+                        highlightIndex: i,
+                        compareIndex: j
+                    });
+                    
+                    // Desloca elemento
+                    simArray[j + 1] = simArray[j];
+                    shiftCount++;
+                    
+                    // Grava passo: deslocamento
+                    this.steps.push({
+                        array: [...simArray],
+                        sortedBoundary: i,
+                        currentI: i,
+                        currentJ: j,
+                        currentValue: value,
+                        status: 'shifting',
+                        description: `🔄 Deslocando ${simArray[j]} da posição ${j} para ${j + 1}.`,
+                        highlightIndex: j + 1,
+                        shiftIndex: j
+                    });
+                    
+                    j--;
+                }
+                
+                // Posição correta encontrada
+                const insertPos = j + 1;
+                simArray[insertPos] = value;
+                
+                // Grava passo: inserção
+                this.steps.push({
+                    array: [...simArray],
+                    sortedBoundary: i + 1,
+                    currentI: i,
+                    currentJ: insertPos,
+                    currentValue: value,
+                    status: 'inserting',
+                    description: `✅ Inserindo ${value} na posição ${insertPos}. Sublista ordenada agora tem ${i + 1} elementos.`,
+                    highlightIndex: insertPos
+                });
+            }
+            
+            // Passo final: array ordenado
+            this.steps.push({
+                array: [...simArray],
+                sortedBoundary: n,
+                currentI: n,
+                currentJ: -1,
+                currentValue: null,
+                status: 'complete',
+                description: `🎉 Algoritmo concluído! Array totalmente ordenado: [${simArray.join(', ')}]`,
+                highlightIndex: null
+            });
+        }
+
+        /**
+         * Obtém o número total de passos
+         */
+        getTotalSteps() {
+            return this.steps.length;
+        }
+
+        /**
+         * Obtém o estado atual
+         */
+        getCurrentState() {
+            if (this.currentStep >= this.steps.length) {
+                return this.steps[this.steps.length - 1];
+            }
+            return this.steps[this.currentStep];
+        }
+
+        /**
+         * Avança para o próximo passo
+         */
+        nextStep() {
+            if (this.currentStep < this.steps.length - 1) {
+                this.currentStep++;
+                return this.getCurrentState();
+            }
+            return null;
+        }
+
+        /**
+         * Volta para o passo anterior
+         */
+        prevStep() {
+            if (this.currentStep > 0) {
+                this.currentStep--;
+                return this.getCurrentState();
+            }
+            return null;
+        }
+
+        /**
+         * Vai para o primeiro passo
+         */
+        firstStep() {
+            this.currentStep = 0;
+            return this.getCurrentState();
+        }
+
+        /**
+         * Verifica se está no último passo
+         */
+        isLastStep() {
+            return this.currentStep >= this.steps.length - 1;
+        }
+
+        /**
+         * Verifica se está no primeiro passo
+         */
+        isFirstStep() {
+            return this.currentStep === 0;
+        }
+
+        /**
+         * Retorna informações técnicas do algoritmo
+         */
+        getTechInfo() {
+            return {
+                name: "Insertion Sort (Ordenação por Inserção)",
+                principle: "Constrói a lista final um elemento de cada vez, inserindo cada elemento na posição correta dentro da sublista já ordenada.",
+                bestCase: "Ω(n) - Lista já ordenada crescentemente",
+                worstCase: "O(n²) - Lista ordenada decrescentemente",
+                averageCase: "Θ(n²)",
+                spaceComplexity: "Θ(1) - ordenação in-place (não usa memória adicional)",
+                stability: "Estável - mantém a ordem relativa de elementos iguais",
+                applications: "Útil para listas pequenas ou quase ordenadas; usado como sub-rotina em algoritmos mais avançados como o Timsort.",
+                history: "O Insertion Sort é um dos algoritmos de ordenação mais antigos e intuitivos. É comumente usado por humanos para ordenar cartas de baralho: pega-se uma carta e insere-se na posição correta entre as já ordenadas."
+            };
+        }
+    }
+
+    // ============================================================
+    // GERENCIADOR DA INTERFACE
+    // ============================================================
+    
+    let visualizer = null;
+    let historyEntries = [];
+    let currentHighlightLine = null;
+    
+    // Código do algoritmo para exibição (JavaScript)
+    const algorithmCode = [
+        { line: "function insertionSort(arr) {", highlight: false },
+        { line: "    const n = arr.length;", highlight: false },
+        { line: "    // O primeiro elemento (índice 0) já está ordenado", highlight: false, isComment: true },
+        { line: "    for (let i = 1; i < n; i++) {", highlight: false, isKeyword: true },
+        { line: "        let v = arr[i];           // Guarda o valor a ser inserido", highlight: false },
+        { line: "        let j = i - 1;            // Começa a comparar com o anterior", highlight: false },
+        { line: "        // Desloca elementos maiores que v para a direita", highlight: false, isComment: true },
+        { line: "        while (j >= 0 && arr[j] > v) {", highlight: false, isKeyword: true },
+        { line: "            arr[j + 1] = arr[j];   // Desloca uma posição à direita", highlight: false },
+        { line: "            j--;                   // Continua para a esquerda", highlight: false },
+        { line: "        }", highlight: false },
+        { line: "        arr[j + 1] = v;            // Insere o valor na posição correta", highlight: false },
+        { line: "    }", highlight: false },
+        { line: "    return arr;", highlight: false },
+        { line: "}" }
+    ];
+    
+    function initVisualizer(array) {
+        visualizer = new InsertionSortVisualizer(array);
+        updateUI();
+        updateCodeDisplay(null);
+        addHistoryEntry(`🔄 Array inicial: [${array.join(', ')}]`);
+        addHistoryEntry(`📊 Tamanho: ${array.length} elementos`);
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 20) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    function updateCodeDisplay(highlightLineNumber) {
+        let codeHtml = '';
+        let lineNum = 0;
+        
+        for (const line of algorithmCode) {
+            let lineClass = 'code-line';
+            if (highlightLineNumber === lineNum) {
+                lineClass += ' current-line';
+            }
+            
+            let formattedLine = line.line;
+            // Aplica syntax highlighting simples
+            if (line.isComment) {
+                formattedLine = `<span class="comment">${escapeHtml(line.line)}</span>`;
+            } else if (line.isKeyword) {
+                formattedLine = `<span class="keyword">${escapeHtml(line.line)}</span>`;
+            } else {
+                formattedLine = escapeHtml(line.line);
+            }
+            
+            codeHtml += `<div class="${lineClass}">${formattedLine}</div>`;
+            lineNum++;
+        }
+        
+        document.getElementById('codeContent').innerHTML = codeHtml;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function renderArray() {
+        const state = visualizer.getCurrentState();
+        if (!state) return;
+        
+        const array = state.array;
+        const sortedBoundary = state.sortedBoundary;
+        const highlightIndex = state.highlightIndex;
+        const compareIndex = state.compareIndex;
+        const shiftIndex = state.shiftIndex;
+        
+        const container = document.getElementById('arrayView');
+        
+        if (!array || array.length === 0) {
+            container.innerHTML = '<div style="color: white;">Array vazio</div>';
+            return;
+        }
+        
+        let html = '';
+        for (let i = 0; i < array.length; i++) {
+            let additionalClass = '';
+            let title = `Índice ${i}: ${array[i]}`;
+            
+            // Marca elementos já ordenados
+            if (i < sortedBoundary && state.status !== 'idle') {
+                additionalClass = 'sorted';
+                title += ' (ordenado)';
+            }
+            
+            // Marca elemento atual (sendo inserido)
+            if (highlightIndex === i && state.status !== 'complete') {
+                additionalClass = 'current';
+                title += ' ← elemento sendo inserido';
+            }
+            
+            // Marca elemento sendo comparado
+            if (compareIndex === i) {
+                additionalClass = 'comparing';
+                title += ' ← comparando';
+            }
+            
+            // Marca elemento sendo deslocado
+            if (shiftIndex === i) {
+                additionalClass = 'shifting';
+                title += ' ← deslocando';
+            }
+            
+            html += `
+                <div class="array-element ${additionalClass}" title="${title}">
+                    ${array[i]}
+                    <span class="index">${i}</span>
+                </div>
+            `;
+        }
+        
+        container.innerHTML = html;
+        
+        // Atualiza info panel
+        document.getElementById('sizeValue').innerText = array.length;
+        document.getElementById('currentPos').innerText = state.currentI < array.length ? state.currentI : 'Fim';
+        document.getElementById('currentValue').innerText = state.currentValue !== null ? state.currentValue : '—';
+        document.getElementById('sortedCount').innerText = state.sortedBoundary;
+    }
+    
+    function updateUI() {
+        const state = visualizer.getCurrentState();
+        if (!state) return;
+        
+        renderArray();
+        
+        // Adiciona ao histórico apenas quando o passo mudar (evita duplicação)
+        if (state.description && !historyEntries.some(e => e.msg === state.description && e.time === new Date().toLocaleTimeString())) {
+            addHistoryEntry(state.description);
+        }
+        
+        // Atualiza destaque de código baseado no status
+        let lineToHighlight = null;
+        switch (state.status) {
+            case 'comparing':
+                lineToHighlight = 7; // while (j >= 0 && arr[j] > v)
+                break;
+            case 'shifting':
+                lineToHighlight = 8; // arr[j + 1] = arr[j]
+                break;
+            case 'inserting':
+                lineToHighlight = 11; // arr[j + 1] = v
+                break;
+            case 'complete':
+                lineToHighlight = 13; // return arr
+                break;
+            default:
+                lineToHighlight = 3; // for (let i = 1; i < n; i++)
+        }
+        updateCodeDisplay(lineToHighlight);
+        
+        // Atualiza estado dos botões
+        const prevBtn = document.getElementById('prevStepBtn');
+        const nextBtn = document.getElementById('nextStepBtn');
+        
+        prevBtn.disabled = visualizer.isFirstStep();
+        nextBtn.disabled = visualizer.isLastStep();
+        
+        if (visualizer.isLastStep()) {
+            const playBtn = document.getElementById('playBtn');
+            playBtn.disabled = false;
+            playBtn.textContent = '▶ Executar Tudo';
+        }
+    }
+    
+    function nextStep() {
+        if (visualizer.isPlaying) return;
+        
+        const result = visualizer.nextStep();
+        if (result) {
+            updateUI();
+        } else {
+            addHistoryEntry("🎉 Algoritmo concluído!");
+        }
+    }
+    
+    function prevStep() {
+        if (visualizer.isPlaying) return;
+        
+        const result = visualizer.prevStep();
+        if (result) {
+            updateUI();
+        }
+    }
+    
+    function playAll() {
+        if (visualizer.isPlaying) return;
+        
+        visualizer.isPlaying = true;
+        const playBtn = document.getElementById('playBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const nextBtn = document.getElementById('nextStepBtn');
+        const prevBtn = document.getElementById('prevStepBtn');
+        
+        playBtn.disabled = true;
+        stopBtn.disabled = false;
+        nextBtn.disabled = true;
+        prevBtn.disabled = true;
+        
+        visualizer.playInterval = setInterval(() => {
+            if (visualizer.isLastStep()) {
+                stopPlay();
+                addHistoryEntry("✨ Ordenação concluída com sucesso!");
+            } else {
+                visualizer.nextStep();
+                updateUI();
+            }
+        }, 800);
+    }
+    
+    function stopPlay() {
+        if (visualizer.playInterval) {
+            clearInterval(visualizer.playInterval);
+            visualizer.playInterval = null;
+        }
+        visualizer.isPlaying = false;
+        
+        const playBtn = document.getElementById('playBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const nextBtn = document.getElementById('nextStepBtn');
+        const prevBtn = document.getElementById('prevStepBtn');
+        
+        playBtn.disabled = false;
+        stopBtn.disabled = true;
+        nextBtn.disabled = visualizer.isLastStep();
+        prevBtn.disabled = visualizer.isFirstStep();
+    }
+    
+    function loadArray() {
+        const input = document.getElementById('arrayInput').value;
+        let numbers = input.split(',').map(x => {
+            const num = parseInt(x.trim(), 10);
+            return isNaN(num) ? null : num;
+        }).filter(x => x !== null);
+        
+        if (numbers.length === 0) {
+            addHistoryEntry("⚠️ Por favor, insira números válidos separados por vírgula (ex: 10,8,15,5,6)");
+            return;
+        }
+        
+        stopPlay();
+        visualizer.originalArray = [...numbers];
+        visualizer.reset();
+        updateUI();
+        addHistoryEntry(`📥 Novo array carregado: [${numbers.join(', ')}]`);
+    }
+    
+    function resetArray() {
+        stopPlay();
+        visualizer.reset();
+        updateUI();
+        addHistoryEntry(`🔄 Array reiniciado: [${visualizer.originalArray.join(', ')}]`);
+    }
+    
+    function showTechInfo() {
+        const info = visualizer.getTechInfo();
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>📌 ${info.name}</h4>
+            <p><strong>Princípio:</strong> ${info.principle}</p>
+            
+            <h5>⏱️ Complexidades:</h5>
+            <table class="complexity-table">
+                <tr><td><strong>🔹 Melhor caso:</strong></td><td>${info.bestCase}</td></tr>
+                <tr><td><strong>🔸 Pior caso:</strong></td><td>${info.worstCase}</td></tr>
+                <tr><td><strong>📊 Caso médio:</strong></td><td>${info.averageCase}</td></tr>
+                <tr><td><strong>💾 Espaço adicional:</strong></td><td>${info.spaceComplexity}</td></tr>
+                <tr><td><strong>⚖️ Estabilidade:</strong></td><td>${info.stability}</td></tr>
+            </table>
+            
+            <h5>🎯 Aplicações:</h5>
+            <p>${info.applications}</p>
+            
+            <h5>📜 História:</h5>
+            <p>${info.history}</p>
+            
+            <h5>🔬 Exemplo de Funcionamento:</h5>
+            <p>Array inicial: [10, 8, 15, 5, 6]<br>
+            1ª iteração: insere 8 → [8, 10, 15, 5, 6]<br>
+            2ª iteração: insere 15 → [8, 10, 15, 5, 6]<br>
+            3ª iteração: insere 5 → [5, 8, 10, 15, 6]<br>
+            4ª iteração: insere 6 → [5, 6, 8, 10, 15]</p>
+        `;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    // Event Listeners
+    document.getElementById('nextStepBtn').addEventListener('click', nextStep);
+    document.getElementById('prevStepBtn').addEventListener('click', prevStep);
+    document.getElementById('playBtn').addEventListener('click', playAll);
+    document.getElementById('stopBtn').addEventListener('click', stopPlay);
+    document.getElementById('loadArrayBtn').addEventListener('click', loadArray);
+    document.getElementById('resetArrayBtn').addEventListener('click', resetArray);
+    document.getElementById('infoModalBtn').addEventListener('click', showTechInfo);
+    document.getElementById('closeModalBtn').addEventListener('click', () => document.getElementById('infoModal').classList.remove('active'));
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) document.getElementById('infoModal').classList.remove('active'); });
+    
+    // Inicializar
+    initVisualizer([10, 8, 15, 5, 6]);
+    addHistoryEntry("🎯 Clique em 'Próximo Passo' para executar o algoritmo passo a passo!");
+    addHistoryEntry("📚 O Insertion Sort insere cada elemento na posição correta dentro da sublista já ordenada.");
+</script>
+<!-- ============================================================
+     RODAPÉ COM COPYRIGHT (Ano Dinâmico e Letras Brancas)
+     ============================================================ -->
+<div class="footer" style="color:white">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional de Estruturas de Dados e Algoritmos</p>
+</div>
+
+<script>
+    // ============================================================
+    // ANO DINÂMICO PARA O COPYRIGHT
+    // ============================================================
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

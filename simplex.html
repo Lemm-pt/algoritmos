@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Método Simplex - Investigação Operacional</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            margin: 0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .dev-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 1rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .dev-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .dev-header p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .info-header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .main-header p {
+            margin: 0.25rem 0 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .formula {
+            background: rgba(0,0,0,0.3);
+            padding: 0.5rem;
+            border-radius: 1rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            font-family: monospace;
+            font-size: 1rem;
+            color: #f39c12;
+        }
+
+        .problem-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .problem-title {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+
+        .constraints {
+            font-family: monospace;
+            font-size: 0.9rem;
+            background: #f8f9fa;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+        }
+
+        .result-area {
+            background: linear-gradient(135deg, #1e2a36, #2a3a4a);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .result-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #f39c12;
+        }
+
+        .solution-vars {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        .var-item {
+            background: rgba(255,255,255,0.1);
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+            color: white;
+        }
+
+        .iterations-table {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .iterations-table table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+        }
+
+        .iterations-table th, .iterations-table td {
+            padding: 0.5rem;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .iterations-table th {
+            background: #2c3e50;
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        button {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-reset {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-info {
+            background: #667eea;
+            color: white;
+        }
+
+        .code-area {
+            background: #1e1e2e;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #2d2d3a;
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d3d4a;
+        }
+
+        .code-content {
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.7rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            background: #1e1e2e;
+            color: #c0c0e0;
+        }
+
+        .comment { color: #6a9955; }
+        .keyword { color: #569cd6; }
+
+        .history-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        .history-log {
+            background: #0f1720;
+            color: #cbd5e6;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            max-height: 120px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .history-entry {
+            border-left: 2px solid #f39c12;
+            padding: 0.3rem 0.5rem;
+            margin: 0.3rem 0;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .footer p {
+            margin: 0.25rem 0;
+            font-size: 0.7rem;
+            color: #ffffff;
+            opacity: 0.8;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #f39c12;
+            padding-bottom: 0.5rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dev-header">
+    <div>
+        <h3>🚀 Desenvolvido por Luciano Marafona | LEMM.pt</h3>
+        <p>Plataforma de Ensino de Estruturas de Dados e Algoritmos</p>
+    </div>
+    <button class="info-header-btn" id="infoHeaderBtn">ℹ️ Sobre Algoritmos de IO</button>
+</div>
+
+<div class="app-container">
+    <div class="main-header">
+        <h1>📊 Investigação Operacional - Método Simplex</h1>
+        <p>Otimização linear: Maximizar Z = 3x₁ + 5x₂ sujeito a restrições</p>
+    </div>
+
+    <div class="formula">
+        📐 Problema: Maximizar Z = 3x₁ + 5x₂ | Restrições: x₁ ≤ 4, 2x₂ ≤ 12, 3x₁ + 2x₂ ≤ 18, x₁, x₂ ≥ 0
+    </div>
+
+    <div class="problem-card">
+        <div class="problem-title">🎯 Problema de Produção</div>
+        <div class="constraints">
+            Maximizar Z = 3x₁ + 5x₂ (Lucro)<br>
+            Sujeito a:<br>
+            &nbsp;&nbsp;x₁ ≤ 4 (Limite de produção do produto A)<br>
+            &nbsp;&nbsp;2x₂ ≤ 12 → x₂ ≤ 6 (Limite de produção do produto B)<br>
+            &nbsp;&nbsp;3x₁ + 2x₂ ≤ 18 (Limite de matéria-prima)<br>
+            &nbsp;&nbsp;x₁, x₂ ≥ 0
+        </div>
+    </div>
+
+    <div class="result-area">
+        <div class="result-value" id="resultValue">—</div>
+        <div class="solution-vars" id="solutionVars"></div>
+    </div>
+
+    <div class="iterations-table">
+        <div style="font-weight: bold; margin-bottom: 0.5rem;">📋 Iterações do Método Simplex</div>
+        <table id="iterationsTable">
+            <thead>
+                <tr><th>Iteração</th><th>Base</th><th>Variáveis Básicas</th><th>Z</th><th>x₁</th><th>x₂</th><th>s₁</th><th>s₂</th><th>s₃</th></tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+    <div class="controls">
+        <button class="btn-primary" id="runBtn">▶ Executar Simplex</button>
+        <button class="btn-primary" id="stepBtn">⏯️ Passo a Passo</button>
+        <button class="btn-reset" id="resetBtn">🔄 Reiniciar</button>
+        <button class="btn-info" id="infoBtn">ℹ️ Sobre Simplex</button>
+    </div>
+
+    <div class="code-area">
+        <div class="code-header">
+            <span>📄 Algoritmo Simplex</span>
+        </div>
+        <div class="code-content" id="codeContent"></div>
+    </div>
+
+    <div class="history-area">
+        <div class="history-log" id="historyLog"></div>
+    </div>
+</div>
+
+<div class="footer">
+    <p>© <span id="currentYear"></span> LEMM.pt - Laboratório de Ensino e Métodos Matemáticos</p>
+    <p>Desenvolvido por Luciano Marafona | Todos os direitos reservados | Versão 1.0</p>
+    <p>🎓 Plataforma educacional - Investigação Operacional: Método Simplex</p>
+</div>
+
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>📊 Método Simplex - Investigação Operacional</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // MÉTODO SIMPLEX - INVESTIGAÇÃO OPERACIONAL
+    // Desenvolvido por Luciano Marafona | LEMM.pt
+    // ============================================================
+    
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    
+    // ============================================================
+    // PROBLEMA: Maximizar Z = 3x₁ + 5x₂
+    // Restrições:
+    // x₁ ≤ 4  →  x₁ + s₁ = 4
+    // 2x₂ ≤ 12 → 2x₂ + s₂ = 12
+    // 3x₁ + 2x₂ ≤ 18 → 3x₁ + 2x₂ + s₃ = 18
+    // x₁, x₂, s₁, s₂, s₃ ≥ 0
+    // ============================================================
+    
+    // Coeficientes da função objetivo (Z = 3x₁ + 5x₂ + 0s₁ + 0s₂ + 0s₃)
+    const c = [3, 5, 0, 0, 0];
+    
+    // Matriz das restrições (forma padrão)
+    // [x₁, x₂, s₁, s₂, s₃] = [coeficientes]
+    const A = [
+        [1, 0, 1, 0, 0],  // x₁ + s₁ = 4
+        [0, 2, 0, 1, 0],  // 2x₂ + s₂ = 12
+        [3, 2, 0, 0, 1]   // 3x₁ + 2x₂ + s₃ = 18
+    ];
+    const b = [4, 12, 18];
+    
+    const varNames = ['x₁', 'x₂', 's₁', 's₂', 's₃'];
+    
+    let iterations = [];
+    let currentIteration = 0;
+    let isPlaying = false;
+    let playInterval = null;
+    let historyEntries = [];
+    
+    // ============================================================
+    // ALGORITMO SIMPLEX
+    // ============================================================
+    
+    function simplexStep(tableau, basicVars, iteration) {
+        const m = tableau.length - 1;  // número de restrições
+        const n = tableau[0].length - 1;  // número de variáveis
+        
+        // Encontra a coluna pivô (maior coeficiente positivo na última linha)
+        let pivotCol = -1;
+        let maxCoeff = 0;
+        for (let j = 0; j < n; j++) {
+            if (tableau[m][j] > maxCoeff) {
+                maxCoeff = tableau[m][j];
+                pivotCol = j;
+            }
+        }
+        
+        if (pivotCol === -1) {
+            return { finished: true, tableau, basicVars };
+        }
+        
+        // Encontra a linha pivô (menor razão b_i / a_ij)
+        let pivotRow = -1;
+        let minRatio = Infinity;
+        for (let i = 0; i < m; i++) {
+            if (tableau[i][pivotCol] > 0) {
+                const ratio = tableau[i][n] / tableau[i][pivotCol];
+                if (ratio < minRatio) {
+                    minRatio = ratio;
+                    pivotRow = i;
+                }
+            }
+        }
+        
+        if (pivotRow === -1) {
+            return { finished: true, unbounded: true, tableau, basicVars };
+        }
+        
+        // Atualiza a variável básica
+        basicVars[pivotRow] = pivotCol;
+        
+        // Normaliza a linha pivô
+        const pivotValue = tableau[pivotRow][pivotCol];
+        for (let j = 0; j <= n; j++) {
+            tableau[pivotRow][j] /= pivotValue;
+        }
+        
+        // Elimina as outras linhas
+        for (let i = 0; i <= m; i++) {
+            if (i !== pivotRow) {
+                const factor = tableau[i][pivotCol];
+                for (let j = 0; j <= n; j++) {
+                    tableau[i][j] -= factor * tableau[pivotRow][j];
+                }
+            }
+        }
+        
+        return { finished: false, tableau, basicVars, pivotRow, pivotCol };
+    }
+    
+    function runSimplex() {
+        // Inicializa o tableau
+        // Formato: [restrições..., função objetivo]
+        const tableau = [];
+        
+        // Adiciona as restrições
+        for (let i = 0; i < A.length; i++) {
+            const row = [...A[i], b[i]];
+            tableau.push(row);
+        }
+        
+        // Adiciona a função objetivo (negativa para maximização)
+        const objRow = [...c];
+        objRow.push(0);
+        tableau.push(objRow);
+        
+        // Variáveis básicas iniciais (s₁, s₂, s₃)
+        let basicVars = [2, 3, 4];  // índices das variáveis de folga
+        
+        const iterList = [];
+        let iteration = 0;
+        
+        iterList.push({
+            iteration: iteration,
+            basicVars: [...basicVars],
+            tableau: tableau.map(row => [...row]),
+            finished: false
+        });
+        
+        while (true) {
+            const result = simplexStep(tableau, basicVars, iteration);
+            iteration++;
+            
+            iterList.push({
+                iteration: iteration,
+                basicVars: [...basicVars],
+                tableau: tableau.map(row => [...row]),
+                finished: result.finished,
+                pivotRow: result.pivotRow,
+                pivotCol: result.pivotCol
+            });
+            
+            if (result.finished) break;
+            basicVars = result.basicVars;
+        }
+        
+        return iterList;
+    }
+    
+    function getSolution(iterList) {
+        const last = iterList[iterList.length - 1];
+        const tableau = last.tableau;
+        const basicVars = last.basicVars;
+        const nVars = 5;  // x₁, x₂, s₁, s₂, s₃
+        const solution = new Array(nVars).fill(0);
+        
+        for (let i = 0; i < basicVars.length; i++) {
+            const varIndex = basicVars[i];
+            if (varIndex < nVars) {
+                solution[varIndex] = tableau[i][tableau[i].length - 1];
+            }
+        }
+        
+        const zValue = tableau[tableau.length - 1][tableau[0].length - 1];
+        
+        return { solution, zValue };
+    }
+    
+    function renderTable(iterList, currentIdx = -1) {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+        
+        const startIdx = currentIdx >= 0 ? currentIdx : iterList.length - 1;
+        const iter = iterList[startIdx];
+        
+        if (!iter) return;
+        
+        const tableau = iter.tableau;
+        const basicVars = iter.basicVars;
+        const nVars = 5;
+        
+        for (let i = 0; i < tableau.length; i++) {
+            const row = tableau[i];
+            const isObjRow = i === tableau.length - 1;
+            const isPivotRow = iter.pivotRow === i;
+            
+            const rowCells = document.createElement('tr');
+            if (isPivotRow) rowCells.style.background = '#fff3cd';
+            
+            // Iteração e base
+            if (i === 0) {
+                const cell = document.createElement('td');
+                cell.rowSpan = tableau.length;
+                cell.textContent = iter.iteration;
+                cell.style.verticalAlign = 'middle';
+                rowCells.appendChild(cell);
+            }
+            
+            // Variáveis básicas
+            const basicCell = document.createElement('td');
+            if (i < basicVars.length) {
+                basicCell.textContent = varNames[basicVars[i]];
+            } else if (isObjRow) {
+                basicCell.textContent = 'Z';
+            }
+            rowCells.appendChild(basicCell);
+            
+            // Valores das variáveis
+            for (let j = 0; j < row.length; j++) {
+                const cell = document.createElement('td');
+                let value = row[j];
+                if (Math.abs(value) < 1e-10) value = 0;
+                cell.textContent = value.toFixed(2);
+                if (iter.pivotCol === j && isPivotRow) {
+                    cell.style.background = '#ffcccc';
+                    cell.style.fontWeight = 'bold';
+                }
+                rowCells.appendChild(cell);
+            }
+            
+            tbody.appendChild(rowCells);
+        }
+    }
+    
+    function renderSolution(iterList) {
+        const { solution, zValue } = getSolution(iterList);
+        
+        document.getElementById('resultValue').innerHTML = `💰 Lucro Máximo: Z = ${zValue.toFixed(2)} €`;
+        
+        const solutionDiv = document.getElementById('solutionVars');
+        solutionDiv.innerHTML = `
+            <div class="var-item">🏭 Produto A (x₁) = ${solution[0].toFixed(2)} unidades</div>
+            <div class="var-item">🏭 Produto B (x₂) = ${solution[1].toFixed(2)} unidades</div>
+            <div class="var-item">📦 Recurso 1 (s₁) = ${solution[2].toFixed(2)} (sobra)</div>
+            <div class="var-item">📦 Recurso 2 (s₂) = ${solution[3].toFixed(2)} (sobra)</div>
+            <div class="var-item">📦 Recurso 3 (s₃) = ${solution[4].toFixed(2)} (sobra)</div>
+        `;
+    }
+    
+    // ============================================================
+    // EXECUÇÃO
+    // ============================================================
+    
+    let fullIterations = [];
+    
+    function executeFull() {
+        if (isPlaying) stopAuto();
+        fullIterations = runSimplex();
+        renderTable(fullIterations);
+        renderSolution(fullIterations);
+        addHistoryEntry(`✅ Simplex concluído! ${fullIterations.length - 1} iterações.`);
+    }
+    
+    function stepSimplex() {
+        if (isPlaying) stopAuto();
+        
+        if (fullIterations.length === 0) {
+            fullIterations = runSimplex();
+            currentIteration = 0;
+        }
+        
+        if (currentIteration < fullIterations.length - 1) {
+            currentIteration++;
+            renderTable(fullIterations, currentIteration);
+            addHistoryEntry(`📍 Iteração ${currentIteration}: nova solução básica`);
+        } else {
+            renderSolution(fullIterations);
+            addHistoryEntry(`✨ Solução ótima encontrada!`);
+        }
+    }
+    
+    function resetSimplex() {
+        if (isPlaying) stopAuto();
+        fullIterations = [];
+        currentIteration = 0;
+        document.getElementById('tableBody').innerHTML = '';
+        document.getElementById('resultValue').innerHTML = '—';
+        document.getElementById('solutionVars').innerHTML = '';
+        addHistoryEntry(`🔄 Simplex reiniciado`);
+    }
+    
+    function startAuto() {
+        if (isPlaying) return;
+        
+        if (fullIterations.length === 0) {
+            fullIterations = runSimplex();
+            currentIteration = 0;
+        }
+        
+        isPlaying = true;
+        const stepBtn = document.getElementById('stepBtn');
+        const runBtn = document.getElementById('runBtn');
+        stepBtn.disabled = true;
+        runBtn.disabled = true;
+        
+        playInterval = setInterval(() => {
+            if (currentIteration < fullIterations.length - 1) {
+                currentIteration++;
+                renderTable(fullIterations, currentIteration);
+                addHistoryEntry(`📍 Iteração ${currentIteration}: nova solução básica`);
+            } else {
+                stopAuto();
+                renderSolution(fullIterations);
+                addHistoryEntry(`✨ Solução ótima encontrada!`);
+            }
+        }, 1500);
+    }
+    
+    function stopAuto() {
+        if (playInterval) {
+            clearInterval(playInterval);
+            playInterval = null;
+        }
+        isPlaying = false;
+        const stepBtn = document.getElementById('stepBtn');
+        const runBtn = document.getElementById('runBtn');
+        stepBtn.disabled = false;
+        runBtn.disabled = false;
+    }
+    
+    // ============================================================
+    // CÓDIGO E HISTÓRICO
+    // ============================================================
+    
+    function renderCode() {
+        const code = [
+            { line: "def simplex(c, A, b):", isComment: false },
+            { line: "    # c: coeficientes da função objetivo", isComment: true },
+            { line: "    # A: matriz das restrições", isComment: true },
+            { line: "    # b: vetor dos termos independentes", isComment: true },
+            { line: "    m, n = len(A), len(c)", isComment: false },
+            { line: "    tableau = criar_tableau(c, A, b)", isComment: false },
+            { line: "    ", isComment: false },
+            { line: "    while True:", isComment: false, isKeyword: true },
+            { line: "        # 1. Escolhe a coluna pivô (coeficiente mais positivo)", isComment: true },
+            { line: "        pivot_col = argmax(tableau[-1][:-1])", isComment: false },
+            { line: "        if tableau[-1][pivot_col] <= 0: break", isComment: false, isKeyword: true },
+            { line: "        ", isComment: false },
+            { line: "        # 2. Escolhe a linha pivô (menor razão)", isComment: true },
+            { line: "        ratios = [b[i]/A[i][pivot_col] for i in range(m) if A[i][pivot_col] > 0]", isComment: false },
+            { line: "        pivot_row = argmin(ratios)", isComment: false },
+            { line: "        ", isComment: false },
+            { line: "        # 3. Atualiza o tableau (operação de pivoteamento)", isComment: true },
+            { line: "        pivot_value = tableau[pivot_row][pivot_col]", isComment: false },
+            { line: "        for j in range(n + m + 1):", isComment: false, isKeyword: true },
+            { line: "            tableau[pivot_row][j] /= pivot_value", isComment: false },
+            { line: "        for i in range(m + 1):", isComment: false, isKeyword: true },
+            { line: "            if i != pivot_row:", isComment: false, isKeyword: true },
+            { line: "                factor = tableau[i][pivot_col]", isComment: false },
+            { line: "                for j in range(n + m + 1):", isComment: false, isKeyword: true },
+            { line: "                    tableau[i][j] -= factor * tableau[pivot_row][j]", isComment: false },
+            { line: "    return tableau[-1][-1]  # Valor ótimo", isComment: false },
+            { line: "", isComment: false },
+            { line: "# Aplicações: Planejamento de produção, logística, alocação de recursos", isComment: true }
+        ];
+        
+        let html = '';
+        for (const line of code) {
+            let formatted = line.line;
+            if (line.isComment) formatted = `<span class="comment"># ${escapeHtml(formatted)}</span>`;
+            else if (line.isKeyword) formatted = `<span class="keyword">${escapeHtml(formatted)}</span>`;
+            else formatted = escapeHtml(formatted);
+            html += `<div>${formatted}</div>`;
+        }
+        document.getElementById('codeContent').innerHTML = html;
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString('pt-PT');
+        historyEntries.unshift({ time: timestamp, msg: message });
+        if (historyEntries.length > 20) historyEntries.pop();
+        
+        const historyDiv = document.getElementById('historyLog');
+        historyDiv.innerHTML = historyEntries.map(entry => 
+            `<div class="history-entry">⏱️ ${entry.time} — ${entry.msg}</div>`
+        ).join('');
+    }
+    
+    function showInfoModal() {
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h4>📊 Método Simplex - Investigação Operacional</h4>
+            <p>O <strong>Método Simplex</strong> é um algoritmo para resolver problemas de <strong>Programação Linear</strong>, amplamente utilizado em Investigação Operacional para otimização de recursos.</p>
+            
+            <div class="formula" style="background:#f0f0f0; padding:0.5rem; border-radius:0.5rem; margin:1rem 0;">
+                <strong>📐 Problema de Produção:</strong><br>
+                Maximizar Z = 3x₁ + 5x₂<br>
+                Sujeito a: x₁ ≤ 4, 2x₂ ≤ 12, 3x₁ + 2x₂ ≤ 18, x₁,x₂ ≥ 0
+            </div>
+            
+            <h4>🔄 Funcionamento do Simplex</h4>
+            <p>1. Converte o problema para a <strong>forma padrão</strong> (com variáveis de folga)<br>
+            2. Cria um <strong>tableau</strong> (tabela) inicial<br>
+            3. Enquanto houver coeficiente positivo na última linha:<br>
+            &nbsp;&nbsp;- Escolhe a <strong>coluna pivô</strong> (maior coeficiente positivo)<br>
+            &nbsp;&nbsp;- Escolhe a <strong>linha pivô</strong> (menor razão b/a)<br>
+            &nbsp;&nbsp;- Realiza a <strong>operação de pivoteamento</strong><br>
+            4. Obtém a <strong>solução ótima</strong> quando todos os coeficientes são ≤ 0</p>
+            
+            <h4>📊 Interpretação da Solução</h4>
+            <p><strong>x₁ = 2, x₂ = 6:</strong> Produzir 2 unidades de A e 6 de B<br>
+            <strong>Z = 36:</strong> Lucro máximo de 36 unidades monetárias<br>
+            <strong>s₁ = 2, s₂ = 0, s₃ = 0:</strong> Recursos 2 e 3 totalmente utilizados</p>
+            
+            <h4>🎯 Aplicações em Investigação Operacional</h4>
+            <ul>
+                <li><strong>Planeamento de Produção</strong> - Otimizar mix de produtos</li>
+                <li><strong>Logística e Transporte</strong> - Minimizar custos de distribuição</li>
+                <li><strong>Alocação de Recursos</strong> - Distribuir recursos limitados</li>
+                <li><strong>Gestão de Inventários</strong> - Otimizar níveis de stock</li>
+                <li><strong>Finanças</strong> - Otimização de carteira de investimentos</li>
+            </ul>
+            
+            <h4>📈 Outros Algoritmos de IO</h4>
+            <ul>
+                <li><strong>Método dos Transportes</strong> - Distribuição de produtos</li>
+                <li><strong>Branch and Bound</strong> - Problemas inteiros/mistos</li>
+                <li><strong>Dijkstra / Floyd-Warshall</strong> - Caminhos em redes</li>
+                <li><strong>Kruskal / Prim</strong> - Árvore geradora mínima</li>
+                <li><strong>Ford-Fulkerson</strong> - Fluxo máximo em redes</li>
+            </ul>
+        `;
+        document.getElementById('infoModal').classList.add('active');
+    }
+    
+    function closeModal() {
+        document.getElementById('infoModal').classList.remove('active');
+    }
+    
+    // ============================================================
+    // EVENT LISTENERS
+    // ============================================================
+    
+    document.getElementById('runBtn').addEventListener('click', executeFull);
+    document.getElementById('stepBtn').addEventListener('click', stepSimplex);
+    document.getElementById('resetBtn').addEventListener('click', resetSimplex);
+    document.getElementById('infoBtn').addEventListener('click', showInfoModal);
+    document.getElementById('infoHeaderBtn').addEventListener('click', showInfoModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target === document.getElementById('infoModal')) closeModal(); });
+    
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+    
+    renderCode();
+    addHistoryEntry("📊 Método Simplex - Investigação Operacional");
+    addHistoryEntry("🎯 Problema: Maximizar lucro na produção de dois produtos");
+    addHistoryEntry("🔄 O algoritmo encontra a solução ótima em poucas iterações");
+    addHistoryEntry("💡 Clique em 'Executar Simplex' para resolver o problema!");
+</script>
+</body>
+</html>
